@@ -14,7 +14,7 @@
     "@gregiteen/ssss-cli": "github:gregiteen/ssss#v0.9.7"
   },
   "devDependencies": {
-    "total-recall-brain": "latest"
+    "total-recall-brain": "^3.31.2"
   },
   "license": "MIT"
 }

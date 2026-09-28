@@ -1,36 +1,57 @@
-# DECISION_PLUGIN — Audit
-
-> **Project Prefix**: `DECISION_PLUGIN`  
-> **Kanban State**: 🏗️ In Progress  
-> **Author**: Greg Iteen / Antigravity  
-> **Date**: 2026-09-28  
-
+---
+type: project_document
+title: DECISION_PLUGIN — Audit
+description: What exists today for typed model decisions (TypeSafe Jev) across the reference app, the global skill and Total Recall core, and what the plugin must carry over.
+timestamp: 2026-09-28T00:00:00Z
+tags: [project-management, audit, total-recall, plugins, decision, jev]
 ---
 
-## 1. Executive Summary
+# DECISION_PLUGIN — Audit
 
-This audit evaluates the requirements, existing codebase, and reference implementation for `tr-plugin-decision`, the white-label Total Recall capability plugin for typed decisions (System One reasoning) and sub-second layout composition powered by TypeSafe Jev via OpenRouter.
+> **Project Prefix**: `DECISION_PLUGIN`
+> **Kanban State**: 🚧 In progress
+> **Author**: Claude (Opus 5.5) with Greg Iteen
+> **Date**: 2026-09-28
 
-## 2. Existing Working Codebase in Dabber CRM
+Read from source on 2026-09-28. Planning docs may name the apps they audit; shipped plugin code may not.
 
-Dabber CRM (`moogie_crm`) contains a fully working, production-tested implementation of TypeSafe Jev decisions:
-- **Core Client**: [`decision_model.py`](file:///Users/greg/Github/moogie_crm/decision_model.py) (669 lines)
-- **Endpoint**: `https://openrouter.ai/api/alpha/decisions`
-- **Key Path**: Uses rep connections (`rep_connections.connected_reps(vault, "openrouter")`) and Total Recall secrets (`OPENROUTER_API_KEY`).
-- **Model Configuration**: Loaded dynamically from settings (`llm.decision_model`, currently `typesafe/jev-1.13-20260917`). Never hardcoded.
-- **Fail-Safe Contract**: Returns `None` on any timeout, 4xx/5xx HTTP error, budget ceiling exceeded, or malformed JSON. Callers fall back to legacy heuristics immediately.
-- **Active Tests**: 21 unit tests passing with 100% coverage across [`tests/test_jev_decisions.py`](file:///Users/greg/Github/moogie_crm/tests/test_jev_decisions.py) and [`tests/test_jev_drip.py`](file:///Users/greg/Github/moogie_crm/tests/test_jev_drip.py).
+## 1. Reference implementation: Dabber CRM (`moogie_crm`)
 
-## 3. Audited Decision Primitives
+Jev is integrated, live and tested there. This plugin generalizes it.
 
-Jev evaluates input state against typed questions in a single parallel pass:
-1. **Choice**: Discrete label selection from an explicit, closed set. Returns `(choice: string, confidence: float)`.
-2. **Noul**: Probability of a boolean proposition P(yes). Returns `float` (0.0 to 1.0).
-3. **Score**: Position on an ordered discrete scale. Returns `(score: float, confidence: float)`.
+| Piece | Where | What it does |
+|---|---|---|
+| Client | `decision_model.py` (668 lines) | `call()` POSTs `{model, state, questions}` to the OpenRouter Decisions API (`/api/alpha/decisions`), 10 s timeout, returns a `Decision` (answers, model version, `usage.cost`, latency, input tokens) or `None` on any failure |
+| Accessors | `Decision.choice/noul/score` | typed reads; missing answers read as `""`/`0.0` |
+| Key + spend | `decide()` | acting rep's OpenRouter connection first, then any other connected rep; `can_spend(0.01)` before, `record_spend(cost)` after |
+| Model id | Market Intel settings `llm.decision_model` | never a literal; unset → every feature keeps its old path; set via `dabber market decision-model` |
+| Question sets | 13 module constants | newsletter reply intent, copy guardrails, claim support, outlet type, same store, social promo (4 questions), signal scoring, intake email, touch outcome, buying signals, inbound email, CSV column, file type, command guard |
+| Gates | helper functions | per-outcome thresholds in code (e.g. same store ≥0.95, CSV column ≥0.80, touch outcome ≥0.65; command guard falls to `ask` below 0.70) |
+| Call sites | 15 across 10 modules | CLI guard, drip replies, outlet import/dedupe, touch pre-fill and signals, inbound Gmail triage, file typing, CSV import, market scoring, social collectors, newsletter reply/guardrails/fact check |
+| Tests | `tests/test_jev_decisions.py` (11), `tests/test_jev_drip.py` (10), plus endpoint assertion in `test_crm_service.py` | the API is mocked; act, low-confidence and failure paths covered |
+| Eval | `scripts/jev_eval.py` + `tests/jev_eval/cases.json` | live edge-case suites (negation, sarcasm, other languages) scored against expected labels |
+| Skill | `.agent/skills/dabber-jev` overlay | decision-point table, key/model/test rules for that repo |
 
-## 4. Key Gaps to Bridge for the White-Label Plugin
+What is Dabber-specific and must not ship in the plugin: the rep-connection key store, Market Intel settings, the domain question sets and thresholds, the `HTTP-Referer`/`X-Title` values.
 
-1. **Language & Runtime**: Port from Python standard library (`urllib.request`) to Node.js ESM (`fetch`) with zero non-Node dependencies.
-2. **SSSS Schema Extension**: Provide standard SSSS document and event definitions for decision logs (`record:decision`) and layout blueprints (`record:layout_blueprint`).
-3. **CLI Interface**: Implement composable CLI verbs (`decision status`, `decision test`, `decision run`, `decision compose`).
-4. **Layout Composition Engine**: Implement constrained composition over component registries and SSSS frontmatter, generating complete UI blueprints in <1 second.
+## 2. Global skill `typesafe-jev` (`~/.agent/skills/typesafe-jev`)
+
+Method, API reference (`references/jev-api.md`), rules (keys, model id as config, gates in code, fallback, fan-out, small state, record decisions, mocked tests), `evals/evals.json`, a `find-decision-points` audit subagent and `scripts/jev_probe.py`.
+
+Drift found: the global probe defaults to `POST /api/v1/systemone`, while Dabber's working client and overlay probe use `POST /api/alpha/decisions`. The plugin must pick one endpoint and make the other a setting.
+
+## 3. Total Recall core
+
+No decision-model client exists in core (`src/` has no Jev/System One code; the "decision" hits are the memory category). Plugin infrastructure this plugin can use today: `plugin install` (git/path/share/peer), plugin `cli` dispatch, generated `app_cli` (Node and Python), `ui` elements with design tokens, the secrets store (`secret get`, provider tags), SSSS events. Not yet available: plugin runtime (jobs/daemons), untrusted-plugin grants, the default plugin lock.
+
+## 4. Second job: UI composition
+
+This plugin is also the engine that composes sites and app screens: SSSS frontmatter documents are the state, a component catalog (installed plugins' `ui` elements) supplies the candidates, Jev picks/orders/places them and the result is a validated layout blueprint. Published prior art: json-render `experimental_composeSpec` (candidates in, validated spec out; defaults 32 elements, depth 8) and CopilotKit panel selection. The composer lives in this plugin (`decision compose`); the frontend-designer plugin supplies catalogs and renders blueprints.
+
+## 5. Findings
+
+1. The client, gate pattern, fallback and tests are proven in one app and portable as-is; only key resolution and settings are app-specific.
+2. Question sets are data, not code: they belong in SSSS documents so apps and plugins declare them and the CLI can run them.
+3. Decisions are not yet recorded as SSSS events anywhere; Dabber stores label/confidence/model in feature records. Tuning thresholds needs one queryable log.
+4. Two languages are needed from day one: Node (Total Recall, Next hosts) and Python (Flask hosts like the reference app).
+5. Endpoint drift between the global skill and the reference app (section 2).

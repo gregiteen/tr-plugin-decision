@@ -1,49 +1,60 @@
+---
+type: project_document
+title: DECISION_PLUGIN — Project Tracker
+description: Task checklist for the Total Recall decision plugin.
+timestamp: 2026-09-28T00:00:00Z
+tags: [project-management, tracker, total-recall, plugins, decision, jev]
+---
+
 # DECISION_PLUGIN — Project Tracker
 
-> **Project Prefix**: `DECISION_PLUGIN`  
-> **Kanban State**: 🏗️ In Progress  
-> **Author**: Greg Iteen / Antigravity  
-> **Date**: 2026-09-28  
+> **Project Prefix**: `DECISION_PLUGIN`
+> **Kanban State**: 🚧 In progress
+> **Author**: Claude (Opus 5.5) with Greg Iteen
+> **Date**: 2026-09-28
 
 ---
 
-## ⏳ Phase 1: Client & Core Primitives
-Goal: Pure Node ESM client for TypeSafe Jev via OpenRouter with zero external dependencies.
+## ✅ Phase D: Discovery
+- [x] [Audit](DECISION_PLUGIN_AUDIT.md) — reference app client, 15 call sites, tests, eval suite, global skill, core gaps (S)
+- [x] [PRD](DECISION_PLUGIN_PRD.md) (S)
+- [x] [Architecture](DECISION_PLUGIN_ARCHITECTURE.md) (S)
+- [x] [Development plan](DECISION_PLUGIN_DEVELOPMENT_PLAN.md) (S)
+- [x] Repo scaffold: SSSS vault + conformance test, `plugin.json`, honest CLI stub, skill, push skill, project brain (S)
 
-- [x] Audit Dabber CRM working Jev implementation ([`decision_model.py`](file:///Users/greg/Github/moogie_crm/decision_model.py))
-- [ ] Implement `src/client.mjs` (fetch, timeout, cost calculation, error boundary)
-- [ ] Implement `src/decision.mjs` (`choice`, `noul`, `score` typed accessors)
-- [ ] Write unit tests in `test/client.test.mjs` with mock responses
+## ⏳ Phase 1: Core client (Node)
+- [ ] `core/client.mjs`: request, 10 s timeout, answers validation, `Decision` accessors, `null` on any failure (M)
+- [ ] Gate evaluator (`act`/abstain per outcome, `*` default) (S)
+- [ ] `config.schema.json`: model, endpoint, timeout_ms, cost_ceiling_usd, key_ref (S)
+- [ ] Key resolution from the Total Recall secrets store (provider tag `openrouter`); never printed (S)
+- [ ] Contract tests: answer, low confidence, HTTP error, timeout, bad body, no model, no key (M)
+- [ ] `decision test` live smoke test (S)
 
-## ⏳ Phase 2: SSSS Schema & Event Persistence
-Goal: Standard SSSS records for decision and layout tracking.
+## ⏳ Phase 2: Question sets and records
+- [ ] `decision_questions` SSSS type + validation (criteria shapes, gates, owner) (M)
+- [ ] `decision_made` event through the host operation path; state hash, no raw state by default (M)
+- [ ] `registry/extensions/decision.json` declaring `decision_questions`, `decision_made`, `layout_blueprint`, `decision_eval` (S)
+- [ ] `decision status|run|sets list|show|validate|log`, `--json`, exit codes 0–4 (M)
 
-- [ ] Create `registry/extensions/decision.json`
-- [ ] Implement `src/store.mjs` for logging decisions to `vault/decisions/`
-- [ ] Validate schema compliance with SSSS CLI
+## ⏳ Phase 3: Python client and adoption
+- [ ] Generated dependency-free Python client with key-resolver hook (M)
+- [ ] Reference app decision tests pass against it (S4) (M)
 
-## ⏳ Phase 3: Composable CLI Verbs
-Goal: CLI interface for operator and agent execution.
+## ⏳ Phase 4: Evals and discovery
+- [ ] `decision eval` over the reference `cases.json` format; agreement per suite (M)
+- [ ] `decision find` from the `find-decision-points` audit (S)
+- [ ] Fix the global `typesafe-jev` probe endpoint drift (S)
 
-- [ ] Implement `cli.mjs` subcommands (`status`, `test`, `run`, `compose`)
-- [ ] Wire Total Recall secrets retrieval for `OPENROUTER_API_KEY`
-- [ ] Connect CLI status report and help docs
+## ⏳ Phase 5: Composer
+- [ ] `src/composer.mjs`: candidates from real SSSS content, batched placement decisions within 32k context, catalog validation (M)
+- [ ] `decision compose --from --catalog --target html|json-render|ssss-app`, `layout_blueprint` record + event (M)
+- [ ] Deterministic template fallback with no model (S)
+- [ ] Benchmark on a real vault page: valid blueprint, under 1 s live (S7) (S)
 
-## ⏳ Phase 4: Generative UI & Layout Composer
-Goal: Sub-second site composition from SSSS frontmatter.
-
-- [ ] Implement `src/composer.mjs` for component catalog evaluation
-- [ ] Benchmark composition speed (verify <1 second execution)
-- [ ] Add unit test with synthetic SSSS page fixtures
-
-## ⏳ Phase 5: Verification & Gate Pass
-Goal: 100% clean test suite and remote gate pass on Mac mini.
-
-- [ ] Ship tree to Mac mini mesh node and run `npm test`
-- [ ] Live probe verification (`node cli.mjs test`)
-- [ ] White-label scan clean (no private paths or hardcoded secrets)
+## ⏳ Phase 6: Release
+- [ ] White-label scan, manifest install check, version, tag, push (S)
 
 ---
 
 ## Verification Log
-- 2026-09-28: Scaffolding complete; project UUID assigned (`79c7d5a5-3a7a-4d9d-918e-98a95aa5fbd9`); registered in global `project-registry.json`. Audit, PRD, Architecture, Dev Plan, and Tracker created.
+- 2026-09-28: Scaffolded (project id `79c7d5a5-3a7a-4d9d-918e-98a95aa5fbd9`). Two sessions wrote the discovery docs in parallel; merged into this set, composer kept in this plugin.
