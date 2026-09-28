@@ -38,7 +38,7 @@ What is Dabber-specific and must not ship in the plugin: the rep-connection key 
 
 Method, API reference (`references/jev-api.md`), rules (keys, model id as config, gates in code, fallback, fan-out, small state, record decisions, mocked tests), `evals/evals.json`, a `find-decision-points` audit subagent and `scripts/jev_probe.py`.
 
-Drift found: the global probe defaults to `POST /api/v1/systemone`, while Dabber's working client and overlay probe use `POST /api/alpha/decisions`. The plugin must pick one endpoint and make the other a setting.
+Endpoint check (live, 2026-09-28): the global probe defaults to `POST /api/v1/systemone`, the reference app to `POST /api/alpha/decisions`. OpenRouter documents both: the Decisions API (alpha) for plain HTTP and the OpenRouter SDKs, the System One API (v1) for the TypeSafe SDK wire format. The same request to `typesafe/jev-1.13` on each returned identical answers, 358 input tokens and $0.000015. Not a bug; two valid paths.
 
 ## 3. Total Recall core
 
@@ -54,4 +54,4 @@ This plugin is also the engine that composes sites and app screens: SSSS frontma
 2. Question sets are data, not code: they belong in SSSS documents so apps and plugins declare them and the CLI can run them.
 3. Decisions are not yet recorded as SSSS events anywhere; Dabber stores label/confidence/model in feature records. Tuning thresholds needs one queryable log.
 4. Two languages are needed from day one: Node (Total Recall, Next hosts) and Python (Flask hosts like the reference app).
-5. Endpoint drift between the global skill and the reference app (section 2).
+5. Two valid endpoints with the same wire format today (section 2); the alpha one may change.

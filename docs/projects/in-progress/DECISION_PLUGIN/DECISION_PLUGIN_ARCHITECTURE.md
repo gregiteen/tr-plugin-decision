@@ -62,4 +62,4 @@ flowchart LR
 
 ## Endpoint
 
-The reference app uses `POST https://openrouter.ai/api/alpha/decisions`; the global skill's probe uses `/api/v1/systemone`. Default to the one proven in production (Decisions API), keep `endpoint` configurable, and fix the global skill probe to match.
+Both OpenRouter endpoints accept the same body and return the same answers (verified live 2026-09-28). Default: `POST https://openrouter.ai/api/alpha/decisions`, the path OpenRouter documents for plain HTTP and the one the reference app runs in production. Because it is alpha, the client retries once on `POST https://openrouter.ai/api/v1/systemone` when the default answers 404/405/410 or returns a body without `answers`, and records which endpoint answered. `endpoint` stays configurable.
