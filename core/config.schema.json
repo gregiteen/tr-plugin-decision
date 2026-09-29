@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "title": "Decision Plugin Configuration",
+  "description": "Configuration contract for typed model decisions through OpenRouter Decisions / System One API.",
+  "required": ["model"],
+  "properties": {
+    "model": {
+      "type": "string",
+      "description": "OpenRouter model identifier for typed decisions (e.g., deepseek/deepseek-v4.1-flash or typesafe/jev-1.13)."
+    },
+    "endpoint": {
+      "type": "string",
+      "format": "uri",
+      "default": "https://openrouter.ai/api/alpha/decisions",
+      "description": "Primary Decisions API endpoint URL."
+    },
+    "fallback_endpoint": {
+      "type": "string",
+      "format": "uri",
+      "default": "https://openrouter.ai/api/v1/systemone",
+      "description": "Fallback System One API endpoint URL."
+    },
+    "timeout_ms": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 60000,
+      "default": 10000,
+      "description": "Request timeout in milliseconds."
+    },
+    "cost_ceiling_usd": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0.01,
+      "description": "Maximum allowed cost per decision invocation in USD."
+    },
+    "key_ref": {
+      "type": "string",
+      "default": "DEVELOPER_OPENROUTER_API_KEY",
+      "description": "Reference key identifier within Total Recall secrets store."
+    }
+  }
+}
