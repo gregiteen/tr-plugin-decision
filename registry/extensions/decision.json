@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "registry": "decision",
+  "extends": "core",
+  "version": "0.1.0",
+  "document_primitives": {
+    "decision_questions": {
+      "family": "config",
+      "append_only": false,
+      "portability": "structural",
+      "required_fields": ["type", "id", "questions", "gates", "fallback", "owner"]
+    },
+    "layout_blueprint": {
+      "family": "config",
+      "append_only": false,
+      "portability": "structural",
+      "required_fields": ["type", "id", "target", "components", "owner"]
+    }
+  },
+  "event_primitives": {
+    "decision_made": {
+      "family": "event",
+      "append_only": true,
+      "portability": "tenant_private",
+      "required_fields": ["type", "decision_id", "model", "act", "timestamp"]
+    }
+  }
+}
