@@ -70,9 +70,9 @@ function extractNextTask(filePath) {
       }
 
       // Find first unchecked item
-      if (line.match(/^\s*-\s*\[\s*\]\s+/)) {
+      if (line.match(/^\s*-\s*\[(?:\s*|\/)\]\s+/)) {
         if (!nextTask) {
-          nextTask = line.replace(/^\s*-\s*\[\s*\]\s+/, '').trim();
+          nextTask = line.replace(/^\s*-\s*\[(?:\s*|\/)\]\s+/, '').trim();
           nextTaskLine = i + 1;
           // Don't break — we want the phase context
           break;

@@ -1,16 +1,18 @@
 {
   "$schema": "https://github.com/gregiteen/total-recall/blob/main/metadata.plugin.schema.json",
   "id": "decision",
-  "name": "Decision",
+  "name": "Magic 8",
   "version": "0.2.0",
   "description": "White-label Total Recall decision plugin: typed decisions (choice, yes/no, score) from a System One decision model with confidence gates, fallbacks and SSSS decision records; the layout engine for composing UI from SSSS documents.",
   "author": "Total Recall contributors",
   "license": "MIT",
   "branding": {
-    "icon": "⚖️",
-    "image": "/brand/plugins/decision.svg",
-    "color": "#a855f7",
-    "badge": "Decisions"
+    "name": "Magic 8",
+    "wordmark": "[MAGIC:8]",
+    "color": "#6366f1",
+    "background": "#0b0f19",
+    "accent": "#06b6d4",
+    "badge": "Typed Routing"
   },
   "secrets": [
     {
@@ -54,6 +56,7 @@
     ],
     "required_ssss_version": ">=0.9.3",
     "access_grants": [
+      "auth:session:verify",
       "ssss:vault:read",
       "ssss:vault:write",
       "ssss:events:append"
@@ -140,5 +143,13 @@
         "node_type": "memory"
       }
     ]
+  },
+  "auth": {
+    "plugin": "auth",
+    "methods": [
+      "passkey",
+      "google-oauth2"
+    ],
+    "session_verification": true
   }
 }

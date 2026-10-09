@@ -25,7 +25,7 @@ test('serializeQuestionSet and parseQuestionSet round-trip cleanly', () => {
   const data = {
     type: 'decision_questions',
     id: 'routing_check',
-    questions: { route: { type: 'choice', options: ['a', 'b'] } },
+    questions: { route: { type: 'choice', criteria: 'pick a route', options: ['a', 'b'] } },
     gates: { route: 0.75 },
     fallback: 'a',
     owner: 'system',

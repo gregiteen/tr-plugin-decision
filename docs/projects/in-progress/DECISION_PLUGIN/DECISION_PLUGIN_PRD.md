@@ -2,14 +2,14 @@
 type: project_document
 title: DECISION_PLUGIN — PRD
 description: Requirements for a white-label Total Recall decision plugin built on System One decision models (TypeSafe Jev via OpenRouter).
-timestamp: 2026-09-28T00:00:00Z
+timestamp: 2026-09-30T00:00:00Z
 tags: [project-management, prd, total-recall, plugins, decision, jev]
 ---
 
 # DECISION_PLUGIN — PRD
 
 > **Project Prefix**: `DECISION_PLUGIN`
-> **Kanban State**: 🚧 In progress
+> **Kanban State**: 🚧 In progress — corrections and acceptance pending
 > **Author**: Claude (Opus 5.5) with Greg Iteen
 > **Date**: 2026-09-28
 
@@ -58,3 +58,20 @@ One plugin that gives any Total Recall project, app or plugin typed decisions wi
 | S5 | `decision eval` reproduces the reference app's suite results within one case. |
 | S6 | White-label scan of shipped files finds nothing. |
 | S7 | `decision compose` builds a valid blueprint for a real SSSS page in under 1 s on the live model, and the fallback builds one with no model. |
+
+## 2026-09-30 evidence and correction scope
+
+This reconciliation supersedes earlier readiness claims wherever they conflict. The five canonical documents remain tracked in this repository. Source inspection covered the manifest, CLI, relevant modules and tests at HEAD `a30a25d` plus the current worktree; pre-existing concurrent implementation edits were preserved. No implementation changed and no external-repository tests ran during this documentation review. An implementation checkbox means code exists, not that live behavior has been certified.
+
+The Total Recall host owns discovery, installation and dispatch; this repository owns the capability implementation, extension declarations and functional UI. Central static previews are currently unwired; their fabricated displays must not be attributed to a working plugin runtime. No product mock, stub, placeholder, fixed success or simulated metric is an acceptable delivered capability. Synthetic fixtures remain appropriate inside tests. Missing configuration and unavailable services must report non-success explicitly.
+
+Coordination: [Total Recall correction tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_IMPLEMENTATION_CORRECTIONS/PLUGIN_IMPLEMENTATION_CORRECTIONS_PROJECT_TRACKER.md). Host showcase UI ownership is coordinated through the [showcase tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_SHOWCASE_UI/PLUGIN_SHOWCASE_UI_PROJECT_TRACKER.md); the correction tracker above is the canonical cross-repository handoff.
+
+### Required outcomes and acceptance
+
+- **PIC-044:** Register owned extension primitives in the live host and persist decisions via validated SSSS operations with authorization, idempotency and audit. Acceptance: Real decision produces a queryable validated event once; denied/malformed operation writes nothing; restart and replay preserve results.
+- **PIC-045:** Use canonical recursive serialization preserving all nested values and array ordering. Acceptance: Different nested values produce different hashes; equivalent objects with reordered keys produce identical hashes; arrays retain order.
+- **PIC-046:** Use the canonical SSSS frontmatter parser and full schema validation; reject null maps, non-finite thresholds and invalid choice options. Reconcile package/manifest version mismatch. Acceptance: Documented nested YAML round-trips unchanged; malformed maps/options/gates return validation errors without throws or persistence; package and manifest agree.
+- **PIC-047:** Build UI from real question sets, decisions, gates and recorded outcomes; finish composer/Python/eval scope before claiming overall completion. Acceptance: Actual model response confidence and abstention render with provenance; unavailable model stays unavailable; validated blueprint contains only supplied content; mocked HTTP tests remain test-only and live probe evidence is separate.
+
+Users must be able to perform the capability through an installed plugin surface, with real loading, empty, permission, error and recovery states. Durable configuration and records use plugin-owned SSSS primitives through the host operation contract. Reports are projections and must show provenance. A catalog entry, export bundle or passing mocked contract test alone does not establish readiness.

@@ -2,14 +2,14 @@
 type: project_document
 title: DECISION_PLUGIN — Audit
 description: What exists today for typed model decisions (TypeSafe Jev) across the reference app, the global skill and Total Recall core, and what the plugin must carry over.
-timestamp: 2026-09-28T00:00:00Z
+timestamp: 2026-09-30T00:00:00Z
 tags: [project-management, audit, total-recall, plugins, decision, jev]
 ---
 
 # DECISION_PLUGIN — Audit
 
 > **Project Prefix**: `DECISION_PLUGIN`
-> **Kanban State**: 🚧 In progress
+> **Kanban State**: 🚧 In progress — corrections and acceptance pending
 > **Author**: Claude (Opus 5.5) with Greg Iteen
 > **Date**: 2026-09-28
 
@@ -55,3 +55,22 @@ This plugin is also the engine that composes sites and app screens: SSSS frontma
 3. Decisions are not yet recorded as SSSS events anywhere; Dabber stores label/confidence/model in feature records. Tuning thresholds needs one queryable log.
 4. Two languages are needed from day one: Node (Total Recall, Next hosts) and Python (Flask hosts like the reference app).
 5. Two valid endpoints with the same wire format today (section 2); the alpha one may change.
+
+## 2026-09-30 evidence and correction scope
+
+This reconciliation supersedes earlier readiness claims wherever they conflict. The five canonical documents remain tracked in this repository. Source inspection covered the manifest, CLI, relevant modules and tests at HEAD `a30a25d` plus the current worktree; pre-existing concurrent implementation edits were preserved. No implementation changed and no external-repository tests ran during this documentation review. An implementation checkbox means code exists, not that live behavior has been certified.
+
+The Total Recall host owns discovery, installation and dispatch; this repository owns the capability implementation, extension declarations and functional UI. Central static previews are currently unwired; their fabricated displays must not be attributed to a working plugin runtime. No product mock, stub, placeholder, fixed success or simulated metric is an acceptable delivered capability. Synthetic fixtures remain appropriate inside tests. Missing configuration and unavailable services must report non-success explicitly.
+
+Coordination: [Total Recall correction tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_IMPLEMENTATION_CORRECTIONS/PLUGIN_IMPLEMENTATION_CORRECTIONS_PROJECT_TRACKER.md). Host showcase UI ownership is coordinated through the [showcase tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_SHOWCASE_UI/PLUGIN_SHOWCASE_UI_PROJECT_TRACKER.md); the correction tracker above is the canonical cross-repository handoff.
+
+### Reconciled findings register
+
+| ID | Priority | Source evidence | Required correction | Disposition |
+|---|---|---|---|---|
+| PIC-044 | P1 | src/store.mjs:183 appends decisions.jsonl directly despite tracker claim that records use the host operation path. | Register owned extension primitives in the live host and persist decisions via validated SSSS operations with authorization, idempotency and audit. | Fix in active correction scope; unverified |
+| PIC-045 | P1 | src/store.mjs:220 hashes state with a root-key JSON replacer, excluding nested keys absent from the root key list. | Use canonical recursive serialization preserving all nested values and array ordering. | Fix in active correction scope; unverified |
+| PIC-046 | P1 | src/store.mjs:141 parses one line per key and JSON values rather than general YAML, while the skill documents nested YAML question sets. | Use the canonical SSSS frontmatter parser and full schema validation; reject null maps, non-finite thresholds and invalid choice options. Reconcile package/manifest version mismatch. | Fix in active correction scope; unverified |
+| PIC-047 | P1 | Central DecisionPreview.tsx:120 displays fixed confidence values; no plugin-owned UI exists. Composer, Python client and eval CLI remain unchecked scope. | Build UI from real question sets, decisions, gates and recorded outcomes; finish composer/Python/eval scope before claiming overall completion. | Fix in active correction scope; unverified |
+
+Audit status: source and documentation reconciliation recorded; full external HEAD runtime baseline, clean-install behavior, UI walkthrough and release gates remain pending. This is not Audit Status Complete or runtime certification. Existing historical release evidence is retained as historical evidence only. No providers were contacted and no deployment occurred. Security review is bounded to the touched data/command/credential boundaries; full security certification is not claimed.

@@ -3,7 +3,7 @@
  * triage-projects.mjs
  *
  * Scans all in-progress project folders. For each:
- *   - If tracker has NO unchecked items → entire folder moves to docs/projects/completed/
+ *   - Reports archival candidates only after local document evidence checks
  *   - If tracker has unchecked items → show next task
  *   - If no tracker found → flag as untracked
  *
@@ -39,9 +39,9 @@ function analyzeTracker(trackerPath) {
   try {
     const content = readFileSync(trackerPath, 'utf8');
     const lines = content.split('\n');
-    const unchecked = lines.filter(l => l.match(/^\s*-\s*\[\s*\]\s+/));
+    const unchecked = lines.filter(l => l.match(/^\s*-\s*\[(?:\s*|\/)\]\s+/));
     const checked = lines.filter(l => l.match(/^\s*-\s*\[x\]\s+/i));
-    const nextTask = unchecked[0]?.replace(/^\s*-\s*\[\s*\]\s+/, '').trim() || null;
+    const nextTask = unchecked[0]?.replace(/^\s*-\s*\[(?:\s*|\/)\]\s+/, '').trim() || null;
 
     let currentPhase = null;
     for (const line of lines) {
@@ -49,9 +49,9 @@ function analyzeTracker(trackerPath) {
       if (line === unchecked[0]) break;
     }
 
-    return { unchecked: unchecked.length, checked: checked.length, nextTask, currentPhase };
+    return { unchecked: unchecked.length, checked: checked.length, nextTask, currentPhase, content };
   } catch {
-    return { unchecked: 0, checked: 0, nextTask: null, currentPhase: null };
+    return { unchecked: 1, checked: 0, nextTask: null, currentPhase: null, content: '' };
   }
 }
 
@@ -63,7 +63,7 @@ function prompt(question) {
 }
 
 // Scan
-const entries = readdirSync(IN_PROGRESS).filter(e => {
+const entries = (existsSync(IN_PROGRESS) ? readdirSync(IN_PROGRESS) : []).filter(e => {
   try { return statSync(join(IN_PROGRESS, e)).isDirectory(); } catch { return false; }
 });
 
@@ -79,7 +79,17 @@ for (const entry of entries) {
   }
 
   const trackerPath = join(projectDir, trackerFile);
-  const { unchecked, checked, nextTask, currentPhase } = analyzeTracker(trackerPath);
+  const { unchecked, checked, nextTask, currentPhase, content } = analyzeTracker(trackerPath);
+  const documents = ['AUDIT', 'PRD', 'ARCHITECTURE', 'DEVELOPMENT_PLAN', 'PROJECT_TRACKER'];
+  const missingDocs = documents.filter(kind => !existsSync(join(projectDir, `${entry}_${kind}.md`)));
+  let audit = '';
+  try { audit = readFileSync(join(projectDir, `${entry}_AUDIT.md`), 'utf8'); } catch {}
+  const logIndex = content.lastIndexOf('\n## Action Log');
+  const hasFinalActionLog = logIndex >= 0 && !/^##\s/m.test(content.slice(logIndex + '\n## Action Log'.length));
+  const readinessVerified = /^Readiness Status:\s*Verified\s*$/m.test(content)
+    && /^Readiness Evidence:\s*\S.+$/m.test(content);
+  const archiveEligible = missingDocs.length === 0 && /Audit Status\*\*:\s*Complete/i.test(audit)
+    && hasFinalActionLog && readinessVerified;
 
   const project = {
     slug: entry,
@@ -90,9 +100,11 @@ for (const entry of entries) {
     nextTask,
     currentPhase,
     projectDir,
+    archiveEligible,
+    missingDocs,
   };
 
-  if (unchecked === 0 && checked > 0) {
+  if (unchecked === 0 && checked > 0 && archiveEligible) {
     results.completed.push(project);
   } else {
     results.active.push(project);
@@ -111,10 +123,10 @@ console.log(line);
 
 // Completed
 if (results.completed.length > 0) {
-  console.log(`\n✅ COMPLETED (${results.completed.length}) — no unchecked items remaining`);
+  console.log(`\n📋 ARCHIVAL CANDIDATES (${results.completed.length}) — local declarations present; review evidence before moving`);
   for (const p of results.completed) {
     console.log(`\n   📁 ${p.title}`);
-    console.log(`      ${p.checked} tasks done | 0 remaining`);
+      console.log(`      ${p.checked} checked tasks | 0 pending/in-progress; declared readiness requires review`);
     console.log(`      From: docs/projects/in-progress/${p.slug}/`);
     console.log(`      To:   docs/projects/completed/${p.slug}/`);
   }
@@ -122,11 +134,12 @@ if (results.completed.length > 0) {
 
 // Active
 if (results.active.length > 0) {
-  console.log(`\n⏳ ACTIVE (${results.active.length}) — projects with pending work`);
+  console.log(`\n⏳ ACTIVE (${results.active.length}) — pending work or incomplete archival evidence`);
   for (const p of results.active) {
     console.log(`\n   🗂  ${p.title} (${p.unchecked} remaining)`);
     if (p.currentPhase) console.log(`        Phase: ${p.currentPhase}`);
     if (p.nextTask) console.log(`        → ${p.nextTask.substring(0, 80)}${p.nextTask.length > 80 ? '...' : ''}`);
+    if (!p.archiveEligible) console.log('        Archival evidence incomplete: require five documents, complete audit, final Action Log and explicit readiness status/evidence.');
   }
 }
 
@@ -139,7 +152,7 @@ if (results.untracked.length > 0) {
 }
 
 console.log('\n' + line);
-console.log(`Summary: ${results.active.length} active | ${results.completed.length} completed | ${results.untracked.length} untracked`);
+console.log(`Summary: ${results.active.length} active | ${results.completed.length} archival candidates | ${results.untracked.length} untracked`);
 console.log(line + '\n');
 
 // Move with confirmation
@@ -156,7 +169,7 @@ if (results.completed.length === 0) {
 }
 
 // Require explicit YES
-console.log(`\n⚠️  ABOUT TO MOVE ${results.completed.length} PROJECT FOLDER(S) to docs/projects/completed/`);
+console.log(`\n⚠️  ABOUT TO MOVE ${results.completed.length} REVIEWED ARCHIVAL CANDIDATE(S) to docs/projects/completed/`);
 console.log('   This cannot be undone without git. Review the list above carefully.\n');
 const answer = await prompt('   Type YES to confirm: ');
 if (answer.trim() !== 'YES') {

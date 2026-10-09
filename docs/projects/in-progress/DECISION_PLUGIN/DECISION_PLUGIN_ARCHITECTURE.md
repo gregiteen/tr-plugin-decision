@@ -2,14 +2,14 @@
 type: project_document
 title: DECISION_PLUGIN — Architecture
 description: Components, data model and boundaries of the Total Recall decision plugin.
-timestamp: 2026-09-28T00:00:00Z
+timestamp: 2026-09-30T00:00:00Z
 tags: [project-management, architecture, total-recall, plugins, decision, jev]
 ---
 
 # DECISION_PLUGIN — Architecture
 
 > **Project Prefix**: `DECISION_PLUGIN`
-> **Kanban State**: 🚧 In progress
+> **Kanban State**: 🚧 In progress — corrections and acceptance pending
 > **Author**: Claude (Opus 5.5) with Greg Iteen
 > **Date**: 2026-09-28
 
@@ -63,3 +63,24 @@ flowchart LR
 ## Endpoint
 
 Both OpenRouter endpoints accept the same body and return the same answers (verified live 2026-09-28). Default: `POST https://openrouter.ai/api/alpha/decisions`, the path OpenRouter documents for plain HTTP and the one the reference app runs in production. Because it is alpha, the client retries once on `POST https://openrouter.ai/api/v1/systemone` when the default answers 404/405/410 or returns a body without `answers`, and records which endpoint answered. `endpoint` stays configurable.
+
+## 2026-09-30 evidence and correction scope
+
+This reconciliation supersedes earlier readiness claims wherever they conflict. The five canonical documents remain tracked in this repository. Source inspection covered the manifest, CLI, relevant modules and tests at HEAD `a30a25d` plus the current worktree; pre-existing concurrent implementation edits were preserved. No implementation changed and no external-repository tests ran during this documentation review. An implementation checkbox means code exists, not that live behavior has been certified.
+
+The Total Recall host owns discovery, installation and dispatch; this repository owns the capability implementation, extension declarations and functional UI. Central static previews are currently unwired; their fabricated displays must not be attributed to a working plugin runtime. No product mock, stub, placeholder, fixed success or simulated metric is an acceptable delivered capability. Synthetic fixtures remain appropriate inside tests. Missing configuration and unavailable services must report non-success explicitly.
+
+Coordination: [Total Recall correction tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_IMPLEMENTATION_CORRECTIONS/PLUGIN_IMPLEMENTATION_CORRECTIONS_PROJECT_TRACKER.md). Host showcase UI ownership is coordinated through the [showcase tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_SHOWCASE_UI/PLUGIN_SHOWCASE_UI_PROJECT_TRACKER.md); the correction tracker above is the canonical cross-repository handoff.
+
+### Actual versus required topology
+
+- **Current PIC-044:** src/store.mjs:183 appends decisions.jsonl directly despite tracker claim that records use the host operation path.
+- **Required PIC-044:** Register owned extension primitives in the live host and persist decisions via validated SSSS operations with authorization, idempotency and audit.
+- **Current PIC-045:** src/store.mjs:220 hashes state with a root-key JSON replacer, excluding nested keys absent from the root key list.
+- **Required PIC-045:** Use canonical recursive serialization preserving all nested values and array ordering.
+- **Current PIC-046:** src/store.mjs:141 parses one line per key and JSON values rather than general YAML, while the skill documents nested YAML question sets.
+- **Required PIC-046:** Use the canonical SSSS frontmatter parser and full schema validation; reject null maps, non-finite thresholds and invalid choice options. Reconcile package/manifest version mismatch.
+- **Current PIC-047:** Central DecisionPreview.tsx:120 displays fixed confidence values; no plugin-owned UI exists. Composer, Python client and eval CLI remain unchecked scope.
+- **Required PIC-047:** Build UI from real question sets, decisions, gates and recorded outcomes; finish composer/Python/eval scope before claiming overall completion.
+
+Required UI data flow: host plugin registry → plugin-owned authenticated UI → capability handler → validated SSSS operation or actual runtime/provider → result with provenance → UI. Secrets resolve server-side; the browser receives no credential values. Generic host adapters render declared UI rather than hardcoded capability-specific React demonstrations. Test fixtures must never be imported by shipped runtime modules.

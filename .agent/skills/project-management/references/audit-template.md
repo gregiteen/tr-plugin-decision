@@ -54,6 +54,8 @@
 
 ## 8. Quality baseline
 - Host and command:
+- Snapshot: clean commit or current working tree; identify prior uncommitted work and limits:
+- Evidence provenance: actor, timestamp, environment, log path, exit status; supplied versus directly inspected:
 - Result (pass / fail counts):
 - Every failure and its cause:
 - Lint / type status:
@@ -84,3 +86,6 @@
 - [ ] Baseline tests run before any change, results recorded in section 8
 - [ ] Every finding has a severity and a disposition
 - [ ] `Audit Status` set to Complete and the audited commit recorded
+
+## Action recording handoff
+When the tracker is created after this complete audit, record all meaningful audit reads, inventories, decisions, commands, failed attempts and planning writes in its final append-only `## Action Log`. Include UTC timestamps, agent, paths/commands, results and evidence. Do not rewrite historical rows or include secrets. The coordinator reconciles delegated actions before completion; ordinary project-document edits do not bypass vault mutation contracts.

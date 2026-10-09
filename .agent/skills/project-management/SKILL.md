@@ -10,14 +10,13 @@ command: /project-management
 
 This is the **universal, repo-agnostic** project management system. It defines the mechanics — file structure, naming, Kanban folders, tracker conventions, and standard operating modes — that every repo uses to turn ideas into GitHub issues, pull requests, and trackable execution plans.
 
-It does **not** contain repo-specific facts (what "done" means for a given product, which architecture reminders matter, current epic status, GitHub repo name, prioritization order). Those live in a **repo-specific overlay skill**. This skill is the shared substrate; the overlay is the delta.
+This shared skill is the primary method. Repository manifests, runtime code and configuration supply local facts; an optional thin overlay may document verified differences. An absent overlay is normal and does not authorize creating one.
 
-## ALL PROJECT MANAGEMENT MUST BE SSSS COMPLIANT
+## Respect the repository's verified architecture
 
-> **ABSOLUTE RULE: EVERYTHING NEEDS TO BE SSSS.**
-> I shouldn't have to tell you this every time. When planning tasks, writing PRDs, or outlining architectures, the underlying data persistence, memory, configurations, rules, integration settings, network policies, or feature flags MUST ALWAYS be designed using SSSS (Structured Semantic Syntax System) VFS document primitives. Never invent arbitrary databases, random JSON/YAML files, or traditional CRUD stores for application state. Everything flows through SSSS.
+Discover storage, schemas and mutation contracts from the repository's actual implementation and applicable instructions. Use SSSS where that repository requires it; this universal method does not impose a product architecture on unrelated repositories. Project Markdown documents are ordinary documentation; vault nodes still require their owning CLI/API.
 
-## Step 0 — Always resolve the repo-specific overlay first
+## Step 0 — Read this shared method and discover optional local differences
 
 Before doing anything else, check whether the current repo has its own overlay skill at:
 
@@ -29,7 +28,7 @@ Repository-specific overlays may extend this generic method. Discover and read
 the overlay in the current repository; do not infer another project's tracker.
 
 - **If it exists**: read it. It defines the product/domain-specific layer — definition of done, severity/blocker test, architecture reminders, GitHub repo name and branch strategy, deployment and testing specifics, and any overrides to the prioritization order below. This global skill still governs the file mechanics (folder layout, naming, tracker syntax); the overlay never needs to redefine those.
-- **If it does not exist**: proceed using the generic defaults in this skill, and mention to the user that this repo would benefit from its own `<repo-slug>-project-management` overlay skill (see "Creating a repo-specific overlay" below).
+- **If it does not exist**: use this shared method with verified repository facts. Do not force-create or recommend an overlay merely because one is absent. Create one only for a requested, useful local difference.
 
 ## Rule: Never hardcode the active project or epic in a skill file
 
@@ -113,7 +112,7 @@ An audit is extensive when it covers all of these, at a depth matching the proje
 Rules for the audit:
 - It **records; it does not change code.** Bugs found are logged with an ID. Per the standing "fix what you see" rule they are then fixed immediately as the first items of the tracker, never left broken and never silently patched during the audit.
 - Read whole files for the parts the project touches; use search for the rest. Say which is which.
-- Baseline tests run **before** edits, from a clean export of the audited commit, so failures are attributable.
+- Baseline tests run **before** scoped edits on the repository's sanctioned host. Prefer a clean audited export; when the authorized session includes uncommitted work, explicitly identify the working-tree snapshot and record its limitations. Never describe that evidence as a clean-commit baseline.
 - Mark `Audit Status: Complete` only when sections 1–14 are filled and the baseline was run. Until then the other documents must not exist.
 - A small change gets a short audit (sections may be one line each), never no audit. An existing-code project (integration, rewrite, feature in a large repo) gets the full one.
 
@@ -157,13 +156,19 @@ The tracker uses standard markdown checkboxes — this is strictly required beca
 
 Goal: <one-line goal>
 
-- [x] Completed task with [linked file](file:///path/to/file)
+- [x] Completed task with [linked file](/absolute/path/to/file)
 - [ ] Pending task
 - [/] In-progress task
 
 ## Verification Log
 
 - YYYY-MM-DD: `command` — result
+
+## Action Log
+
+| Timestamp (UTC) | Agent | Action / files or commands | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| ISO-8601 time | Acting agent | Meaningful action and scoped paths/command | Observed outcome or uncertainty | Durable evidence or tool result |
 ```
 
 - Use `- [x]` for complete, `- [/]` for in-progress, `- [ ]` for pending. Never plain bullets or numbered lists for tasks.
@@ -172,11 +177,20 @@ Goal: <one-line goal>
 - Change the phase header emoji from `⏳` to `✅` when all items in that phase are complete.
 - Always update the tracker first when completing a task — don't ask permission to check a box; if the work is verified, check it off, then propose the next item.
 
+### Mandatory bottom append-only Action Log
+
+Every active tracker ends with `## Action Log`, which remains its final section. Append an entry for **all meaningful actions**: reads/inventory, decisions, file writes, commands, tests, deployments, delegation, failures and verification. Related repeated read-only work may share one entry listing its scope; never hide a failed attempt or material decision in a generic success summary. Record actual UTC time, actor, files/commands, observed result and evidence. Do not include secret values or credential-bearing output.
+
+Create the ledger when the tracker is created and capture preceding audit/planning actions accurately. Append throughout execution and reconcile before a task/phase/final response is marked complete. Keep historical rows unchanged; correct an earlier statement with a new row referencing it. Add new phases or other sections above the Action Log. Delegated workers return their actions/evidence; the coordinator must reconcile them into the owning tracker before claiming completion. No unsolicited external messages are authorized by this requirement.
+
+Use a verified existing tracker append command when available. Otherwise edit this ordinary Markdown tracker directly; it is documentation, not a memory-vault node. Do not invent a new logging service/helper solely to append rows. Local audit/triage helpers provide limited checks, never evidence of live deployment or remote GitHub validation.
+
 ### Archival rule
 
 When completing a project, the agent MUST:
 
 1. Verify the testing phase is fully checked off and every audit finding has a final disposition — a project cannot move to `completed/` without it.
+   After reviewing the actual evidence, record `Readiness Status: Verified` and `Readiness Evidence: <durable log/artifact and environment>` above the final Action Log. These declarations support conservative local triage; their existence alone is not proof the evidence is valid. Pending `[/]` work blocks archival just like `[ ]` work.
 2. Move the project folder from `in-progress/` to `completed/`.
 3. Extract any unchecked `- [ ]` items or future-enhancement ideas from the tracker.
 4. Append them to `DEFERRED_BACKLOG.md` under the project's section heading.
@@ -381,13 +395,17 @@ When in doubt, choose the task that gets a real user through the product with le
 
 **When the user asks "are we close?"**, answer from evidence, not vibes: Has the readiness walkthrough been run? How many blockers remain? Can a user get through the product without explanation?
 
-## Parallel Task Queue (Never Idle)
+## Parallel work within authorized scope
+
+While background work runs, progress on independent items already authorized by the active tracker. Do not initiate pushes, deployments, credential audits, new projects or unrelated maintenance merely to remain busy. Respect dependency ordering, shared-file ownership, host limits and the user's current scope. Log delegated work and join every owned process.
+
+The following queue is a menu for explicitly scoped work, not automatic authorization:
 
 > [!IMPORTANT]
-> When ANY background command is running (build, deploy, git push, install), immediately pull the next task from this queue rather than idling on the status check.
+> Choose an independent authorized task while background work runs; waiting is appropriate when no safe independent work remains.
 
 **Tier 1 — Immediate value**
-1. Push/sync the active branch per the repo's branch strategy
+1. Review the active branch state; push/sync only when authorized under the repo's release rules
 2. Update `HANDOFF.md` with current session state, if the repo uses one
 3. Check and update project trackers with completed work
 4. Commit any uncommitted local changes (only when asked to commit)
@@ -414,7 +432,7 @@ When in doubt, choose the task that gets a real user through the product with le
 17. Audit accessibility (missing `aria-label`, keyboard nav) on recently touched UI
 18. Check test coverage on recently modified files
 
-**Rules:** never repeat the same queue item twice in a session without new information; log completed queue items in the session summary; when the queue is exhausted, generate new items by scanning the repo for improvements.
+**Rules:** never repeat the same queue item without new evidence; append actions to the tracker ledger; do not expand scope when authorized independent work is exhausted.
 
 ## What Not To Do
 
@@ -430,7 +448,7 @@ When in doubt, choose the task that gets a real user through the product with le
 
 ## Creating a repo-specific overlay skill
 
-If the current repo doesn't have `.agent/skills/<repo-slug>-project-management/`, create one using the `skill` skill's standard format (`SKILL.md` + `scripts/` + `references/` + `evals/` + `subagents/`). It should contain **only the delta** from this universal skill:
+Only create an overlay when requested or when an explicitly authorized local difference needs a durable instruction. Use the `skill` format and include **only verified local differences** from this shared method:
 
 - What "done"/"stable"/"ready" concretely means for this product, and the readiness walkthrough steps.
 - The severity/blocker test in this repo's own terms.
