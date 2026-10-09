@@ -7,11 +7,11 @@
   "author": "Total Recall contributors",
   "license": "MIT",
   "branding": {
-    "name": "Magic 8",
-    "wordmark": "[MAGIC:8]",
+    "name": "Oracle Engine",
+    "wordmark": "[ORACLE//DECISION]",
     "color": "#6366f1",
-    "background": "#0b0f19",
-    "accent": "#06b6d4",
+    "background": "#0d091e",
+    "accent": "#ec4899",
     "badge": "Typed Routing"
   },
   "secrets": [
