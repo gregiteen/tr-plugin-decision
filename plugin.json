@@ -2,17 +2,46 @@
   "$schema": "https://github.com/gregiteen/total-recall/blob/main/metadata.plugin.schema.json",
   "id": "decision",
   "name": "Decision",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "White-label Total Recall decision plugin: typed decisions (choice, yes/no, score) from a System One decision model with confidence gates, fallbacks and SSSS decision records; the layout engine for composing UI from SSSS documents.",
   "author": "Total Recall contributors",
   "license": "MIT",
+  "branding": {
+    "icon": "⚖️",
+    "image": "/brand/plugins/decision.svg",
+    "color": "#a855f7",
+    "badge": "Decisions"
+  },
+  "secrets": [
+    {
+      "key": "DECISION_MODEL_API_KEY",
+      "description": "API key for remote decision model inference",
+      "required": false
+    }
+  ],
   "cli": {
     "command": "decision",
     "handler": "./cli.mjs",
     "subcommands": [
       {
         "name": "status",
-        "description": "Show which Decision subcommands are implemented"
+        "description": "Show plugin configuration and status"
+      },
+      {
+        "name": "run",
+        "description": "Run a decision with --state <json>, --questions <json|file>, or --set <set-id>"
+      },
+      {
+        "name": "sets",
+        "description": "Manage question sets: list, show <id>, validate [file|id]"
+      },
+      {
+        "name": "log",
+        "description": "View decision event log with --set, --since, --limit"
+      },
+      {
+        "name": "test",
+        "description": "Live smoke test against the configured model"
       }
     ]
   },
@@ -36,5 +65,80 @@
       "path": "./skills/decision/SKILL.md",
       "description": "White-label Total Recall decision plugin: typed decisions (choice, yes/no, score) from a System One decision model with confidence gates, fallbacks and SSSS decision records; the layout engine for composing UI from SSSS documents."
     }
-  ]
+  ],
+  "card_face": {
+    "skin": "analog-hifi",
+    "theme": "vibrant",
+    "headline": "Typed Consensus & Selection Routing",
+    "primary_color": "#a855f7",
+    "secondary_color": "#581c87",
+    "accent_color": "#c084fc",
+    "touch_layout": "comfortable",
+    "interactive": true,
+    "quick_actions": [
+      {
+        "subcommand": "status",
+        "label": "STATUS",
+        "icon": "⚡"
+      },
+      {
+        "subcommand": "run",
+        "label": "RUN",
+        "icon": "▶"
+      },
+      {
+        "subcommand": "sets",
+        "label": "SETS",
+        "icon": "⚙️"
+      },
+      {
+        "subcommand": "log",
+        "label": "LOG",
+        "icon": "⚙️"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "KBPS",
+        "value": "320"
+      },
+      {
+        "label": "VER",
+        "value": "v0.2.0"
+      },
+      {
+        "label": "CH",
+        "value": "STEREO"
+      },
+      {
+        "label": "STATUS",
+        "value": "ONLINE"
+      }
+    ]
+  },
+  "ui": {
+    "elements": [
+      {
+        "id": "card",
+        "kind": "card",
+        "tag": "tr-decision-card",
+        "module": "ui/card.js",
+        "description": "Decision Card Face"
+      }
+    ]
+  },
+  "ssss_schemas": {
+    "categories": [
+      {
+        "name": "decision-records",
+        "description": "Typed architectural, product, and routing decisions",
+        "node_type": "memory"
+      },
+      {
+        "name": "decision-choices",
+        "description": "Evaluated alternatives and scorecards",
+        "node_type": "memory"
+      }
+    ]
+  }
 }
