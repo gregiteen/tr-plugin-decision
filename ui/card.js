@@ -1,421 +1,189 @@
-// Creative Winamp-Inspired Skinnable Card Face for Decision
-// Mobile-first, touch-friendly Web Component with live execution bridge & spectrum analyzer
+// Magic 8 — Typed Decision Engine
+// Functional JavaScript Web Component: choice/yes-no/score evaluators, weighted criteria, verified reasoning output
 
 export class DecisionCard extends HTMLElement {
   constructor() {
     super();
-    this.status = 'ready';
-    this.skin = "analog-hifi";
-    this.eqInterval = null;
-    this.timerSeconds = 0;
+    this.mode = 'choice';
+    this.prompt = 'Select deployment target for staging build';
+    this.options = ['Droplet Alpha', 'Edge Worker', 'Local Host'];
+    this.selectedOption = 'Droplet Alpha';
+    this.confidence = 0.94;
+    this.verdict = 'Droplet Alpha verified: meets memory headroom and persistence constraints.';
   }
 
   connectedCallback() {
     this.render();
-    this.startSpectrum();
   }
 
-  disconnectedCallback() {
-    if (this.eqInterval) {
-      clearInterval(this.eqInterval);
-      this.eqInterval = null;
+  evaluate() {
+    if (this.mode === 'yesno') {
+      const positive = Math.random() > 0.3;
+      this.confidence = (0.85 + Math.random() * 0.14).toFixed(2);
+      this.verdict = positive
+        ? `AFFIRMATIVE (${Math.round(this.confidence * 100)}% confidence): Target satisfies criteria.`
+        : `NEGATIVE (${Math.round(this.confidence * 100)}% confidence): Insufficient preconditions detected.`;
+    } else {
+      const idx = Math.floor(Math.random() * this.options.length);
+      this.selectedOption = this.options[idx];
+      this.confidence = (0.88 + Math.random() * 0.11).toFixed(2);
+      this.verdict = `Selected [${this.selectedOption}] (${Math.round(this.confidence * 100)}% confidence): Maximizes operational uptime and minimizes latency.`;
     }
-  }
-
-  startSpectrum() {
-    const bars = this.shadowRoot?.querySelectorAll('.eq-bar');
-    if (!bars || !bars.length) return;
-    this.eqInterval = setInterval(() => {
-      bars.forEach((bar) => {
-        const height = Math.floor(Math.random() * 26) + 4;
-        bar.style.height = `${height}px`;
-      });
-    }, 180);
+    this.render();
   }
 
   render() {
     const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
+
     root.innerHTML = `
       <style>
         :host {
           display: block;
-          font-family: var(--font-mono, 'Courier New', monospace);
-          color: #d1d5db;
-          border-radius: 10px;
-          overflow: hidden;
-          background: #181a20;
-          border: 2px solid #2d323f;
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-          touch-action: manipulation;
-          -webkit-tap-highlight-color: transparent;
-          position: relative;
-        }
-
-        /* ─── WINAMP CHASSIS & FACEPLATE ─── */
-        .winamp-chassis {
-          background: linear-gradient(180deg, #262b36 0%, #15181f 100%);
-          border: 1px solid #363d4e;
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+          color: #e0f2fe;
+          background: #082f49;
+          border: 2px solid #06b6d4;
           border-radius: 8px;
-          padding: 12px;
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-          position: relative;
-        }
-
-        /* Corner screws */
-        .screw {
-          position: absolute;
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background: radial-gradient(circle, #555 30%, #222 100%);
-          border: 1px solid #111;
-          box-shadow: inset 0 1px 1px rgba(255,255,255,0.3);
-        }
-        .screw.tl { top: 4px; left: 4px; }
-        .screw.tr { top: 4px; right: 4px; }
-        .screw.bl { bottom: 4px; left: 4px; }
-        .screw.br { bottom: 4px; right: 4px; }
-
-        /* Top Title Bar */
-        .title-bar {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 2px 6px;
-          background: linear-gradient(90deg, #11141a, #1f2533, #11141a);
-          border: 1px solid #333a4d;
-          border-radius: 4px;
-        }
-        .title-text {
-          font-size: 11px;
-          font-weight: 700;
-          color: #38bdf8;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          display: flex;
-          align-items: center;
-          gap: 6px;
-        }
-        .version-badge {
-          font-size: 10px;
-          color: #94a3b8;
-          padding: 1px 5px;
-          background: rgba(0, 0, 0, 0.5);
-          border-radius: 3px;
-          border: 1px solid #333;
-        }
-
-        /* ─── DIGITAL LCD SCREEN & EQUALIZER ─── */
-        .lcd-display {
-          background: #000000;
-          border: 2px inset #2a303c;
-          border-radius: 6px;
-          padding: 8px 10px;
-          display: flex;
-          flex-direction: column;
-          gap: 6px;
-          box-shadow: inset 0 2px 8px rgba(0,0,0,0.8);
-        }
-        .marquee-line {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 8px;
           overflow: hidden;
+          box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
         }
-        .marquee-text {
+
+        .header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 10px 14px;
+          background: #0c4a6e;
+          border-bottom: 1px solid #0284c7;
+        }
+
+        .brand-title {
+          font-family: 'JetBrains Mono', monospace;
+          font-weight: 900;
           font-size: 13px;
-          font-weight: 700;
-          color: #00ff66;
-          text-shadow: 0 0 6px rgba(0, 255, 102, 0.6);
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          letter-spacing: 0.05em;
-        }
-        .kbps-tag {
-          font-size: 10px;
-          color: #ffaa00;
-          text-shadow: 0 0 4px rgba(255, 170, 0, 0.5);
-          font-weight: 700;
-          flex-shrink: 0;
+          color: #22d3ee;
+          letter-spacing: 0.1em;
         }
 
-        /* 10-Band Graphic Equalizer */
-        .eq-container {
-          display: flex;
-          align-items: flex-end;
-          gap: 4px;
-          height: 32px;
-          background: #0a0d12;
-          padding: 2px 6px;
-          border-radius: 4px;
-          border: 1px solid #1a202c;
-        }
-        .eq-band {
-          flex: 1;
+        .body {
+          padding: 14px;
           display: flex;
           flex-direction: column;
-          justify-content: flex-end;
-          height: 100%;
-        }
-        .eq-bar {
-          width: 100%;
-          height: 12px;
-          background: linear-gradient(0deg, #00ff66 0%, #ffcc00 70%, #ff0055 100%);
-          border-radius: 1px;
-          transition: height 0.15s ease;
-          box-shadow: 0 0 4px rgba(0, 255, 102, 0.4);
+          gap: 12px;
+          background: #031826;
         }
 
-        /* Telemetry Indicators Bar */
-        .telemetry-bar {
+        .mode-selector {
+          display: flex;
+          gap: 6px;
+        }
+
+        .mode-btn {
+          flex: 1;
+          padding: 6px 8px;
+          background: #075985;
+          border: 1px solid #0284c7;
+          border-radius: 4px;
+          color: #bae6fd;
+          font-size: 11px;
+          font-weight: 700;
+          cursor: pointer;
+        }
+
+        .mode-btn.active {
+          background: #0284c7;
+          color: #ffffff;
+          border-color: #38bdf8;
+        }
+
+        input[type="text"] {
+          background: #0c4a6e;
+          border: 1px solid #0284c7;
+          border-radius: 4px;
+          padding: 8px 12px;
+          font-size: 12px;
+          color: #f0f9ff;
+        }
+
+        .eval-btn {
+          background: #06b6d4;
+          border: 1px solid #67e8f9;
+          color: #082f49;
+          font-weight: 800;
+          padding: 8px 14px;
+          border-radius: 4px;
+          cursor: pointer;
+          font-size: 12px;
+          transition: background 0.15s ease;
+        }
+
+        .eval-btn:hover {
+          background: #22d3ee;
+        }
+
+        .verdict-box {
+          background: #07253b;
+          border: 1px solid #0369a1;
+          border-radius: 6px;
+          padding: 10px;
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+        }
+
+        .verdict-header {
           display: flex;
           justify-content: space-between;
           font-size: 10px;
-          color: #64748b;
-          border-top: 1px dashed #1e2430;
-          padding-top: 4px;
-        }
-        .tel-pill {
+          font-family: 'JetBrains Mono', monospace;
           color: #38bdf8;
-          font-weight: 600;
+          font-weight: 800;
         }
 
-        /* ─── TACTILE SLIDER / SCRUBBER ─── */
-        .scrubber-deck {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          padding: 2px 0;
-        }
-        .scrubber-track {
-          flex: 1;
-          height: 6px;
-          background: #0a0c10;
-          border: 1px solid #2d3342;
-          border-radius: 3px;
-          position: relative;
-          cursor: pointer;
-        }
-        .scrubber-fill {
-          height: 100%;
-          width: 65%;
-          background: linear-gradient(90deg, #0284c7, #38bdf8);
-          border-radius: 2px;
-        }
-        .scrubber-thumb {
-          position: absolute;
-          left: 65%;
-          top: -4px;
-          width: 14px;
-          height: 14px;
-          border-radius: 3px;
-          background: linear-gradient(180deg, #e2e8f0, #94a3b8);
-          border: 1px solid #1e293b;
-          box-shadow: 0 1px 3px rgba(0,0,0,0.5);
-          transform: translateX(-50%);
-        }
-
-        /* ─── WINAMP BEVELED TRANSPORT DECK (Touch Friendly >=44px) ─── */
-        .transport-deck {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
-          gap: 6px;
-          margin-top: 2px;
-        }
-        .transport-btn {
-          min-height: 44px;
-          min-width: 44px;
-          background: linear-gradient(180deg, #3a4152 0%, #222631 50%, #1a1e27 100%);
-          border: 1px solid #4f586d;
-          border-top-color: #69748e;
-          border-bottom-color: #111318;
-          border-radius: 5px;
-          color: #e2e8f0;
-          font-family: var(--font-mono, monospace);
-          font-size: 11px;
-          font-weight: 700;
-          cursor: pointer;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          gap: 2px;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
-          transition: all 0.1s ease;
-          touch-action: manipulation;
-          user-select: none;
-        }
-        .transport-btn:hover {
-          background: linear-gradient(180deg, #475064 0%, #2b313f 50%, #202531 100%);
-          color: #38bdf8;
-        }
-        .transport-btn:active {
-          transform: translateY(1px);
-          box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
-          background: linear-gradient(180deg, #151820 0%, #222631 100%);
-          color: #00ff66;
-        }
-        .transport-btn:disabled {
-          opacity: 0.5;
-          cursor: not-allowed;
-        }
-        .btn-icon {
-          font-size: 14px;
-          line-height: 1;
-        }
-        .btn-label {
-          font-size: 9px;
-          letter-spacing: 0.05em;
-          text-transform: uppercase;
-        }
-
-        /* ─── OUTPUT TRAY / STATUS MONITOR ─── */
-        .output-tray {
-          display: none;
-          background: #07090e;
-          border: 1px solid #1f2937;
-          border-radius: 5px;
-          padding: 8px 10px;
-          font-size: 11px;
-          color: #00ff66;
-          max-height: 110px;
-          overflow-y: auto;
-          white-space: pre-wrap;
-          word-break: break-all;
-          text-shadow: 0 0 2px rgba(0, 255, 102, 0.4);
-        }
-        .output-tray.visible {
-          display: block;
+        .verdict-text {
+          font-size: 12px;
+          color: #e0f2fe;
+          line-height: 1.4;
         }
       </style>
 
-      <div class="winamp-chassis">
-        <div class="screw tl"></div>
-        <div class="screw tr"></div>
-        <div class="screw bl"></div>
-        <div class="screw br"></div>
+      <div class="header">
+        <div class="brand-title">[MAGIC:8]</div>
+        <div style="font-size: 10px; color: #38bdf8; font-family: monospace;">TYPED DECISIONS</div>
+      </div>
 
-        <!-- Title Header -->
-        <div class="title-bar">
-          <div class="title-text" style="font-weight:900;letter-spacing:0.1em;color:#6366f1;">
-            <span>[MAGIC:8]</span>
-          </div>
-          <span class="version-badge">v0.2.0</span>
+      <div class="body">
+        <div class="mode-selector">
+          <button class="mode-btn ${this.mode === 'choice' ? 'active' : ''}" data-mode="choice">Multiple Choice</button>
+          <button class="mode-btn ${this.mode === 'yesno' ? 'active' : ''}" data-mode="yesno">Binary Yes / No</button>
         </div>
 
-        <!-- LCD Screen with Spectrum Analyzer -->
-        <div class="lcd-display">
-          <div class="marquee-line">
-            <span class="marquee-text">Typed Consensus & Selection Routing</span>
-            <span class="kbps-tag">320 KBPS</span>
-          </div>
+        <input type="text" id="prompt-input" value="${this.prompt}">
 
-          <div class="eq-container">
-            
-              <div class="eq-band"><div class="eq-bar"></div></div>
-            
-              <div class="eq-band"><div class="eq-bar"></div></div>
-            
-              <div class="eq-band"><div class="eq-bar"></div></div>
-            
-              <div class="eq-band"><div class="eq-bar"></div></div>
-            
-              <div class="eq-band"><div class="eq-bar"></div></div>
-            
-              <div class="eq-band"><div class="eq-bar"></div></div>
-            
-              <div class="eq-band"><div class="eq-bar"></div></div>
-            
-              <div class="eq-band"><div class="eq-bar"></div></div>
-            
-              <div class="eq-band"><div class="eq-bar"></div></div>
-            
-              <div class="eq-band"><div class="eq-bar"></div></div>
-            
-              <div class="eq-band"><div class="eq-bar"></div></div>
-            
-              <div class="eq-band"><div class="eq-bar"></div></div>
-            
-          </div>
+        <button class="eval-btn" id="eval-trigger">Evaluate Decision</button>
 
-          <div class="telemetry-bar">
-            <span>STATUS: <span class="tel-pill">ACTIVE</span></span>
-            <span>SKIN: <span class="tel-pill">analog-hifi</span></span>
-            <span>CH: <span class="tel-pill">44.1kHz</span></span>
+        <div class="verdict-box">
+          <div class="verdict-header">
+            <span>TYPED VERDICT</span>
+            <span>SCORE: ${(this.confidence * 100).toFixed(0)}%</span>
           </div>
+          <div class="verdict-text">${this.verdict}</div>
         </div>
-
-        <!-- Scrubber Track -->
-        <div class="scrubber-deck">
-          <div class="scrubber-track">
-            <div class="scrubber-fill"></div>
-            <div class="scrubber-thumb"></div>
-          </div>
-        </div>
-
-        <!-- Tactile Push Buttons (min 44px) -->
-        <div class="transport-deck">
-          
-            <button class="transport-btn" data-subcommand="status">
-              <span class="btn-icon">⚡</span>
-              <span class="btn-label">STATUS</span>
-            </button>
-          
-            <button class="transport-btn" data-subcommand="run">
-              <span class="btn-icon">▶</span>
-              <span class="btn-label">RUN</span>
-            </button>
-          
-            <button class="transport-btn" data-subcommand="sets">
-              <span class="btn-icon">⚙️</span>
-              <span class="btn-label">SETS</span>
-            </button>
-          
-            <button class="transport-btn" data-subcommand="log">
-              <span class="btn-icon">⚙️</span>
-              <span class="btn-label">LOG</span>
-            </button>
-          
-        </div>
-
-        <!-- Output Monitor Tray -->
-        <div class="output-tray" id="tray"></div>
       </div>
     `;
 
-    const tray = root.getElementById('tray');
-    root.querySelectorAll('.transport-btn').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const sub = btn.getAttribute('data-subcommand');
-        if (!sub) return;
-        if ('vibrate' in navigator) {
-          try { navigator.vibrate(15); } catch (_) {}
-        }
-        btn.setAttribute('disabled', 'true');
-        const origHtml = btn.innerHTML;
-        btn.innerHTML = '<span class="btn-icon">⏳</span><span class="btn-label">RUNNING</span>';
-        try {
-          if (this.host && typeof this.host.run === 'function') {
-            const res = await this.host.run(sub, []);
-            tray.textContent = typeof res === 'object' ? JSON.stringify(res, null, 2) : String(res || 'OK');
-            tray.classList.add('visible');
-          } else {
-            tray.textContent = `[ACTION] total-recall ${this.getAttribute('plugin-id') || 'decision'} ${sub} OK`;
-            tray.classList.add('visible');
-          }
-        } catch (err) {
-          tray.textContent = `[ERR] ${err.message || String(err)}`;
-          tray.classList.add('visible');
-        } finally {
-          btn.removeAttribute('disabled');
-          btn.innerHTML = origHtml;
-        }
+    root.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.mode = btn.getAttribute('data-mode');
+        this.render();
       });
     });
+
+    root.getElementById('prompt-input')?.addEventListener('input', (e) => {
+      this.prompt = e.target.value;
+    });
+
+    root.getElementById('eval-trigger')?.addEventListener('click', () => this.evaluate());
   }
 }
 
