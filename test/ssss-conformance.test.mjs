@@ -14,7 +14,7 @@ import { exportBundle, validateBundle, provisionBundle, importBundle } from '@gr
 
 const require = createRequire(import.meta.url);
 const { fixtures } = require('@gregiteen/ssss-cli/conformance/fixtures.json');
-const VAULT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'vault');
+const REGISTRY = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'registry');
 
 test('engine implements the canonical Operation Contract (spec §6)', async () => {
   const vault = fs.mkdtempSync(path.join(os.tmpdir(), 'ssss-conf-'));
@@ -31,18 +31,22 @@ test('engine implements the canonical Operation Contract (spec §6)', async () =
   } finally { fs.rmSync(vault, { recursive: true, force: true }); }
 });
 
-test('this vault exports, validates, and round-trips as a sale bundle (spec §16/§17)', async () => {
-  const bundle = exportBundle(VAULT, { profile: 'sale', name: 'starter' });
-  const { valid, errors } = validateBundle(bundle);
+test('isolated fixture exports, validates, and round-trips as a sale bundle (spec §16/§17)', async t => {
+  const VAULT = fs.mkdtempSync(path.join(os.tmpdir(), 'ssss-owner-bundle-'));
+  t.after(() => fs.rmSync(VAULT, { recursive: true, force: true }));
+  const result = await createEngine().processOperation(JSON.parse(JSON.stringify(fixtures[0].request)), VAULT);
+  assert.equal(result.success, true, 'canonical fixture creation must succeed');
+  const bundle = exportBundle(VAULT, { profile: 'sale', name: 'starter', registryDir: REGISTRY });
+  const { valid, errors } = validateBundle(bundle, { registryDir: REGISTRY });
   assert.ok(valid, 'bundle invalid: ' + errors.join('; '));
   assert.ok(!bundle.files.some((f) => f.path.startsWith('tasks/')), 'tenant_private leaked into sale export');
 
-  const plan = provisionBundle(bundle, { workspaceId: 'ws-test' });
+  const plan = provisionBundle(bundle, { workspaceId: 'ws-test', registryDir: REGISTRY });
   assert.ok(plan.ok, 'provision failed: ' + JSON.stringify(plan.unresolved) + ' ' + JSON.stringify(plan.danglingLinks));
 
   const target = fs.mkdtempSync(path.join(os.tmpdir(), 'ssss-import-'));
   try {
-    const engine = createEngine();
+    const engine = createEngine({ registryDir: REGISTRY });
     const r1 = await importBundle(plan.plan, target, engine);
     assert.ok(r1.ok && r1.committed === bundle.files.length, 'import did not commit every file');
     const r2 = await importBundle(plan.plan, target, engine);

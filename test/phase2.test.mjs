@@ -1,3 +1,4 @@
+import './auth-fixture.mjs';
 /**
  * Phase 2 tests: question set validation, serialization round-trips,
  * decision_made events (record + read), hashState, and CLI subcommand dispatch.

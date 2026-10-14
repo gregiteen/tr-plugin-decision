@@ -1,18 +1,19 @@
-# DESIGN.md — Magic 8
+# DESIGN.md — Decisions
 
 ```yaml
 tokens:
-  brand-name: "Magic 8"
-  wordmark: "[MAGIC:8]"
-  color-primary: "#6366f1"
-  color-background: "#0b0f19"
-  color-accent: "#06b6d4"
-  badge: "Typed Routing"
-  font-mono: "'JetBrains Mono', 'Fira Code', monospace"
+  brand-name: "Decisions"
+  wordmark: "CRITERION DECISIONS"
+  color-primary: "#7c3aed"
+  color-background: "#2e1065"
+  color-accent: "#c084fc"
+  badge: "Typed Evaluations"
+  font-body: "system-ui, -apple-system, sans-serif"
+  font-mono: "'JetBrains Mono', monospace"
   border-radius: "8px"
 ```
 
 ## Brand & Typographic Wordmark
-- **Name**: Magic 8
-- **Wordmark Logo**: `[MAGIC:8]` (custom typographic badge, no generic icons)
-- **Palette**: Primary `#6366f1`, Surface `#0b0f19`, Accent `#06b6d4`.
+- **Name**: Decisions
+- **Wordmark Logo**: `CRITERION DECISIONS`
+- **Palette**: Deep Violet `#2e1065`, Purple `#7c3aed`, Lavender `#c084fc`. Typed evaluations (choice, boolean, rank), confidence bounds, and decision audit logs.

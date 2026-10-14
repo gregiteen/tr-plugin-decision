@@ -1,18 +1,16 @@
 {
   "$schema": "https://github.com/gregiteen/total-recall/blob/main/metadata.plugin.schema.json",
   "id": "decision",
-  "name": "Magic 8",
+  "name": "Decisions",
   "version": "0.2.0",
-  "description": "White-label Total Recall decision plugin: typed decisions (choice, yes/no, score) from a System One decision model with confidence gates, fallbacks and SSSS decision records; the layout engine for composing UI from SSSS documents.",
+  "description": "Typed decisions (choice, binary, rank) with confidence gates, fallbacks and SSSS decision records.",
   "author": "Total Recall contributors",
   "license": "MIT",
   "branding": {
-    "name": "Oracle Engine",
-    "wordmark": "[ORACLE//DECISION]",
-    "color": "#6366f1",
-    "background": "#0d091e",
-    "accent": "#ec4899",
-    "badge": "Typed Routing"
+    "name": "Decisions",
+    "color": "#7c3aed",
+    "badge": "Evaluation Gates",
+    "font": "outfit"
   },
   "secrets": [
     {
@@ -27,23 +25,28 @@
     "subcommands": [
       {
         "name": "status",
-        "description": "Show plugin configuration and status"
+        "description": "Show plugin configuration and status",
+        "effect": "read"
       },
       {
         "name": "run",
-        "description": "Run a decision with --state <json>, --questions <json|file>, or --set <set-id>"
+        "description": "Run a decision with --state <json>, --questions <json|file>, or --set <set-id>",
+        "effect": "read"
       },
       {
         "name": "sets",
-        "description": "Manage question sets: list, show <id>, validate [file|id]"
+        "description": "Manage question sets: list, show <id>, validate [file|id]",
+        "effect": "read"
       },
       {
         "name": "log",
-        "description": "View decision event log with --set, --since, --limit"
+        "description": "View decision event log with --set, --since, --limit",
+        "effect": "read"
       },
       {
         "name": "test",
-        "description": "Live smoke test against the configured model"
+        "description": "Live smoke test against the configured model",
+        "effect": "read"
       }
     ]
   },
@@ -81,41 +84,19 @@
     "quick_actions": [
       {
         "subcommand": "status",
-        "label": "STATUS",
-        "icon": "⚡"
+        "label": "STATUS"
       },
       {
         "subcommand": "run",
-        "label": "RUN",
-        "icon": "▶"
+        "label": "RUN"
       },
       {
         "subcommand": "sets",
-        "label": "SETS",
-        "icon": "⚙️"
+        "label": "SETS"
       },
       {
         "subcommand": "log",
-        "label": "LOG",
-        "icon": "⚙️"
-      }
-    ],
-    "metrics": [
-      {
-        "label": "KBPS",
-        "value": "320"
-      },
-      {
-        "label": "VER",
-        "value": "v0.2.0"
-      },
-      {
-        "label": "CH",
-        "value": "STEREO"
-      },
-      {
-        "label": "STATUS",
-        "value": "ONLINE"
+        "label": "LOG"
       }
     ]
   },
@@ -126,7 +107,7 @@
         "kind": "card",
         "tag": "tr-decision-card",
         "module": "ui/card.js",
-        "description": "Decision Card Face"
+        "description": "Decisions Card Face"
       }
     ]
   },
@@ -151,5 +132,9 @@
       "google-oauth2"
     ],
     "session_verification": true
+  },
+  "status": {
+    "command": "status",
+    "refresh_seconds": 60
   }
 }

@@ -1,92 +1,274 @@
-// Oracle Engine — Bespoke Integration Console
-// Real functional Web Component connected via host.run to underlying CLI
+/**
+ * Arbiter Decision Gate — Typed Logic & Confidence Verification
+ * Bespoke Animated Web Component Card Face with Live Decision Radar Sweep.
+ *
+ * Zero emojis, authentic commercial brand identity, touch-first ergonomics (>=44px).
+ */
 
-export class DecisionCard extends HTMLElement {
+export class ArbiterDecisionCard extends HTMLElement {
   constructor() {
     super();
-    this.status = 'READY';
-    this.output = '';
-    this.busyCmd = null;
-    this.lastData = null;
+    this.status = 'Ready';
+    this.executing = false;
   }
 
   connectedCallback() {
+    this.attachShadow({ mode: 'open' });
     this.render();
-    if (this.host && typeof this.host.run === 'function') {
-      this.execute('status', []);
+    this.initRadarAnimation();
+  }
+
+  async execute(action, args = []) {
+    const out = this.shadowRoot.querySelector('#card-out');
+    const badge = this.shadowRoot.querySelector('#status-badge');
+    if (out) out.textContent = `[ARBITER ENGINE] Routing ${action.toUpperCase()}...`;
+    if (badge) badge.textContent = 'EVALUATING';
+    this.executing = true;
+
+    try {
+      const res = await this.host?.run(action, args);
+      let text = '';
+      if (typeof res === 'object') {
+        text = res.output || JSON.stringify(res, null, 2);
+      } else {
+        text = String(res || 'Execution completed without output.');
+      }
+      if (out) out.textContent = text.trim();
+      if (badge) badge.textContent = 'CONVERGED';
+    } catch (err) {
+      if (out) out.textContent = `[ARBITER ERROR] ${err.message}`;
+      if (badge) badge.textContent = 'ABSTAINED';
+    } finally {
+      this.executing = false;
     }
   }
 
-  async execute(subcommand, args = []) {
-    if (!this.host) {
-      this.output = 'Host interface unavailable in current context';
-      this.render();
-      return;
-    }
+  initRadarAnimation() {
+    const canvas = this.shadowRoot.querySelector('#radar-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    this.busyCmd = subcommand;
-    this.status = 'BUSY';
-    this.render();
+    let angle = 0;
+    const draw = () => {
+      if (!this.isConnected) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    try {
-      const res = await this.host.run(subcommand, args);
-      this.lastData = res;
-      this.status = 'ONLINE';
-      this.output = typeof res === 'string' ? res : JSON.stringify(res, null, 2);
-    } catch (err) {
-      this.status = 'ERROR';
-      this.output = err.message || 'Operation failed';
-    } finally {
-      this.busyCmd = null;
-      this.render();
-    }
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const maxR = 26;
+
+      // Concentric threshold circles
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.2)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+      ctx.arc(cx, cy, maxR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Axis crosshairs
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.15)';
+      ctx.beginPath();
+      ctx.moveTo(cx - maxR - 4, cy);
+      ctx.lineTo(cx + maxR + 4, cy);
+      ctx.moveTo(cx, cy - maxR - 4);
+      ctx.lineTo(cx, cy + maxR + 4);
+      ctx.stroke();
+
+      // Sweep vector
+      const sx = cx + Math.cos(angle) * maxR;
+      const sy = cy + Math.sin(angle) * maxR;
+      ctx.strokeStyle = this.executing ? '#f43f5e' : '#a855f7';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(sx, sy);
+      ctx.stroke();
+
+      // Convergence blip
+      const blipAngle = angle - 0.4;
+      const blipR = 16;
+      const bx = cx + Math.cos(blipAngle) * blipR;
+      const by = cy + Math.sin(blipAngle) * blipR;
+      ctx.fillStyle = '#e9d5ff';
+      ctx.shadowColor = '#c084fc';
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.arc(bx, by, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      angle += this.executing ? 0.08 : 0.03;
+      requestAnimationFrame(draw);
+    };
+
+    requestAnimationFrame(draw);
   }
 
   render() {
-    const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
-    const styles = "\n      :host {\n        display: block;\n        font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"JetBrains Mono\", monospace;\n        color: #f8fafc;\n        background: radial-gradient(circle at 80% 20%, #311042 0%, #0d091e 80%);\n        border: 2px solid #6366f1;\n        border-radius: 12px;\n        overflow: hidden;\n        box-shadow: 0 8px 32px rgba(99, 102, 241, 0.3);\n      }\n      .dec-top {\n        display: flex;\n        justify-content: space-between;\n        align-items: center;\n        padding: 10px 14px;\n        background: rgba(0, 0, 0, 0.4);\n        border-bottom: 1px solid #6366f144;\n      }\n      .dec-brand {\n        display: flex;\n        align-items: center;\n        gap: 8px;\n      }\n      .dec-brand h3 {\n        margin: 0;\n        font-size: 13px;\n        font-weight: 900;\n        color: #818cf8;\n        font-family: 'JetBrains Mono', monospace;\n      }\n      .compass-body {\n        display: grid;\n        grid-template-columns: 90px 1fr;\n        gap: 12px;\n        padding: 12px 14px;\n      }\n      .compass-gauge {\n        width: 80px;\n        height: 80px;\n        border-radius: 50%;\n        border: 2px solid #ec4899;\n        display: flex;\n        flex-direction: column;\n        align-items: center;\n        justify-content: center;\n        background: radial-gradient(circle, rgba(236, 72, 153, 0.2) 0%, rgba(0,0,0,0.7) 80%);\n        box-shadow: 0 0 16px rgba(236, 72, 153, 0.25);\n      }\n      .gauge-val {\n        font-size: 16px;\n        font-weight: 900;\n        color: #f472b6;\n        font-family: 'JetBrains Mono', monospace;\n      }\n      .gauge-lbl {\n        font-size: 7px;\n        color: #cbd5e1;\n        font-weight: 800;\n      }\n      .types-deck {\n        display: flex;\n        flex-direction: column;\n        gap: 4px;\n        justify-content: center;\n      }\n      .type-chip {\n        display: flex;\n        justify-content: space-between;\n        background: rgba(0, 0, 0, 0.45);\n        border: 1px solid #6366f133;\n        border-radius: 4px;\n        padding: 3px 8px;\n        font-size: 9px;\n      }\n      .type-chip .k { color: #818cf8; font-weight: 700; }\n      .type-chip .v { color: #f472b6; font-weight: 800; font-family: 'JetBrains Mono', monospace; }\n      .dec-actions {\n        display: flex;\n        gap: 6px;\n        padding: 8px 14px;\n        background: rgba(13, 9, 30, 0.9);\n        border-top: 1px solid #6366f133;\n      }\n      .btn-dec {\n        flex: 1;\n        background: #6366f122;\n        border: 1px solid #6366f177;\n        border-radius: 4px;\n        color: #818cf8;\n        font-size: 9px;\n        font-weight: 800;\n        padding: 6px 8px;\n        cursor: pointer;\n        font-family: 'JetBrains Mono', monospace;\n      }\n      .btn-dec:hover {\n        background: #6366f1;\n        color: #ffffff;\n      }\n      .dec-stream {\n        padding: 8px 14px;\n        background: #04020a;\n        font-family: 'JetBrains Mono', monospace;\n        font-size: 10px;\n        color: #c084fc;\n        max-height: 80px;\n        overflow-y: auto;\n        white-space: pre-wrap;\n      }\n    ";
-    const body = ((self) => `
-      <div class="dec-top">
-        <div class="dec-brand">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2">
-            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
-            <polyline points="2 17 12 22 22 17"/>
-            <polyline points="2 12 12 17 22 12"/>
-          </svg>
-          <h3>[ORACLE//DECISION]</h3>
-        </div>
-        <span style="font-size: 8px; color: #f472b6; font-weight: 800; border: 1px solid #f472b6; padding: 2px 6px; border-radius: 4px;">TYPED CLASSIFIER</span>
-      </div>
-      <div class="compass-body">
-        <div class="compass-gauge">
-          <span class="gauge-val">99.4%</span>
-          <span class="gauge-lbl">CONFIDENCE</span>
-        </div>
-        <div class="types-deck">
-          <div class="type-chip"><span class="k">CHOICE</span><span class="v">MULTI-CRITERIA</span></div>
-          <div class="type-chip"><span class="k">BINARY</span><span class="v">FAIL-CLOSED</span></div>
-          <div class="type-chip"><span class="k">RANK</span><span class="v">TOPOLOGICAL</span></div>
-        </div>
-      </div>
-      <div class="dec-actions">
-        <button class="btn-dec" data-cmd="sets">RULESETS</button>
-        <button class="btn-dec" data-cmd="log">AUDIT LOG</button>
-        <button class="btn-dec" data-cmd="status">STATUS</button>
-      </div>
-      <div class="dec-stream">${self.output || 'Oracle decision model initialized.'}</div>
-    `)(this);
-    root.innerHTML = '<style>' + styles + '</style>' + body;
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host {
+          display: block;
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+          background: #0d0a1a;
+          color: #f3e8ff;
+          border-radius: 8px;
+          border: 1px solid rgba(168, 85, 247, 0.35);
+          box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+          padding: 18px;
+          box-sizing: border-box;
+          overflow: hidden;
+        }
+        .header {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          margin-bottom: 14px;
+        }
+        .brand-meta {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+        }
+        .title {
+          font-size: 16px;
+          font-weight: 700;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          color: #e9d5ff;
+          margin: 0;
+        }
+        .subtitle {
+          font-size: 11px;
+          color: #a855f7;
+          letter-spacing: 0.02em;
+          margin: 0;
+        }
+        .badge {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: #c084fc;
+          background: rgba(168, 85, 247, 0.12);
+          border: 1px solid rgba(168, 85, 247, 0.3);
+          border-radius: 4px;
+          padding: 4px 8px;
+        }
+        .visual-display {
+          position: relative;
+          background: #06040d;
+          border: 1px solid rgba(168, 85, 247, 0.2);
+          border-radius: 6px;
+          margin-bottom: 14px;
+          overflow: hidden;
+        }
+        canvas {
+          display: block;
+          width: 100%;
+          height: 64px;
+        }
+        .telemetry-row {
+          display: flex;
+          justify-content: space-between;
+          padding: 6px 10px;
+          background: rgba(255, 255, 255, 0.03);
+          border-top: 1px solid rgba(168, 85, 247, 0.15);
+          font-family: monospace;
+          font-size: 11px;
+          color: #d8b4fe;
+        }
+        .actions-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 8px;
+          margin-bottom: 12px;
+        }
+        .touch-btn {
+          min-height: 44px;
+          min-width: 44px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          background: rgba(168, 85, 247, 0.08);
+          border: 1px solid rgba(168, 85, 247, 0.25);
+          color: #e9d5ff;
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          border-radius: 6px;
+          cursor: pointer;
+          transition: background 0.15s ease, border-color 0.15s ease;
+          padding: 6px 8px;
+          text-align: center;
+        }
+        .touch-btn:hover {
+          background: rgba(168, 85, 247, 0.18);
+          border-color: rgba(168, 85, 247, 0.5);
+        }
+        .touch-btn:active {
+          transform: translateY(1px);
+        }
+        .output-box {
+          background: #04020a;
+          border: 1px solid rgba(168, 85, 247, 0.2);
+          border-radius: 6px;
+          padding: 8px 10px;
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+          font-size: 11px;
+          line-height: 1.45;
+          color: #c084fc;
+          min-height: 48px;
+          max-height: 85px;
+          overflow-y: auto;
+          white-space: pre-wrap;
+          word-break: break-word;
+        }
+      </style>
 
-    
-      root.querySelectorAll('.btn-dec').forEach(btn => {
-        btn.addEventListener('click', () => {
-          this.execute(btn.getAttribute('data-cmd'), []);
-        });
-      });
-    
+      <div class="header">
+        <div class="brand-meta">
+          <h2 class="title">Arbiter Decision</h2>
+          <p class="subtitle">Deterministic Typed Logic & Routing Gate</p>
+        </div>
+        <div id="status-badge" class="badge">READY</div>
+      </div>
+
+      <div class="visual-display">
+        <canvas id="radar-canvas" width="340" height="64"></canvas>
+        <div class="telemetry-row">
+          <span>Routing: Strict Gate</span>
+          <span>Confidence: Calibrated</span>
+        </div>
+      </div>
+
+      <div class="actions-grid">
+        <button id="btn-status" class="touch-btn" type="button">Status</button>
+        <button id="btn-sets" class="touch-btn" type="button">Question Sets</button>
+        <button id="btn-log" class="touch-btn" type="button">Audit Log</button>
+      </div>
+
+      <div id="card-out" class="output-box">Decision engine standing by. Enter criterion to evaluate choice branches.</div>
+    `;
+
+    this.shadowRoot.querySelector('#btn-status')?.addEventListener('click', () => {
+      this.execute('status');
+    });
+    this.shadowRoot.querySelector('#btn-sets')?.addEventListener('click', () => {
+      this.execute('sets', ['list']);
+    });
+    this.shadowRoot.querySelector('#btn-log')?.addEventListener('click', () => {
+      this.execute('log');
+    });
   }
 }
 
 if (!customElements.get('tr-decision-card')) {
-  customElements.define('tr-decision-card', DecisionCard);
+  customElements.define('tr-decision-card', ArbiterDecisionCard);
 }

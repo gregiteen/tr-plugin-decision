@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after } from 'node:test';
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-auth-fixture-'));
+const binary = path.join(root, 'auth.mjs');
+fs.writeFileSync(binary, `const args = process.argv.slice(2);
+if (args[0] !== 'auth' || args[1] !== 'secret' || args[2] !== 'get' || !args.includes('--json')) process.exit(2);
+const value = process.env._AUTH_FIXTURE_VALUE || '';
+console.log(JSON.stringify(value ? { found: true, value } : { found: false }));
+`);
+const saved = { TOTAL_RECALL_BIN: process.env.TOTAL_RECALL_BIN, _AUTH_FIXTURE_VALUE: process.env._AUTH_FIXTURE_VALUE };
+process.env.TOTAL_RECALL_BIN = binary;
+process.env._AUTH_FIXTURE_VALUE = 'fixture-auth-key';
+after(() => { for (const [key, value] of Object.entries(saved)) if (value === undefined) delete process.env[key]; else process.env[key] = value; fs.rmSync(root, { recursive: true, force: true }); });

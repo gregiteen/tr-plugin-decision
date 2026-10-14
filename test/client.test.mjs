@@ -1,3 +1,4 @@
+import './auth-fixture.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { requestDecision, DEFAULT_ENDPOINT, FALLBACK_ENDPOINT } from '../src/client.mjs';

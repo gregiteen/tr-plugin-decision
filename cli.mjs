@@ -5,6 +5,7 @@
  * Subcommands: status, run, sets (list|show|validate), log, test
  * Exit codes: 0 ok, 1 usage, 2 not configured, 3 API failure, 4 abstained
  */
+import { readAuthSecret } from './auth-client.mjs';
 import { requestDecision, DEFAULT_ENDPOINT } from './src/client.mjs';
 import { applyGates } from './src/gates.mjs';
 import { validateQuestionSet, parseQuestionSet, recordDecisionEvent, readDecisionEvents, hashState } from './src/store.mjs';
@@ -20,17 +21,7 @@ function resolveConfig(options) {
   return { model, endpoint, timeoutMs };
 }
 
-function resolveApiKey() {
-  if (process.env.OPENROUTER_API_KEY) return process.env.OPENROUTER_API_KEY;
-  if (process.env.DEVELOPER_OPENROUTER_API_KEY) return process.env.DEVELOPER_OPENROUTER_API_KEY;
-  try {
-    const trPath = new URL('../total-recall/bin/total-recall.mjs', import.meta.url).pathname;
-    const res = spawnSync('node', [trPath, 'secret', 'get', 'DEVELOPER_OPENROUTER_API_KEY'], { encoding: 'utf8' });
-    const key = (res.stdout || '').trim().split('\n').pop();
-    if (key && !key.startsWith('{')) return key;
-  } catch { /* proceed */ }
-  return null;
-}
+function resolveApiKey() { return readAuthSecret('DECISION_MODEL_API_KEY'); }
 
 function resolveVaultDir() {
   if (process.env.DECISION_VAULT) return process.env.DECISION_VAULT;
@@ -94,13 +85,13 @@ CMD.status = async (subArgs, opts) => {
   const vaultDir = resolveVaultDir();
   const apiKey = resolveApiKey();
   const sets = listQuestionSets();
-  const keySrc = process.env.OPENROUTER_API_KEY ? 'env:OPENROUTER_API_KEY' : process.env.DEVELOPER_OPENROUTER_API_KEY ? 'env:DEVELOPER_OPENROUTER_API_KEY' : apiKey ? 'secrets_store' : null;
+  const keySrc = apiKey ? 'auth' : null;
   const out = { plugin: 'decision', version: '0.2.0', configured: !!config.model, model: config.model || null, endpoint: config.endpoint, vault_dir: vaultDir, has_key: !!apiKey, key_source: keySrc, question_sets: sets.length, implemented_commands: Object.keys(CMD) };
   if (opts.json) return console.log(JSON.stringify(out));
   console.log('Decision Plugin Status\n───────────────────────');
   console.log('  Model:       ' + (out.model || '(not configured)'));
   console.log('  Endpoint:    ' + out.endpoint);
-  console.log('  API Key:     ' + (out.has_key ? '✓ (' + keySrc + ')' : '✗ not found'));
+  console.log('  API Key:     ' + (out.has_key ? ' (' + keySrc + ')' : ' not found'));
   console.log('  Vault:       ' + vaultDir);
   console.log('  Sets:        ' + out.question_sets);
   console.log('  Commands:    ' + out.implemented_commands.join(', '));
