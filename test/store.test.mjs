@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { validateQuestionSet, serializeQuestionSet, parseQuestionSet, recordDecisionEvent } from '../src/store.mjs';
+import { validateQuestionSet, serializeQuestionSet, parseQuestionSet, recordDecisionEvent, readDecisionEvents } from '../src/store.mjs';
 
 test('validateQuestionSet catches missing fields', () => {
   assert.equal(validateQuestionSet(null).ok, false);
@@ -41,7 +41,7 @@ test('serializeQuestionSet and parseQuestionSet round-trip cleanly', () => {
   assert.equal(parsed.body, body);
 });
 
-test('recordDecisionEvent appends immutable jsonl audit records', () => {
+test('recordDecisionEvent appends immutable SSSS audit records', () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'decision-event-test-'));
   try {
     const event = recordDecisionEvent(tmpDir, {
@@ -55,9 +55,8 @@ test('recordDecisionEvent appends immutable jsonl audit records', () => {
     assert.equal(event.decision_id, 'smoke_test');
 
     const logFile = path.join(tmpDir, '.events', 'decisions.jsonl');
-    assert.equal(fs.existsSync(logFile), true);
-    const content = fs.readFileSync(logFile, 'utf8').trim();
-    const parsed = JSON.parse(content);
+    assert.equal(fs.existsSync(logFile), false);
+    const parsed = readDecisionEvents(tmpDir)[0];
     assert.equal(parsed.decision_id, 'smoke_test');
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });

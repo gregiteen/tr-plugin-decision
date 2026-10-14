@@ -127,7 +127,7 @@ CMD.run = async (subArgs, opts) => {
   if (!decision) return fail('Decision request failed or timed out', opts.json, 3);
   const gates = set ? set.gates : {};
   const gated = applyGates(decision, gates);
-  try { recordDecisionEvent(resolveVaultDir(), { decision_id: set ? set.id : 'inline', model: config.model, act: gated.act, cost_usd: decision.cost, latency_ms: decision.latencyMs, input_tokens: decision.inputTokens, endpoint_used: decision.endpointUsed, state_hash: hashState(state), evaluations: gated.evaluations }); } catch { /* non-fatal */ }
+  recordDecisionEvent(resolveVaultDir(), { decision_id: set ? set.id : 'inline', model: config.model, act: gated.act, cost_usd: decision.cost, latency_ms: decision.latencyMs, input_tokens: decision.inputTokens, endpoint_used: decision.endpointUsed, state_hash: hashState(state), evaluations: gated.evaluations });
   const answers = {};
   for (const key of Object.keys(questions)) {
     const e = gated.evaluations[key];

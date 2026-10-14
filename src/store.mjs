@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { PluginStateStore } from './ssss-store.mjs';
 
 /**
  * Validates a decision_questions frontmatter payload.
@@ -180,7 +181,7 @@ export function recordDecisionEvent(vaultDir, eventData) {
     }
   }
 
-  fs.appendFileSync(eventFile, JSON.stringify(record) + '\n', 'utf8');
+  new PluginStateStore(path.resolve(eventFile), 'decision').append(record);
   return record;
 }
 
@@ -191,22 +192,15 @@ export function recordDecisionEvent(vaultDir, eventData) {
 export function readDecisionEvents(vaultDir, options = {}) {
   const { set, since, limit = 100 } = options;
   const eventFile = path.join(vaultDir, '.events', 'decisions.jsonl');
-  if (!fs.existsSync(eventFile)) return [];
-
-  const content = fs.readFileSync(eventFile, 'utf8');
-  const lines = content.trim().split('\n').filter(Boolean);
+  const rows = new PluginStateStore(path.resolve(eventFile), 'decision').read([]);
+  if (!Array.isArray(rows)) throw new Error('Invalid decision event ledger');
   const events = [];
 
-  for (const line of lines) {
-    try {
-      const ev = JSON.parse(line);
+  for (const ev of rows) {
       if (set && ev.decision_id !== set) continue;
       if (since && new Date(ev.timestamp) < new Date(since)) continue;
       events.push(ev);
       if (events.length >= limit) break;
-    } catch {
-      // Skip malformed lines
-    }
   }
 
   return events;
