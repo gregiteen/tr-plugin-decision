@@ -97,17 +97,36 @@ Use Total Recall and plugins first. Discover operations with `total-recall plugi
 
 Namespaces below run as `total-recall <namespace> [command]`; declarations do not prove provider readiness.
 
-- **cli-agents** v0.1.0 · active · `cli-agents` · 5 operations: Discover installed CLI agents
-- **domains** v0.3.0 · active · `domains` · 51 operations: Unified Vercel DNS management,
-- **mesh** v0.2.0 · active · `mesh` · 16 operations: Control-server mesh administra
+Composed commands: `total-recall composable-cli library --json`.
+
 - **auth** v1.0.0 · active · `auth` · 10 operations: Hardware WebAuthn biometric FI
-
----
-
-## Composable Commands
-
-Verbs built on this CLI with `command create`. Use them instead of re-doing their steps by hand; run `npx total-recall <name> --help` first. Add a new one when you repeat a sequence (`command create <name> "<js>" --description "…" [--global]`); this list is rebuilt from the command files on every compile.
-
-- `npx total-recall startup-check` (global; risk: write) — Check or ensure configured shared runtime and explicitly declared current-repo services through a verified CLI source; report authentication, identity and readiness failures.
-- `npx total-recall vercel-rotate` (global; risk: secret-revoke) — Rotate a Vercel token in this repo's secrets store via the Vercel API; tags it with the project id; revokes the old token only after store (and --remote deploy) succeed.
+- **cli-agents** v0.1.0 · active · `cli-agents` · 5 operations: Discover installed CLI agents
+- **code-quality** v0.2.0 · active · `code-quality` · 6 operations: Fail-closed deterministic code
+- **composable-cli** v0.2.0 · active · `composable-cli` · 12 operations: Dynamic agent command composit
+- **creative-search** v2.1.0 · active · `csearch` · 8 operations: SearXNG-powered creative metas
+- **decision** v0.2.0 · active · `decision` · 5 operations: Typed decisions (choice, binar
+- **deploy** v0.1.0 · active · `deploy` · 10 operations: Zero-downtime multi-provider d
+- **design** v0.2.0 · active · `design` · 4 operations: Design system synthesis, token
+- **domains** v0.3.0 · active · `domains` · 51 operations: Unified Vercel DNS management,
+- **dsh** v1.1.0 · active · `dsh` · 5 operations: DeepSeek Harness (DSH) integra
+- **git-sentinel** v1.2.0 · active · `git-sentinel` · 2 operations: Worktree hygiene, branch inspe
+- **image-generator** v0.2.0 · active · `image-generator` · 2 operations: Visual asset studio for brandi
+- **maps** v0.1.0 · active · `maps` · 7 operations: Location and mapping tools for
+- **mesh** v0.2.0 · active · `mesh` · 18 operations: Control-server mesh administra
+- **okf** v0.1.0 · active · `okf` · 4 operations: Open Knowledge Framework schem
+- **openwiki** v0.1.0 · active · `openwiki` · 4 operations: Multi-repo knowledge graph and
+- **operator-alerts** v1.1.0 · active · `alerts` · 4 operations: Operator alert dispatcher acro
+- **phone** v0.1.0 · active · `phone` · 13 operations: Telephony, direct line invento
+- **phone-companion** v0.3.0 · active · `phone-companion` · 4 operations: Gro CRM mobile companion (http
+- **security** v0.3.0 · active · `security` · 20 operations: Machine and device security as
+- **signing** v0.3.0 · active · `signing` · 4 operations: Digital agreement signing engi
+- **skill-manager** v1.2.0 · active · `skill-manager` · 5 operations: Conservative skill optimizatio
+- **sticker-generator** v1.0.0 · active · `sticker-generator` · 7 operations: High-quality sticker generator
+- **stripe** v0.1.1 · active · `stripe` · 7 operations: Payment processing, checkout s
+- **system-monitor** v1.2.0 · active · `system-monitor` · 2 operations: Host load and memory telemetry
+- **text** v0.1.0 · active · `text` · 9 operations: Direct SMS/MMS messaging, numb
+- **tickets** v0.1.0 · active · `tickets` · 9 operations: Tiered ticket types, holds, re
+- **tr-transcribe** v0.2.0 · active · `tr-transcribe` · 2 operations: Speech-to-text audio file tran
+- **translator** v0.1.0 · active · `translator` · 6 operations: Automated multilingual transla
+- **user-automations** v1.0.0 · active · `user-automations` · 1 operations: Shows installed scheduled plug
 <!-- END INJECTED ACTIVE DIRECTIVES -->
