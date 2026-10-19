@@ -3,6 +3,17 @@ name: deploy
 description: "Use this skill when preparing, executing, or verifying a deployment. Discover the current repository's release process and read its local deploy skill before changing a live environment."
 ---
 
+<!-- deployment-lifecycle:v2 -->
+## Mandatory deployment lifecycle
+
+Resolve this repository's target through the mesh owner. Stage an independent release, verify its identity and authenticated health, switch traffic gracefully, then verify public health. A successful deployment leaves ONE active release per service role.
+
+Automatically stop, disable and remove superseded service/PM2/container registrations and delete unused release code and dependencies after cutover. Check active processes, mounts, symlinks, nginx and worker references first. Keep private data, credentials and source history outside retirement scope. No running rollback copy or pile of old releases remains after success; re-stage a known good commit for later rollback.
+
+Serialize deployments. Clean failed candidates. Record cleanup failure durably, block further staging and repair retirement before claiming completion. Never overwrite serving files or restart the sole serving process. A script below that violates these requirements must be repaired before execution. Use the mesh CLI for execution and transfer; never copy another repository's host or runtime recipe. Package-only repositories retain their package release process and gain no droplet target from this policy.
+
+<!-- /deployment-lifecycle:v2 -->
+
 # Deployment
 
 Deployment commands and targets belong to the repository being released. This
