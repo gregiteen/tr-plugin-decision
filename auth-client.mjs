@@ -27,17 +27,21 @@ function candidateStores() {
 
 export function readAuthSecret(key, options = {}) {
   if (!/^[A-Z][A-Z0-9_]*$/.test(key)) throw new Error('Invalid credential reference');
-  const stores = options.env?.TR_SECRETS_BRAIN ? [options.env.TR_SECRETS_BRAIN] : candidateStores();
+  const stores = (options.env?.TR_SECRETS_BRAIN || options.run) ? [options.env?.TR_SECRETS_BRAIN || ''] : candidateStores();
   for (const store of stores) {
+    const env = { ...process.env, ...options.env, ...(store ? { TR_SECRETS_BRAIN: store } : {}) };
+    let result;
     try {
-      const env = { ...process.env, ...options.env, TR_SECRETS_BRAIN: store };
       const raw = invoke(['get', key, '--json'], { ...options, env });
-      const result = JSON.parse(raw);
-      if (result?.found === true && typeof result.value === 'string' && result.value) {
-        return result.value;
-      }
-    } catch {
-      // Try next candidate store
+      result = JSON.parse(raw);
+    } catch (error) {
+      throw new Error('Auth credential read failed', { cause: error });
+    }
+    if (result?.found === true && typeof result.value === 'string') {
+      return result.value;
+    }
+    if (result?.found !== false) {
+      throw new Error('Invalid auth credential response');
     }
   }
   return '';

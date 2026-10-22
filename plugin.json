@@ -73,12 +73,12 @@
     }
   ],
   "card_face": {
-    "skin": "analog-hifi",
+    "skin": "deep-violet-console",
     "theme": "vibrant",
     "headline": "Typed Consensus & Selection Routing",
-    "primary_color": "#a855f7",
-    "secondary_color": "#581c87",
-    "accent_color": "#c084fc",
+    "primary_color": "#7c3aed",
+    "secondary_color": "#4c1d95",
+    "accent_color": "#a855f7",
     "touch_layout": "comfortable",
     "interactive": true,
     "quick_actions": [
@@ -87,16 +87,16 @@
         "label": "STATUS"
       },
       {
-        "subcommand": "run",
-        "label": "RUN"
-      },
-      {
         "subcommand": "sets",
         "label": "SETS"
       },
       {
         "subcommand": "log",
         "label": "LOG"
+      },
+      {
+        "subcommand": "test",
+        "label": "TEST"
       }
     ]
   },
