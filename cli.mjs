@@ -15,13 +15,27 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 function resolveConfig(options) {
-  const model = options.model || process.env.DECISION_MODEL;
+  const model = options.model || process.env.DECISION_MODEL || 'deepseek/deepseek-v4.1-flash';
   const endpoint = options.endpoint || process.env.DECISION_ENDPOINT || 'https://openrouter.ai/api/alpha/decisions';
   const timeoutMs = parseInt(options.timeout || process.env.DECISION_TIMEOUT || '10000', 10);
   return { model, endpoint, timeoutMs };
 }
 
-function resolveApiKey() { return readAuthSecret('DECISION_MODEL_API_KEY'); }
+function resolveApiKey() {
+  try {
+    const direct = readAuthSecret('DECISION_MODEL_API_KEY');
+    if (direct) return direct;
+  } catch {}
+  try {
+    const or = readAuthSecret('OPENROUTER_API_KEY');
+    if (or) return or;
+  } catch {}
+  try {
+    return readAuthSecret('DEVELOPER_OPENROUTER_API_KEY');
+  } catch {
+    return '';
+  }
+}
 
 function resolveVaultDir() {
   if (process.env.DECISION_VAULT) return process.env.DECISION_VAULT;
