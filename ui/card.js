@@ -455,5 +455,5 @@ if (!customElements.get('tr-decision-card')) {
 }
 // Alias registration if referenced by alternative tag name
 if (!customElements.get('tr-decision-engine-card')) {
-  customElements.define('tr-decision-engine-card', ArbiterDecisionCard);
+  customElements.define('tr-decision-engine-card', class extends ArbiterDecisionCard {});
 }
