@@ -230,9 +230,34 @@ CMD.test = async (subArgs, opts) => {
   console.log('V Decision smoke test passed.\n  Model: ' + out.model + '\n  Ready: ' + out.ready + ' (confidence: ' + out.confidence + ')\n  Endpoint: ' + out.endpoint + ' (' + out.latency_ms + 'ms)');
 };
 
+CMD.help = async (subArgs, opts) => {
+  console.log(`
+Decision Plugin — Total Recall
+
+Usage: total-recall decision <subcommand> [options]
+
+Subcommands:
+  status                   Display configuration and health
+  run [options]            Run a typed decision (--state <json>, --questions <json>, or --set <id>)
+  sets <list|show|validate> Manage decision question sets
+  log [options]            Inspect recorded decision events (--set, --since, --limit)
+  test [options]           Live smoke test against configured model (--model)
+  help                     Show this help reference
+
+Options:
+  --json                   Output structured JSON results
+  --model <id>             Model override (defaults to DECISION_MODEL or OpenRouter)
+  --endpoint <url>         Decision endpoint override
+  --timeout <ms>           Decision timeout in milliseconds
+`);
+};
+
 export async function run(argv) {
   const args = Array.isArray(argv) ? argv.slice(3) : process.argv.slice(3);
   const sub = args[0] || 'status';
+  if (sub === '--help' || sub === '-h' || sub === 'help') {
+    return await CMD.help();
+  }
   const json = args.includes('--json');
   const subArgs = [];
   const opts = { json };
@@ -242,7 +267,7 @@ export async function run(argv) {
     if (m) { opts[m[1]] = m[2]; continue; }
     subArgs.push(args[i]);
   }
-  if (CMD[sub]) { await CMD[sub](subArgs, opts); } else { console.error('Decision: "' + sub + '" is not implemented.'); process.exitCode = 2; }
+  if (CMD[sub]) { await CMD[sub](subArgs, opts); } else { console.error('Decision: "' + sub + '" is not implemented. Use total-recall decision help.'); process.exitCode = 2; }
 }
 
 export default run;
