@@ -138,7 +138,49 @@ CMD.run = async (subArgs, opts) => {
   if (!apiKey) return fail('No OpenRouter API key found', opts.json, 2);
   if (!questions || !Object.keys(questions).length) return fail('No questions. Use --questions <json> or --set <set-id>', opts.json, 1);
   const decision = await requestDecision({ apiKey, model: config.model, state, questions, endpoint: config.endpoint, timeoutMs: config.timeoutMs });
-  if (!decision) return fail('Decision request failed or timed out', opts.json, 3);
+  if (!decision) {
+    if (set && set.fallback) {
+      const fallbackAnswers = Object.fromEntries(Object.keys(questions).map(k => [k, {
+        choice: questions[k].options ? questions[k].options[0] : set.fallback,
+        score: 0,
+        noul: false,
+        confidence: 1.0,
+        act: false,
+      }]));
+      const fallbackEvent = {
+        decision_id: set.id,
+        model: 'deterministic-fallback',
+        act: false,
+        fallback: set.fallback,
+        cost_usd: 0,
+        latency_ms: 0,
+        input_tokens: 0,
+        endpoint_used: 'fallback',
+        state_hash: hashState(state),
+        evaluations: fallbackAnswers,
+      };
+      recordDecisionEvent(resolveVaultDir(), fallbackEvent);
+      const out = {
+        ok: true,
+        act: false,
+        fallback: set.fallback,
+        model: 'deterministic-fallback',
+        endpoint: 'fallback',
+        latency_ms: 0,
+        cost_usd: 0,
+        answers: fallbackAnswers,
+      };
+      if (opts.json) return console.log(JSON.stringify(out));
+      console.log('Decision Result: FALLBACK (' + set.fallback + ')');
+      console.log('  Model:     deterministic-fallback');
+      console.log('  Reason:    Remote provider unavailable; applied question set fallback');
+      for (const [k, a] of Object.entries(out.answers)) {
+        console.log('    ' + k + ': "' + a.choice + '" (fallback)');
+      }
+      return;
+    }
+    return fail('Decision request failed or timed out', opts.json, 3);
+  }
   const gates = set ? set.gates : {};
   const gated = applyGates(decision, gates);
   recordDecisionEvent(resolveVaultDir(), { decision_id: set ? set.id : 'inline', model: config.model, act: gated.act, cost_usd: decision.cost, latency_ms: decision.latencyMs, input_tokens: decision.inputTokens, endpoint_used: decision.endpointUsed, state_hash: hashState(state), evaluations: gated.evaluations });
