@@ -6,7 +6,7 @@
  * Exit codes: 0 ok, 1 usage, 2 not configured, 3 API failure, 4 abstained
  */
 import { readAuthSecret } from './auth-client.mjs';
-import { requestDecision, DEFAULT_ENDPOINT } from './src/client.mjs';
+import { requestDecision, DEFAULT_ENDPOINT, DEFAULT_MODEL, DEFAULT_TIMEOUT_MS } from './src/client.mjs';
 import { applyGates } from './src/gates.mjs';
 import { validateQuestionSet, parseQuestionSet, recordDecisionEvent, readDecisionEvents, hashState } from './src/store.mjs';
 import { spawnSync } from 'node:child_process';
@@ -15,9 +15,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 function resolveConfig(options) {
-  const model = options.model || process.env.DECISION_MODEL || 'deepseek/deepseek-v4.1-flash';
-  const endpoint = options.endpoint || process.env.DECISION_ENDPOINT || 'https://openrouter.ai/api/alpha/decisions';
-  const timeoutMs = parseInt(options.timeout || process.env.DECISION_TIMEOUT || '10000', 10);
+  // The default MUST be a decision model. This endpoint accepts only models
+  // whose output modalities include `decisions`; the previous default was
+  // `deepseek/deepseek-v4.1-flash`, a chat model the endpoint rejects, so every
+  // decision silently fell back to deterministic. Pinned, never an alias.
+  const model = options.model || process.env.DECISION_MODEL || DEFAULT_MODEL;
+  const endpoint = options.endpoint || process.env.DECISION_ENDPOINT || DEFAULT_ENDPOINT;
+  const timeoutMs = parseInt(options.timeout || process.env.DECISION_TIMEOUT || String(DEFAULT_TIMEOUT_MS), 10);
   return { model, endpoint, timeoutMs };
 }
 
@@ -275,10 +279,17 @@ CMD.log = async (subArgs, opts) => {
 CMD.test = async (subArgs, opts) => {
   const json = opts.json;
   const modelIdx = subArgs.indexOf('--model');
-  const model = (modelIdx !== -1 && subArgs[modelIdx + 1]) || 'deepseek/deepseek-v4.1-flash';
+  const config = resolveConfig({ model: modelIdx !== -1 ? subArgs[modelIdx + 1] : undefined });
   const apiKey = resolveApiKey();
   if (!apiKey) return fail('No OpenRouter API key found', json, 1);
-  const decision = await requestDecision({ apiKey, model, state: { purpose: 'Smoke test decision probe' }, questions: { system_ready: { type: 'noul', criteria: 'Is this system operational and ready to process requests?' } } });
+  const decision = await requestDecision({
+    apiKey,
+    model: config.model,
+    endpoint: config.endpoint,
+    timeoutMs: config.timeoutMs,
+    state: { purpose: 'Smoke test decision probe' },
+    questions: { system_ready: { type: 'noul', instructions: 'Is this system operational and ready to process requests?' } },
+  });
   if (!decision) return fail('Decision request failed or timed out', json, 3);
   const gated = applyGates(decision, { system_ready: 0.70 });
   const out = { ok: true, ready: decision.noul('system_ready'), confidence: decision.confidence('system_ready'), act: gated.act, model: decision.modelVersion, endpoint: decision.endpointUsed, latency_ms: decision.latencyMs, cost_usd: decision.cost };

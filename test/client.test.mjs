@@ -29,31 +29,93 @@ test('Decision accessors extract typed values correctly', () => {
   assert.equal(d.endpointUsed, DEFAULT_ENDPOINT);
 });
 
-test('requestDecision returns Decision on valid mock response', async () => {
-  const mockFetch = async (url) => {
-    return {
-      ok: true,
-      status: 200,
-      json: async () => ({
-        answers: {
-          should_proceed: { value: 'yes', confidence: 0.98 },
-        },
-        usage: { cost: 0.00005, prompt_tokens: 120 },
-      }),
-    };
-  };
+/** Build a Decisions API response in the documented shape. */
+const decisionsResponse = (answers, usage = { input_tokens: 476, output_tokens: 70, cost: 0.000019992 }) => ({
+  ok: true,
+  status: 200,
+  json: async () => ({
+    id: 'gen-dec-1',
+    model: 'typesafe/jev-1.14-20261014',
+    provider: 'TypeSafe',
+    answers,
+    usage,
+  }),
+});
+
+test('parses the documented answers shape into typed answers', async () => {
+  // Every answer carries `type` and a type-named field; there is no `value`.
+  const mockFetch = async () => decisionsResponse({
+    is_bug: { type: 'noul', noul: 0.96 },
+    team: { type: 'choice', choice: 'payments', probabilities: { payments: 0.8, frontend: 0.2 }, confidence: 0.7 },
+  });
 
   const decision = await requestDecision({
-    apiKey: 'mock-key',
-    model: 'deepseek/deepseek-v4.1-flash',
-    questions: { should_proceed: { type: 'noul' } },
+    apiKey: 'k', model: 'typesafe/jev-1.14-20261014',
+    questions: { is_bug: { type: 'noul', instructions: 'Is it a defect?' }, team: { type: 'choice', options: ['payments', 'frontend'] } },
     fetchFn: mockFetch,
   });
 
   assert.ok(decision instanceof Decision);
-  assert.equal(decision.noul('should_proceed'), true);
-  assert.equal(decision.confidence('should_proceed'), 0.98);
-  assert.equal(decision.endpointUsed, DEFAULT_ENDPOINT);
+  // 0.96 is the probability of yes, so it reads as true.
+  assert.equal(decision.noul('is_bug'), true);
+  assert.equal(decision.choice('team'), 'payments');
+  // The chosen option's own probability is the better confidence signal here.
+  assert.equal(decision.confidence('team'), 0.8);
+  assert.equal(decision.modelVersion, 'typesafe/jev-1.14-20261014');
+});
+
+test('reads a noul below 0.5 as false with mirrored confidence', async () => {
+  const mockFetch = async () => decisionsResponse({ is_bug: { type: 'noul', noul: 0.2 } });
+  const decision = await requestDecision({ apiKey: 'k', model: 'm', questions: { is_bug: { type: 'noul' } }, fetchFn: mockFetch });
+  assert.equal(decision.noul('is_bug'), false);
+  assert.equal(decision.confidence('is_bug'), 0.8);
+});
+
+test('rejects an option the caller never offered', async () => {
+  // A hallucinated choice is worse than no answer: the deterministic fallback
+  // can run, but a made-up option cannot be acted on.
+  const mockFetch = async () => decisionsResponse({ action: { type: 'choice', choice: 'launch_missiles', confidence: 0.99 } });
+  const decision = await requestDecision({ apiKey: 'k', model: 'm', questions: { action: { type: 'choice', options: ['ship', 'hold'] } }, fetchFn: mockFetch });
+  assert.equal(decision, null);
+});
+
+test('ignores answers for questions that were not asked', async () => {
+  const mockFetch = async () => decisionsResponse({ action: { type: 'choice', choice: 'ship', confidence: 0.8 }, invented: { type: 'noul', noul: 1 } });
+  const decision = await requestDecision({ apiKey: 'k', model: 'm', questions: { action: { type: 'choice', options: ['ship', 'hold'] } }, fetchFn: mockFetch });
+  assert.equal(decision.choice('action'), 'ship');
+  assert.equal(decision.choice('invented'), '');
+});
+
+test('treats a mismatched answer type as an error, not a default', async () => {
+  const mockFetch = async () => decisionsResponse({ team: { type: 'noul', noul: 0.9 } });
+  const decision = await requestDecision({ apiKey: 'k', model: 'm', questions: { team: { type: 'choice', options: ['a'] } }, fetchFn: mockFetch });
+  assert.equal(decision, null);
+});
+
+test('normalises a plain criteria string into instructions', async () => {
+  const { normalizeQuestions } = await import('../src/client.mjs');
+  const q = normalizeQuestions({ ready: { type: 'noul', criteria: 'Is it ready?' } });
+  assert.equal(q.ready.instructions, 'Is it ready?');
+  // A string criteria must not be sent where the API expects an object.
+  assert.equal(q.ready.criteria, undefined);
+});
+
+test('builds choice criteria from a bare options list', async () => {
+  const { normalizeQuestions } = await import('../src/client.mjs');
+  const q = normalizeQuestions({ pick: { type: 'choice', options: ['a', 'b'] } });
+  assert.deepEqual(q.pick.criteria, { a: 'a', b: 'b' });
+});
+
+test('returns null when no answer matches the questions asked', async () => {
+  const mockFetch = async () => decisionsResponse({ some_other_key: { type: 'noul', noul: 1 } });
+  const decision = await requestDecision({ apiKey: 'k', model: 'm', questions: { wanted: { type: 'noul' } }, fetchFn: mockFetch });
+  assert.equal(decision, null);
+});
+
+test('returns null when the response carries no answers at all', async () => {
+  const mockFetch = async () => ({ ok: true, status: 200, json: async () => ({ id: 'x' }) });
+  const decision = await requestDecision({ apiKey: 'k', model: 'm', questions: { a: { type: 'noul' } }, fetchFn: mockFetch });
+  assert.equal(decision, null);
 });
 
 test('requestDecision returns null on HTTP error without throwing', async () => {
@@ -82,22 +144,13 @@ test('requestDecision retries on fallback endpoint when primary fails with 404',
     if (url === DEFAULT_ENDPOINT) {
       return { ok: false, status: 404 };
     }
-    return {
-      ok: true,
-      status: 200,
-      json: async () => ({
-        answers: {
-          fallback_check: { value: 'passed', confidence: 0.91 },
-        },
-        usage: { cost: 0.00002 },
-      }),
-    };
+    return decisionsResponse({ fallback_check: { type: 'choice', choice: 'passed', probabilities: { passed: 0.91 }, confidence: 0.91 } }, { cost: 0.00002 });
   };
 
   const decision = await requestDecision({
     apiKey: 'mock-key',
-    model: 'deepseek/deepseek-v4.1-flash',
-    questions: { fallback_check: { type: 'choice' } },
+    model: 'typesafe/jev-1.14-20261014',
+    questions: { fallback_check: { type: 'choice', options: ['passed', 'failed'] } },
     fetchFn: mockFetch,
   });
 
