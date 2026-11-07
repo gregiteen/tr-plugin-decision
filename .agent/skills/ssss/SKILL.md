@@ -236,3 +236,6 @@ Read `references/contract-reference.md` for the compact topology, primitive
 families, package entry points, and drift checklist. For normative detail, read
 the exact linked section of `docs/ssss-spec.md` rather than loading a stale
 vendored copy.
+
+<!-- total-recall:managed-core-route:v1 -->
+Read the [maintained portable core](core/SKILL.md) for current protocol contracts; preserve repository-specific instructions above.
