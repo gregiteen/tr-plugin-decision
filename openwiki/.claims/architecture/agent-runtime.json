@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:6d2bef53dfa5959d199e9ad55ff13aae1d068da13ab363ee8566f9e81b08b5c4",
+  "claims": [
+    {
+      "id": "claim_ad702553312b4ad9a36525699e95a281",
+      "statement": "The decision module evaluates the current state and determines actions based on predefined criteria.",
+      "evidence": [
+        {
+          "resource": "repo://src/decision.mjs",
+          "version": "repo-file-v1:sha256:8777133a3f2821203c1776d1e8ee8867e202212c4dacec8a17a1afb235f27f85"
+        }
+      ]
+    },
+    {
+      "id": "claim_faf78839a42a481cbf31170063252717",
+      "statement": "The state management module handles persistence and retrieval of the agent's state.",
+      "evidence": [
+        {
+          "resource": "repo://src/store.mjs",
+          "version": "repo-file-v1:sha256:167b809dc9170a66f5ccf1d24d4b4cba9df2411b700d483aaea95065f3b8c41a"
+        }
+      ]
+    },
+    {
+      "id": "claim_b2c664bf65094c9298cc278e4876ecbb",
+      "statement": "Execution gates control the flow of actions within the agent runtime.",
+      "evidence": [
+        {
+          "resource": "repo://src/gates.mjs",
+          "version": "repo-file-v1:sha256:22c6cd4e2ccdd210d901b2c7cf18404e8d97ac8267e084a065f02991f19729e4"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-10-31T00:55:15.261Z"
+  }
+}

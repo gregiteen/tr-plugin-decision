@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "runId": "70eb3c34-cfa2-4bc5-8607-9a059af669a2",
   "mode": "update",
-  "phase": "planning",
+  "phase": "generating",
   "startedAt": "2026-10-31T00:55:15.261Z",
   "language": "en",
   "languageChanged": false,
@@ -15,11 +15,11 @@
     "/openwiki/secrets.md",
     "/openwiki/skills.md"
   ],
-  "sourceFingerprint": "sha256:81fc65cbf24df13e7049d1f6b3762ae506f78320a5f773f7ffbabb12d4f7fbee",
-  "targetGitHead": "63b8f84d4e865b305577c3dd66818186ef40e4d9",
+  "sourceFingerprint": "sha256:5ae083a2f992984d4042cbf48fd7ea7dceaf244734a2c551371e3d5352ecfd91",
+  "targetGitHead": "7bc19750b96e29d4607bec80732840ab807a4f52",
   "actor": {
-    "producerActor": "openwiki/0.7.2",
-    "metadataModel": "z-ai/glm-5.2"
+    "producerActor": "openwiki/0.7.3",
+    "metadataModel": "deepseek/deepseek-chat"
   },
   "previousLastUpdate": null,
   "beforeContentSnapshot": "065440535ee6e2f277ffe1fed7f142031c4c796de6b540a63a56d99be04a49f3",
@@ -50,5 +50,73 @@
         "bodyHash": "373f9646917ae5d728b07274e113b0525679ff039b1b7caaed471c1b42754fe2"
       }
     ]
+  },
+  "plan": {
+    "pages": [
+      {
+        "id": "276ab284-e8d9-4815-9ce2-980ff550ca72",
+        "path": "/openwiki/architecture/agent-runtime.md",
+        "title": "Agent Runtime Architecture",
+        "purpose": "Document the core runtime components and flow of the agent system",
+        "seedPaths": [
+          "src/decision.mjs",
+          "src/gates.mjs",
+          "src/store.mjs"
+        ],
+        "relatedPages": [
+          "/openwiki/concepts/states.md",
+          "/openwiki/workflows/decision-flow.md"
+        ],
+        "instructions": [],
+        "status": "complete",
+        "completedBy": "openwiki/0.7.3"
+      },
+      {
+        "id": "531ea0eb-5018-4008-96da-dcbe8e33ca35",
+        "path": "/openwiki/concepts/states.md",
+        "title": "State Management",
+        "purpose": "Document the state management system and persistence",
+        "seedPaths": [
+          "src/ssss-store.mjs",
+          "src/store.mjs"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/agent-runtime.md"
+        ],
+        "instructions": [],
+        "status": "skipped"
+      },
+      {
+        "id": "83a54a46-3b47-4290-b00b-684b8d35776d",
+        "path": "/openwiki/workflows/decision-flow.md",
+        "title": "Decision Workflow",
+        "purpose": "Explain the end-to-end flow of agent decision making",
+        "seedPaths": [
+          "src/decision.mjs",
+          "src/gates.mjs"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/agent-runtime.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      },
+      {
+        "id": "03624183-1c65-4df1-b858-def4a6d9f363",
+        "path": "/openwiki/quickstart.md",
+        "title": "Quickstart Guide",
+        "purpose": "Overview and getting started with the agent system",
+        "seedPaths": [
+          "CLAUDE.md",
+          "README.md"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/agent-runtime.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      }
+    ],
+    "deletePages": []
   }
 }

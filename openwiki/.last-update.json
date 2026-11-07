@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-10-31T00:55:15.263Z",
+  "updatedAt": "2026-11-07T05:02:01.035Z",
   "command": "update",
-  "model": "z-ai/glm-5.2",
+  "model": "deepseek/deepseek-chat",
   "status": "interrupted",
   "language": "en"
 }
