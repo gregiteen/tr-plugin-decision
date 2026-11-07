@@ -5,40 +5,26 @@
  * Subcommands: status, run, sets (list|show|validate), log, test
  * Exit codes: 0 ok, 1 usage, 2 not configured, 3 API failure, 4 abstained
  */
-import { readAuthSecret } from './auth-client.mjs';
-import { requestDecision, DEFAULT_ENDPOINT, DEFAULT_MODEL, DEFAULT_TIMEOUT_MS } from './src/client.mjs';
+import { hasAuthSecret, readAuthSecret } from './auth-client.mjs';
+import { requestDecision, decisionEndpoint, DEFAULT_ENDPOINT, FALLBACK_ENDPOINT, DEFAULT_TIMEOUT_MS } from './src/client.mjs';
 import { applyGates } from './src/gates.mjs';
 import { validateQuestionSet, parseQuestionSet, recordDecisionEvent, readDecisionEvents, hashState } from './src/store.mjs';
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+
+const CREDENTIAL = 'DECISION_MODEL_API_KEY';
+const VERSION = JSON.parse(fs.readFileSync(new URL('./plugin.json', import.meta.url), 'utf8')).version;
 
 function resolveConfig(options) {
-  // The default MUST be a decision model. This endpoint accepts only models
-  // whose output modalities include `decisions`; the previous default was
-  // `deepseek/deepseek-v4.1-flash`, a chat model the endpoint rejects, so every
-  // decision silently fell back to deterministic. Pinned, never an alias.
-  const model = options.model || process.env.DECISION_MODEL || DEFAULT_MODEL;
-  const endpoint = options.endpoint || process.env.DECISION_ENDPOINT || DEFAULT_ENDPOINT;
-  const timeoutMs = parseInt(options.timeout || process.env.DECISION_TIMEOUT || String(DEFAULT_TIMEOUT_MS), 10);
-  return { model, endpoint, timeoutMs };
-}
-
-function resolveApiKey() {
-  try {
-    const direct = readAuthSecret('DECISION_MODEL_API_KEY');
-    if (direct) return direct;
-  } catch {}
-  try {
-    const or = readAuthSecret('OPENROUTER_API_KEY');
-    if (or) return or;
-  } catch {}
-  try {
-    return readAuthSecret('DEVELOPER_OPENROUTER_API_KEY');
-  } catch {
-    return '';
+  const model = (options.model || process.env.DECISION_MODEL || '').trim();
+  const approved = decisionEndpoint(process.env.DECISION_ENDPOINT || DEFAULT_ENDPOINT).href;
+  const endpoint = decisionEndpoint(options.endpoint || approved).href;
+  if (endpoint !== approved && !(approved === DEFAULT_ENDPOINT && endpoint === FALLBACK_ENDPOINT)) {
+    throw new Error('Decision endpoint override is outside the configured provider');
   }
+  const timeoutMs = Number(options.timeout || process.env.DECISION_TIMEOUT || DEFAULT_TIMEOUT_MS);
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 300_000) throw new Error('Invalid decision timeout');
+  return { model, endpoint, timeoutMs };
 }
 
 function resolveVaultDir() {
@@ -51,6 +37,7 @@ function resolveVaultDir() {
 }
 
 function loadQuestionSet(setId) {
+  if (typeof setId !== 'string' || !/^[a-z0-9_-]+$/.test(setId)) return null;
   const vaultDir = resolveVaultDir();
   const candidates = [
     path.join(vaultDir, 'decisions', setId + '.md'),
@@ -101,15 +88,16 @@ const CMD = {};
 CMD.status = async (subArgs, opts) => {
   const config = resolveConfig(opts);
   const vaultDir = resolveVaultDir();
-  const apiKey = resolveApiKey();
   const sets = listQuestionSets();
-  const keySrc = apiKey ? 'auth' : null;
-  const out = { plugin: 'decision', version: '0.2.0', configured: !!config.model, model: config.model || null, endpoint: config.endpoint, vault_dir: vaultDir, has_key: !!apiKey, key_source: keySrc, question_sets: sets.length, implemented_commands: Object.keys(CMD) };
+  let hasKey = null;
+  try { hasKey = hasAuthSecret(CREDENTIAL); } catch { /* unavailable metadata is distinct from a missing key */ }
+  const keySrc = hasKey ? 'auth' : null;
+  const out = { plugin: 'decision', version: VERSION, configured: !!config.model, model: config.model || null, endpoint: config.endpoint, vault_dir: vaultDir, has_key: hasKey, key_source: keySrc, question_sets: sets.length, implemented_commands: Object.keys(CMD) };
   if (opts.json) return console.log(JSON.stringify(out));
   console.log('Decision Plugin Status\n───────────────────────');
   console.log('  Model:       ' + (out.model || '(not configured)'));
   console.log('  Endpoint:    ' + out.endpoint);
-  console.log('  API Key:     ' + (out.has_key ? ' (' + keySrc + ')' : ' not found'));
+  console.log('  API Key:     ' + (hasKey ? 'listed in auth' : hasKey === false ? 'not found' : 'metadata unavailable'));
   console.log('  Vault:       ' + vaultDir);
   console.log('  Sets:        ' + out.question_sets);
   console.log('  Commands:    ' + out.implemented_commands.join(', '));
@@ -117,7 +105,6 @@ CMD.status = async (subArgs, opts) => {
 
 CMD.run = async (subArgs, opts) => {
   const config = resolveConfig(opts);
-  const apiKey = resolveApiKey();
   const sidx = subArgs.indexOf('--state');
   const qidx = subArgs.indexOf('--questions');
   const setIdx = subArgs.indexOf('--set');
@@ -138,17 +125,19 @@ CMD.run = async (subArgs, opts) => {
     if (!parsed) return fail('Invalid --state (must be JSON or file path)', opts.json, 1);
     state = parsed;
   }
-  if (!config.model) return fail('No model configured. Set DECISION_MODEL env or plugin settings.', opts.json, 2);
-  if (!apiKey) return fail('No OpenRouter API key found', opts.json, 2);
-  if (!questions || !Object.keys(questions).length) return fail('No questions. Use --questions <json> or --set <set-id>', opts.json, 1);
+  if (!questions || typeof questions !== 'object' || Array.isArray(questions) || !Object.keys(questions).length || Object.values(questions).some(question => !question || !['choice', 'noul', 'score'].includes(question.type))) return fail('Supply a non-empty map of typed questions with --questions or --set', opts.json, 1);
+  if (typeof state !== 'object' || Array.isArray(state)) return fail('State must be a JSON object', opts.json, 1);
+  if (!config.model) return fail('No model configured. Set DECISION_MODEL or pass --model.', opts.json, 2);
+  const apiKey = readAuthSecret(CREDENTIAL);
+  if (!apiKey) return fail(`No ${CREDENTIAL} found in Auth`, opts.json, 2);
   const decision = await requestDecision({ apiKey, model: config.model, state, questions, endpoint: config.endpoint, timeoutMs: config.timeoutMs });
   if (!decision) {
     if (set && set.fallback) {
       const fallbackAnswers = Object.fromEntries(Object.keys(questions).map(k => [k, {
-        choice: questions[k].options ? questions[k].options[0] : set.fallback,
+        choice: null,
         score: 0,
         noul: false,
-        confidence: 1.0,
+        confidence: null,
         act: false,
       }]));
       const fallbackEvent = {
@@ -167,6 +156,7 @@ CMD.run = async (subArgs, opts) => {
       const out = {
         ok: true,
         act: false,
+        outcome: 'fallback',
         fallback: set.fallback,
         model: 'deterministic-fallback',
         endpoint: 'fallback',
@@ -174,12 +164,13 @@ CMD.run = async (subArgs, opts) => {
         cost_usd: 0,
         answers: fallbackAnswers,
       };
+      process.exitCode = 4;
       if (opts.json) return console.log(JSON.stringify(out));
       console.log('Decision Result: FALLBACK (' + set.fallback + ')');
       console.log('  Model:     deterministic-fallback');
       console.log('  Reason:    Remote provider unavailable; applied question set fallback');
       for (const [k, a] of Object.entries(out.answers)) {
-        console.log('    ' + k + ': "' + a.choice + '" (fallback)');
+        console.log('    ' + k + ': no provider answer (fallback)');
       }
       return;
     }
@@ -187,13 +178,14 @@ CMD.run = async (subArgs, opts) => {
   }
   const gates = set ? set.gates : {};
   const gated = applyGates(decision, gates);
-  recordDecisionEvent(resolveVaultDir(), { decision_id: set ? set.id : 'inline', model: config.model, act: gated.act, cost_usd: decision.cost, latency_ms: decision.latencyMs, input_tokens: decision.inputTokens, endpoint_used: decision.endpointUsed, state_hash: hashState(state), evaluations: gated.evaluations });
+  recordDecisionEvent(resolveVaultDir(), { decision_id: set ? set.id : 'inline', model: decision.modelVersion, act: gated.act, cost_usd: decision.cost, latency_ms: decision.latencyMs, input_tokens: decision.inputTokens, endpoint_used: decision.endpointUsed, state_hash: hashState(state), evaluations: gated.evaluations });
   const answers = {};
   for (const key of Object.keys(questions)) {
     const e = gated.evaluations[key];
     answers[key] = { choice: decision.choice(key), score: decision.score(key), noul: decision.noul(key), confidence: decision.confidence(key), act: e ? e.act : true };
   }
-  const out = { ok: true, act: gated.act, answers, model: decision.modelVersion, endpoint: decision.endpointUsed, latency_ms: decision.latencyMs, cost_usd: decision.cost };
+  const out = { ok: true, act: gated.act, outcome: gated.act ? 'decision' : 'abstained', answers, model: decision.modelVersion, endpoint: decision.endpointUsed, latency_ms: decision.latencyMs, cost_usd: decision.cost };
+  if (!gated.act) process.exitCode = 4;
   if (opts.json) return console.log(JSON.stringify(out));
   console.log('Decision Result: ' + (out.act ? 'PASS' : 'ABSTAIN'));
   console.log('  Model:     ' + out.model);
@@ -227,10 +219,15 @@ CMD.sets = async (subArgs, opts) => {
     case 'validate': {
       const target = rest[0];
       if (!target) {
-        const all = listQuestionSets();
-        const results = all.map(s => { const full = loadQuestionSet(s.id); const v = validateQuestionSet(full); return { id: s.id, ok: v.ok, error: v.error || null }; });
-        if (opts.json) return console.log(JSON.stringify({ ok: true, results, total: results.length, passed: results.filter(r => r.ok).length }));
+        const dir = path.join(resolveVaultDir(), 'decisions');
+        const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(file => file.endsWith('.md')).sort() : [];
+        const results = files.map(file => {
+          const result = parseQuestionSet(fs.readFileSync(path.join(dir, file), 'utf8'));
+          return { id: result.data?.id ?? path.basename(file, '.md'), ok: result.ok, error: result.error ?? null };
+        });
         const p = results.filter(r => r.ok).length;
+        if (p !== results.length) process.exitCode = 1;
+        if (opts.json) return console.log(JSON.stringify({ ok: p === results.length, results, total: results.length, passed: p }));
         console.log('Validation: ' + p + '/' + results.length + ' passed');
         for (const r of results) console.log('  ' + (r.ok ? 'V' : 'X') + ' ' + r.id + (r.error ? ': ' + r.error : ''));
         return;
@@ -242,10 +239,12 @@ CMD.sets = async (subArgs, opts) => {
       if (typeof content === 'string') {
         const parsed = parseQuestionSet(content);
         const v = parsed.ok ? validateQuestionSet(parsed.data) : parsed;
+        if (!v.ok) process.exitCode = 1;
         if (opts.json) return console.log(JSON.stringify({ ok: v.ok, id: target, error: v.error || null }));
         console.log((v.ok ? 'VALID' : 'INVALID') + ': ' + target + (v.error ? ' - ' + v.error : ''));
       } else {
         const v = validateQuestionSet(content);
+        if (!v.ok) process.exitCode = 1;
         if (opts.json) return console.log(JSON.stringify({ ok: v.ok, id: content.id || target, error: v.error || null }));
         console.log((v.ok ? 'VALID' : 'INVALID') + ': ' + (content.id || target) + (v.error ? ' - ' + v.error : ''));
       }
@@ -278,10 +277,10 @@ CMD.log = async (subArgs, opts) => {
 
 CMD.test = async (subArgs, opts) => {
   const json = opts.json;
-  const modelIdx = subArgs.indexOf('--model');
-  const config = resolveConfig({ model: modelIdx !== -1 ? subArgs[modelIdx + 1] : undefined });
-  const apiKey = resolveApiKey();
-  if (!apiKey) return fail('No OpenRouter API key found', json, 1);
+  const config = resolveConfig(opts);
+  if (!config.model) return fail('No model configured. Set DECISION_MODEL or pass --model.', json, 2);
+  const apiKey = readAuthSecret(CREDENTIAL);
+  if (!apiKey) return fail(`No ${CREDENTIAL} found in Auth`, json, 2);
   const decision = await requestDecision({
     apiKey,
     model: config.model,
@@ -292,9 +291,11 @@ CMD.test = async (subArgs, opts) => {
   });
   if (!decision) return fail('Decision request failed or timed out', json, 3);
   const gated = applyGates(decision, { system_ready: 0.70 });
-  const out = { ok: true, ready: decision.noul('system_ready'), confidence: decision.confidence('system_ready'), act: gated.act, model: decision.modelVersion, endpoint: decision.endpointUsed, latency_ms: decision.latencyMs, cost_usd: decision.cost };
+  const ready = gated.act && decision.noul('system_ready');
+  const out = { ok: ready, ready, confidence: decision.confidence('system_ready'), act: gated.act, model: decision.modelVersion, endpoint: decision.endpointUsed, latency_ms: decision.latencyMs, cost_usd: decision.cost };
+  if (!ready) process.exitCode = 4;
   if (json) return console.log(JSON.stringify(out));
-  console.log('V Decision smoke test passed.\n  Model: ' + out.model + '\n  Ready: ' + out.ready + ' (confidence: ' + out.confidence + ')\n  Endpoint: ' + out.endpoint + ' (' + out.latency_ms + 'ms)');
+  console.log('Decision smoke test ' + (ready ? 'passed' : 'did not establish readiness') + '.\n  Model: ' + out.model + '\n  Ready: ' + out.ready + ' (confidence: ' + out.confidence + ')\n  Endpoint: ' + out.endpoint + ' (' + out.latency_ms + 'ms)');
 };
 
 CMD.help = async (subArgs, opts) => {
@@ -313,7 +314,7 @@ Subcommands:
 
 Options:
   --json                   Output structured JSON results
-  --model <id>             Model override (defaults to DECISION_MODEL or OpenRouter)
+  --model <id>             Model identifier (defaults to DECISION_MODEL)
   --endpoint <url>         Decision endpoint override
   --timeout <ms>           Decision timeout in milliseconds
 `);
@@ -322,7 +323,7 @@ Options:
 export async function run(argv) {
   const args = Array.isArray(argv) ? argv.slice(3) : process.argv.slice(3);
   const sub = args[0] || 'status';
-  if (sub === '--help' || sub === '-h' || sub === 'help') {
+  if (args.includes('--help') || args.includes('-h') || sub === 'help') {
     return await CMD.help();
   }
   const json = args.includes('--json');
@@ -330,11 +331,18 @@ export async function run(argv) {
   const opts = { json };
   for (let i = 1; i < args.length; i++) {
     if (args[i] === '--json') continue;
-    const m = args[i].match(/^--([^=]+)=(.+)/);
-    if (m) { opts[m[1]] = m[2]; continue; }
+    const m = args[i].match(/^--(model|endpoint|timeout)(?:=(.*))?$/);
+    if (m) {
+      const value = m[2] ?? args[++i];
+      if (!value || value.startsWith('--')) return fail(`--${m[1]} requires a value`, json, 1);
+      opts[m[1]] = value;
+      continue;
+    }
     subArgs.push(args[i]);
   }
-  if (CMD[sub]) { await CMD[sub](subArgs, opts); } else { console.error('Decision: "' + sub + '" is not implemented. Use total-recall decision help.'); process.exitCode = 2; }
+  if (!Object.hasOwn(CMD, sub)) return fail(`Unknown decision operation: ${sub}`, json, 2);
+  try { await CMD[sub](subArgs, opts); }
+  catch (error) { return fail(error.message, json, 2); }
 }
 
 export default run;

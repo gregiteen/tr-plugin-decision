@@ -176,6 +176,9 @@ test('hashState produces deterministic SHA-256', () => {
 
   const h3 = hashState({ purpose: 'different' });
   assert.notEqual(h1, h3);
+  assert.notEqual(hashState({ outer: { value: 1 } }), hashState({ outer: { value: 2 } }));
+  assert.equal(hashState({ outer: { x: 1, y: 2 } }), hashState({ outer: { y: 2, x: 1 } }));
+  assert.notEqual(hashState({ ordered: [1, 2] }), hashState({ ordered: [2, 1] }));
 });
 
 /* ── decision_made event lifecycle ── */
@@ -286,6 +289,7 @@ test('CLI sets list with empty vault returns gracefully', async () => {
 test('CLI sets validate catches invalid set', async () => {
   const { run } = await import('../cli.mjs');
   const origVault = process.env.DECISION_VAULT;
+  const origCode = process.exitCode;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'decision-validate-'));
   process.env.DECISION_VAULT = tmp;
   fs.mkdirSync(path.join(tmp, 'decisions'), { recursive: true });
@@ -295,9 +299,11 @@ test('CLI sets validate catches invalid set', async () => {
   console.log = (msg) => { output += msg; };
   try {
     await run(['node', 'cli.mjs', 'decision', 'sets', 'validate']);
-    assert.ok(output.includes('0/0'));
+    assert.ok(output.includes('0/1'));
+    assert.equal(process.exitCode, 1);
   } finally {
     console.log = origLog;
+    process.exitCode = origCode;
     if (origVault) process.env.DECISION_VAULT = origVault;
     else delete process.env.DECISION_VAULT;
     fs.rmSync(tmp, { recursive: true, force: true });

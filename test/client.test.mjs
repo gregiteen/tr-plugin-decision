@@ -2,6 +2,16 @@ import './auth-fixture.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { requestDecision, DEFAULT_ENDPOINT, FALLBACK_ENDPOINT } from '../src/client.mjs';
+
+test('credential-bearing requests reject insecure endpoints, redirects and cross-origin fallback', async () => {
+  const calls = [];
+  const fetchFn = async (url, options) => { calls.push([url, options.redirect]); return { ok: false, status: 404 }; };
+  const request = { model: 'fixture', apiKey: 'fixture', questions: { safe: { type: 'noul', instructions: 'Test' } }, fetchFn };
+  assert.equal(await requestDecision({ ...request, endpoint: 'http://decisions.example.test/api' }), null);
+  assert.deepEqual(calls, []);
+  assert.equal(await requestDecision({ ...request, endpoint: 'https://decisions.example.test/api' }), null);
+  assert.deepEqual(calls, [['https://decisions.example.test/api', 'error']]);
+});
 import { Decision } from '../src/decision.mjs';
 import { applyGates } from '../src/gates.mjs';
 

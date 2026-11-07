@@ -20,18 +20,13 @@ export const DEFAULT_ENDPOINT = 'https://openrouter.ai/api/alpha/decisions';
 export const FALLBACK_ENDPOINT = 'https://openrouter.ai/api/v1/systemone';
 export const DEFAULT_TIMEOUT_MS = 30000;
 
-/**
- * Pinned decision model, never an alias.
- *
- * Only models whose `architecture.output_modalities` contains `decisions`
- * accept this endpoint; a chat model is rejected. Pin a versioned id, because an
- * alias moves to a new build and confidence gates calibrated against the probed
- * build do not carry over. The response's `model` names the exact build that
- * answered — record it with every stored decision.
- *
- * List candidates with: curl -s "https://openrouter.ai/api/v1/models?output_modalities=decisions"
- */
-export const DEFAULT_MODEL = 'typesafe/jev-1.14-20261014';
+export function decisionEndpoint(value) {
+  const url = new URL(value);
+  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
+    throw new Error('Decision endpoint must be an HTTPS URL without credentials, a query or a fragment');
+  }
+  return url;
+}
 
 /**
  * Request typed decisions from OpenRouter Decisions API with System One fallback.
@@ -52,6 +47,11 @@ export async function requestDecision(options = {}) {
   if (!apiKey || !model || !questions || typeof fetchFn !== 'function') {
     return null;
   }
+  let primary, fallback;
+  try {
+    primary = decisionEndpoint(endpoint);
+    fallback = fallbackEndpoint ? decisionEndpoint(fallbackEndpoint) : null;
+  } catch { return null; }
 
   // The documented Decisions body: model, state, questions. No messages, no
   // temperature, no max_tokens — those belong to chat completions and are what
@@ -81,6 +81,7 @@ export async function requestDecision(options = {}) {
         headers,
         body: bodyStr,
         signal: controller.signal,
+        redirect: 'error',
       });
 
       const latencyMs = Date.now() - start;
@@ -117,11 +118,11 @@ export async function requestDecision(options = {}) {
   };
 
   // Attempt primary endpoint
-  let result = await attemptFetch(endpoint);
+  let result = await attemptFetch(primary.href);
 
   // If primary returned 404, 405, 410, or bad body, retry once on fallback endpoint
-  if (!result.ok && fallbackEndpoint && targetShouldFallback(result.status, result.badBody)) {
-    result = await attemptFetch(fallbackEndpoint);
+  if (!result.ok && fallback && fallback.origin === primary.origin && fallback.href !== primary.href && targetShouldFallback(result.status, result.badBody)) {
+    result = await attemptFetch(fallback.href);
   }
 
   if (!result.ok || !result.data) {

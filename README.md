@@ -2,7 +2,7 @@
 
 White-label Total Recall decision plugin: typed decisions (choice, yes/no, score) from a System One decision model with confidence gates, fallbacks and SSSS decision records; the layout engine for composing UI from SSSS documents.
 
-Status: implementation in progress; question-set and record code exists, but Phase 2 acceptance is reopened for parser, hashing and SSSS operation-path corrections. See `docs/projects/` for the full audit, PRD, architecture, development plan and tracker.
+Status: source tests cover canonical question parsing, recursive state hashing and native SSSS decision records. Provider and consumer acceptance is tracked in `docs/projects/`.
 
 ## CLI Commands
 
@@ -16,7 +16,7 @@ npx total-recall decision log            # View decision event log
 npx total-recall decision test           # Live smoke test
 ```
 
-All commands support `--json`. Exit codes: 0 ok, 1 usage, 2 not configured, 3 API failure, 4 abstained.
+Use `--json` for structured results. Inspect `act` and `outcome`. A recorded abstention or deterministic fallback exits 4. A provider failure without a configured fallback exits 3.
 
 ## Development
 
@@ -31,29 +31,24 @@ Install into a Total Recall brain: `total-recall plugin install <git url of this
 
 Live in `vault/decisions/<set-id>.md` as SSSS frontmatter documents (type: `decision_questions`). They declare Jev-shaped questions (choice with options, noul yes/no, score), per-outcome confidence gates, a fallback string, and plugin/app owner. The body describes when to use the set.
 
-## Readiness reconciliation — 2026-09-30
+## Current readiness
 
-[Canonical correction plan](docs/projects/in-progress/DECISION_PLUGIN/DECISION_PLUGIN_PROJECT_TRACKER.md). No fresh suite was run against this external repository HEAD during the documentation review. Run `npm test` and configured gates on the Mac mini in a bounded background job. The Total Recall central preview is unwired static UI and is not an operational demonstration of this plugin.
+The current implementation writes decision events through the native SSSS state service and validates question-set frontmatter and gate configuration. The [Decision tracker](docs/projects/in-progress/DECISION_PLUGIN/DECISION_PLUGIN_PROJECT_TRACKER.md) records remaining provider, composer, Python client, eval CLI and card acceptance.
 
-- **PIC-044:** src/store.mjs:183 appends decisions.jsonl directly despite tracker claim that records use the host operation path.
-- **PIC-045:** src/store.mjs:220 hashes state with a root-key JSON replacer, excluding nested keys absent from the root key list.
-- **PIC-046:** src/store.mjs:141 parses one line per key and JSON values rather than general YAML, while the skill documents nested YAML question sets.
-- **PIC-047:** Central DecisionPreview.tsx:120 displays fixed confidence values; no plugin-owned UI exists. Composer, Python client and eval CLI remain unchecked scope.
+## Install in Total Recall
 
-Durable capability state must use validated SSSS operations. Delivery requires a real clean-install command/UI walkthrough, explicit unavailable/error states and actual result provenance. Tests may use synthetic fixtures; shipped capability behavior may not.
+Install with `total-recall plugin install <git URL of this repository>`. Set an explicit `DECISION_MODEL` or pass `--model`. Store `DECISION_MODEL_API_KEY` through the host Auth owner. Configure `DECISION_ENDPOINT` for a compatible HTTPS endpoint. `decision run` may call that provider and writes a native decision event. `decision test` makes a live provider call. The plugin manifest declares a Total Recall integration.
 
-## Use it two ways
+The [Decision project tracker](docs/projects/in-progress/DECISION_PLUGIN/DECISION_PLUGIN_PROJECT_TRACKER.md) tracks native SSSS persistence, manifest effects, abstention behavior, and remaining client and composer scope.
 
-This plugin is a reusable brick, so a new project does not start from zero.
+## Using this from an agent
 
-**Add it to a project (for apps you build and ship).** From the project directory:
+Send work here when a program needs a typed answer: a choice, a yes or no, or a score, with a confidence gate. Inspect `act` and fallback metadata before acting.
 
-```sh
-total-recall plugin vendor https://github.com/gregiteen/tr-plugin-decision.git 
+```bash
+total-recall decision status
+total-recall decision run --set <id>
+total-recall decision log
 ```
 
-This copies the plugin's source, skills, tests and docs into `bricks/decision` and records it in `tr-bricks.json`. Your project then owns that code: edit it, test it in your own gates, and ship it with no runtime dependency on this plugin or on Total Recall. Combine as many bricks as the project needs. List them with `total-recall plugin bricks`.
-
-**Use it directly with Total Recall (for your own machines and workflow).** Install it with `total-recall plugin install https://github.com/gregiteen/tr-plugin-decision.git` and run `total-recall decision`. Manage its credentials with `total-recall auth secret` and its skills with `total-recall skill`.
-
-Native-only state: new installations use validated SSSS records and the shared auth owner. Legacy imports and compatibility fallback formats are not supported.
+This plugin owns no raw commands.

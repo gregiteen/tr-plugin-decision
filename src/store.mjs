@@ -1,6 +1,6 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { parseFrontmatter, serializeDocument } from '@gregiteen/ssss-cli/frontmatter';
 import { PluginStateStore } from './ssss-store.mjs';
 
 /**
@@ -44,8 +44,8 @@ export function validateQuestionSet(obj) {
     }
     // choice requires options array
     if (qDef.type === 'choice') {
-      if (!Array.isArray(qDef.options) || qDef.options.length < 2) {
-        return { ok: false, error: `Question "${qKey}" of type choice requires options array with at least 2 items` };
+      if (!Array.isArray(qDef.options) || qDef.options.length < 2 || qDef.options.some(option => typeof option !== 'string' || !option.trim()) || new Set(qDef.options).size !== qDef.options.length) {
+        return { ok: false, error: `Question "${qKey}" of type choice requires options array with at least 2 distinct non-empty strings` };
       }
     }
   }
@@ -56,7 +56,7 @@ export function validateQuestionSet(obj) {
 
   // Validate gate thresholds are sane numbers
   for (const [gKey, threshold] of Object.entries(obj.gates)) {
-    if (typeof threshold !== 'number' || threshold < 0 || threshold > 1) {
+    if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
       return { ok: false, error: `Gate "${gKey}" threshold must be a number between 0 and 1` };
     }
   }
@@ -88,43 +88,7 @@ export function serializeQuestionSet(data, body = '') {
   const validation = validateQuestionSet(data);
   if (!validation.ok) throw new Error(validation.error);
 
-  const lines = ['---'];
-  const orderedKeys = ['type', 'id', 'owner', 'fallback', 'record_state', 'questions', 'gates', 'questions_sha256'];
-  const seen = new Set();
-
-  for (const key of orderedKeys) {
-    if (data[key] !== undefined && data[key] !== null) {
-      seen.add(key);
-      const val = data[key];
-      if (typeof val === 'object' && val !== null) {
-        lines.push(`${key}: ${JSON.stringify(val)}`);
-      } else if (typeof val === 'string') {
-        lines.push(`${key}: ${JSON.stringify(val)}`);
-      } else {
-        lines.push(`${key}: ${JSON.stringify(val)}`);
-      }
-    }
-  }
-
-  // Write any remaining fields not in orderedKeys
-  for (const [key, val] of Object.entries(data)) {
-    if (seen.has(key)) continue;
-    seen.add(key);
-    if (typeof val === 'object' && val !== null) {
-      lines.push(`${key}: ${JSON.stringify(val)}`);
-    } else if (typeof val === 'string') {
-      lines.push(`${key}: ${JSON.stringify(val)}`);
-    } else {
-      lines.push(`${key}: ${JSON.stringify(val)}`);
-    }
-  }
-
-  lines.push('---');
-  if (body) {
-    lines.push('');
-    lines.push(body.trim());
-  }
-  return lines.join('\n') + '\n';
+  return `${serializeDocument(data, body ? `\n\n${body.trim()}` : '')}\n`;
 }
 
 /**
@@ -132,24 +96,13 @@ export function serializeQuestionSet(data, body = '') {
  * Returns { ok, data, body } or { ok: false, error }.
  */
 export function parseQuestionSet(content) {
-  const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n([\s\S]*))?$/);
+  const match = typeof content === 'string' && content.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n([\s\S]*))?$/);
   if (!match) return { ok: false, error: 'Invalid SSSS markdown document format' };
 
-  const yamlStr = match[1];
   const body = (match[2] || '').trim();
-  const data = {};
-
-  for (const line of yamlStr.split('\n')) {
-    const colonIdx = line.indexOf(':');
-    if (colonIdx === -1) continue;
-    const key = line.slice(0, colonIdx).trim();
-    const rawVal = line.slice(colonIdx + 1).trim();
-    try {
-      data[key] = JSON.parse(rawVal);
-    } catch {
-      data[key] = rawVal;
-    }
-  }
+  let data;
+  try { data = parseFrontmatter(match[1].replace(/\r\n/g, '\n'), { strict: true }); }
+  catch (error) { return { ok: false, error: `Invalid SSSS frontmatter: ${error.message}` }; }
 
   const validation = validateQuestionSet(data);
   if (!validation.ok) return validation;
@@ -163,14 +116,13 @@ export function parseQuestionSet(content) {
  */
 export function recordDecisionEvent(vaultDir, eventData) {
   const eventsDir = path.join(vaultDir, '.events');
-  fs.mkdirSync(eventsDir, { recursive: true });
   const eventFile = path.join(eventsDir, 'decisions.jsonl');
 
   const record = {
+    ...eventData,
     type: 'decision_made',
     event_id: crypto.randomUUID(),
     timestamp: new Date().toISOString(),
-    ...eventData,
   };
 
   // Validate required fields per registry extension contract
@@ -181,7 +133,7 @@ export function recordDecisionEvent(vaultDir, eventData) {
     }
   }
 
-  new PluginStateStore(path.resolve(eventFile), 'decision').append(record);
+  new PluginStateStore(path.resolve(eventFile), 'decision').append(record, { idempotencyKey: record.event_id });
   return record;
 }
 
@@ -211,6 +163,7 @@ export function readDecisionEvents(vaultDir, options = {}) {
  * Used to record what state produced a decision without raw content by default.
  */
 export function hashState(state) {
-  const sorted = JSON.stringify(state, Object.keys(state).sort());
+  const sorted = JSON.stringify(state, (_, value) => value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]])) : value);
   return crypto.createHash('sha256').update(sorted, 'utf8').digest('hex');
 }
