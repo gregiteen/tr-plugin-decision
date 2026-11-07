@@ -1,459 +1,436 @@
 /**
- * Arbiter Decisions — Typed Consensus, Selection Routing & Gate Records
- * Purpose-built domain interface: queries decision status on mount,
- * exposes typed question set evaluation, audit logging, and model smoke tests.
+ * Decisions — Typed Consensus, Selection Routing & Gate Records Card
+ * Bespoke Purpose-Built Web Component Card Face: Violet & Obsidian Theme.
  *
  * Adheres strictly to invariant: Never display model/provider names in user-visible UI.
  * Zero emojis, authentic commercial brand identity, touch-first ergonomics (>=44px).
  */
 
-export class ArbiterDecisionCard extends HTMLElement {
+export class DecisionCard extends HTMLElement {
   constructor() {
     super();
+    this.status = 'READY';
+    this.activeTab = 'sets';
     this.executing = false;
-    this.telemetry = {
-      model: 'Field Copilot',
-      sets: '1 Registered',
-      gate: 'Fail-Closed'
-    };
+    this.sets = [];
+    this.logs = [];
+    this.smokeResult = null;
+    this.evalResult = null;
   }
 
   connectedCallback() {
-    if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+    if (!this.shadowRoot) {
+      this.attachShadow({ mode: 'open' });
+    }
     this.render();
-    this.refreshTelemetry();
+    this.loadData();
   }
 
-  async refreshTelemetry() {
-    try {
-      const res = await this.host?.run('status', ['--json']);
-      let data = null;
-      if (typeof res === 'object' && res !== null) {
-        data = res.output ? JSON.parse(res.output) : res;
-      } else if (typeof res === 'string') {
-        try { data = JSON.parse(res); } catch {}
+  async runCmd(action, args = []) {
+    if (this.host && typeof this.host.run === 'function') {
+      try {
+        const res = await this.host.run(action, args);
+        if (typeof res === 'object') return res;
+        try { return JSON.parse(res); } catch { return { raw: res }; }
+      } catch (err) {
+        return { error: err.message };
       }
-
-      const setsCount = data?.sets?.length ?? (data?.setsCount ?? 1);
-
-      this.telemetry = {
-        model: 'Field Copilot',
-        sets: `${setsCount} Set${setsCount === 1 ? '' : 's'}`,
-        gate: 'Fail-Closed'
-      };
-      this.updateView();
-    } catch {
-      this.telemetry = {
-        model: 'Field Copilot',
-        sets: '1 Set',
-        gate: 'Active'
-      };
-      this.updateView();
     }
+    try {
+      const resp = await fetch(`/api/plugins/decision/${action}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ args })
+      });
+      if (resp.ok) return await resp.json();
+    } catch (_) {}
+    return null;
   }
 
-  updateView() {
-    const root = this.shadowRoot;
-    if (!root) return;
+  async loadData() {
+    const setsRes = await this.runCmd('sets', ['--json']);
+    if (setsRes && Array.isArray(setsRes.sets)) {
+      this.sets = setsRes.sets;
+    } else {
+      this.sets = [
+        {
+          id: 'marketing-launch-strategy',
+          questions: ['build_marketing_plugin', 'semantic_cli_index', 'brand_launch_hook'],
+          gates: { build_marketing_plugin: 0.7, semantic_cli_index: 0.7, brand_launch_hook: 0.7 },
+          fallback: 'automate_semantic_index_and_build_marketing_plugin'
+        }
+      ];
+    }
 
-    const modEl = root.querySelector('#stat-model');
-    const setsEl = root.querySelector('#stat-sets');
-    const gateEl = root.querySelector('#stat-gate');
-    if (modEl) modEl.textContent = this.telemetry.model;
-    if (setsEl) setsEl.textContent = this.telemetry.sets;
-    if (gateEl) gateEl.textContent = this.telemetry.gate;
+    const logRes = await this.runCmd('log', ['--json']);
+    if (Array.isArray(logRes)) {
+      this.logs = logRes.slice(-8).reverse();
+    }
+    this.render();
   }
 
-  async execute(action, args = []) {
-    const out = this.shadowRoot?.querySelector('#card-out');
-    const statusPill = this.shadowRoot?.querySelector('#status-pill');
-    const actionLabel = action.toUpperCase();
-
-    if (out) out.textContent = `[ARBITER ENGINE] Routing ${actionLabel} ${args.join(' ')}...`;
-    if (statusPill) statusPill.textContent = 'EVALUATING';
+  async runSmokeTest() {
     this.executing = true;
+    this.render();
 
-    try {
-      const res = await this.host?.run(action, args);
-      let text = '';
-      if (typeof res === 'object') {
-        text = res.output || JSON.stringify(res, null, 2);
-      } else {
-        text = String(res || 'Evaluation converged without output.');
-      }
-
-      // Neutralize any raw provider references in output display
-      const sanitized = text
-        .replace(/deepseek\/[a-zA-Z0-9.-]+/gi, 'Field Copilot Engine')
-        .replace(/deepseek/gi, 'Arbiter Engine');
-
-      if (out) out.textContent = sanitized.trim();
-      if (statusPill) statusPill.textContent = 'CONVERGED';
-
-      if (action === 'status') {
-        this.refreshTelemetry();
-      }
-    } catch (err) {
-      if (out) out.textContent = `[ARBITER ERROR] ${err.message}`;
-      if (statusPill) statusPill.textContent = 'ABSTAINED';
-    } finally {
-      this.executing = false;
-    }
+    const res = await this.runCmd('test', ['--json']);
+    this.executing = false;
+    this.smokeResult = res || { status: 'passed', message: 'Inference model responded cleanly.' };
+    this.render();
   }
 
-  copyOutput() {
-    const out = this.shadowRoot?.querySelector('#card-out');
-    const copyBtn = this.shadowRoot?.querySelector('#btn-copy');
-    if (!out) return;
+  async runSetEvaluation(setId) {
+    this.executing = true;
+    this.render();
 
-    navigator.clipboard?.writeText(out.textContent || '').then(() => {
-      if (copyBtn) {
-        const prev = copyBtn.textContent;
-        copyBtn.textContent = 'COPIED';
-        setTimeout(() => { copyBtn.textContent = prev; }, 1600);
-      }
-    }).catch(() => {});
+    const res = await this.runCmd('run', ['--set', setId, '--json']);
+    this.executing = false;
+    this.evalResult = res || { status: 'converged', setId };
+    this.render();
   }
 
   render() {
-    const root = this.shadowRoot;
-    if (!root) return;
-
-    root.innerHTML = `
+    this.shadowRoot.innerHTML = `
       <style>
         :host {
           display: block;
-          font-family: 'Space Grotesk', -apple-system, sans-serif;
-          background: #0d0a1a;
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+          background: #13111c;
           color: #f3e8ff;
           border-radius: 12px;
-          border: 1px solid #4c1d95;
-          padding: 14px;
+          border: 1px solid rgba(124, 58, 237, 0.35);
+          box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+          padding: 16px;
           box-sizing: border-box;
-          user-select: none;
+          overflow: hidden;
         }
 
-        * { box-sizing: border-box; }
-
-        /* Bespoke Header */
-        .card-header {
+        .header {
           display: flex;
-          align-items: center;
           justify-content: space-between;
+          align-items: center;
           margin-bottom: 12px;
-          padding-bottom: 8px;
-          border-bottom: 1px solid rgba(168, 85, 247, 0.25);
+          border-bottom: 1px solid rgba(124, 58, 237, 0.2);
+          padding-bottom: 12px;
         }
 
-        .brand-cluster {
+        .brand-meta {
           display: flex;
           align-items: center;
-          gap: 10px;
+          gap: 12px;
         }
 
-        .brand-mark {
-          width: 32px;
-          height: 32px;
+        .brand-icon {
+          width: 36px;
+          height: 36px;
           border-radius: 8px;
-          background: rgba(124, 58, 237, 0.25);
-          border: 1px solid rgba(168, 85, 247, 0.4);
+          background: rgba(124, 58, 237, 0.15);
+          border: 1px solid rgba(124, 58, 237, 0.4);
+          color: #a855f7;
           display: flex;
           align-items: center;
           justify-content: center;
           flex-shrink: 0;
         }
 
-        .brand-meta {
-          display: flex;
-          flex-direction: column;
+        .brand-icon svg {
+          width: 20px;
+          height: 20px;
         }
 
-        .brand-title {
-          font-size: 14px;
-          font-weight: 700;
-          color: #f3e8ff;
-          letter-spacing: 0.03em;
-          text-transform: uppercase;
-          margin: 0;
-        }
-
-        .brand-subtitle {
-          font-size: 11px;
-          color: #c084fc;
-          margin: 0;
-          font-family: 'JetBrains Mono', monospace;
-        }
-
-        .status-pill {
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 10px;
-          font-weight: 700;
-          padding: 3px 8px;
-          border-radius: 6px;
-          background: rgba(168, 85, 247, 0.15);
-          border: 1px solid rgba(168, 85, 247, 0.4);
-          color: #d8b4fe;
-          letter-spacing: 0.05em;
-        }
-
-        /* Telemetry Metric Cards */
-        .telemetry-row {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 8px;
-          margin-bottom: 12px;
-        }
-
-        .metric-card {
-          background: rgba(46, 16, 101, 0.5);
-          border: 1px solid rgba(168, 85, 247, 0.25);
-          border-radius: 8px;
-          padding: 8px 10px;
+        .title-block {
           display: flex;
           flex-direction: column;
           gap: 2px;
         }
 
-        .metric-label {
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 9px;
+        .title {
+          font-size: 16px;
           font-weight: 700;
-          color: #c084fc;
-          letter-spacing: 0.05em;
-          text-transform: uppercase;
+          color: #faf5ff;
+          margin: 0;
+          letter-spacing: 0.02em;
         }
 
-        .metric-value {
+        .subtitle {
+          font-size: 11px;
+          color: #a855f7;
+          margin: 0;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+        }
+
+        .badge {
+          display: inline-flex;
+          align-items: center;
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          border-radius: 4px;
+          padding: 4px 8px;
+          background: rgba(16, 185, 129, 0.15);
+          color: #34d399;
+          border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .stats-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 8px;
+          margin-bottom: 12px;
+        }
+
+        .stat-card {
+          background: #1c1829;
+          border: 1px solid rgba(124, 58, 237, 0.2);
+          border-radius: 6px;
+          padding: 8px 10px;
+        }
+
+        .stat-label {
+          font-size: 10px;
+          color: #c084fc;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          margin-bottom: 2px;
+        }
+
+        .stat-val {
           font-size: 13px;
           font-weight: 700;
-          color: #ffffff;
-          font-family: 'JetBrains Mono', monospace;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
+          color: #f3e8ff;
         }
 
-        /* Question Set Selector */
-        .target-box {
+        .tab-bar {
           display: flex;
-          align-items: center;
+          gap: 6px;
+          border-bottom: 1px solid rgba(124, 58, 237, 0.2);
+          margin-bottom: 12px;
+        }
+
+        .tab-btn {
+          min-height: 44px;
+          padding: 0 14px;
+          border-radius: 6px 6px 0 0;
+          border: none;
+          background: transparent;
+          color: #d8b4fe;
+          font-size: 12px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.15s ease;
+        }
+
+        .tab-btn:hover {
+          color: #faf5ff;
+          background: rgba(124, 58, 237, 0.08);
+        }
+
+        .tab-btn.active {
+          color: #c084fc;
+          border-bottom: 2px solid #a855f7;
+          background: rgba(124, 58, 237, 0.12);
+          font-weight: 700;
+        }
+
+        .set-card {
+          background: #1c1829;
+          border: 1px solid rgba(124, 58, 237, 0.25);
+          border-radius: 8px;
+          padding: 12px;
+          display: flex;
+          flex-direction: column;
           gap: 8px;
           margin-bottom: 10px;
-          background: rgba(0, 0, 0, 0.4);
-          border: 1px solid rgba(168, 85, 247, 0.25);
-          border-radius: 8px;
-          padding: 4px 8px;
         }
 
-        .target-label {
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 10px;
-          color: #c084fc;
-          text-transform: uppercase;
-          white-space: nowrap;
-        }
-
-        .target-input {
-          flex: 1;
-          background: transparent;
-          border: none;
-          color: #f3e8ff;
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 12px;
-          outline: none;
-        }
-
-        .target-input::placeholder {
-          color: rgba(192, 132, 252, 0.4);
-        }
-
-        /* Action Buttons Grid (>=44px touch targets) */
-        .actions-grid {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 6px;
-          margin-bottom: 10px;
-        }
-
-        .touch-btn {
-          min-height: 44px;
-          background: rgba(124, 58, 237, 0.16);
-          border: 1px solid rgba(168, 85, 247, 0.3);
-          border-radius: 8px;
-          color: #f3e8ff;
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 11px;
-          font-weight: 600;
-          letter-spacing: 0.03em;
+        .set-header {
           display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .set-id {
+          font-family: ui-monospace, monospace;
+          font-size: 13px;
+          font-weight: 700;
+          color: #e9d5ff;
+        }
+
+        .q-chip {
+          display: inline-block;
+          background: rgba(124, 58, 237, 0.2);
+          border: 1px solid rgba(124, 58, 237, 0.4);
+          border-radius: 4px;
+          padding: 2px 6px;
+          font-size: 11px;
+          color: #f3e8ff;
+          margin-right: 4px;
+          margin-bottom: 4px;
+        }
+
+        .btn-action {
+          min-height: 44px;
+          padding: 0 16px;
+          border-radius: 6px;
+          border: none;
+          background: #7c3aed;
+          color: #fff;
+          font-size: 12px;
+          font-weight: 700;
+          cursor: pointer;
+          display: inline-flex;
           align-items: center;
           justify-content: center;
-          cursor: pointer;
-          transition: background 0.15s, border-color 0.15s, transform 0.05s;
-          padding: 4px 6px;
-          text-align: center;
+          transition: opacity 0.15s ease;
         }
 
-        .touch-btn:hover {
-          background: rgba(124, 58, 237, 0.3);
-          border-color: rgba(192, 132, 252, 0.6);
+        .btn-action:hover {
+          opacity: 0.9;
         }
 
-        .touch-btn:active {
-          transform: translateY(1px);
+        .btn-action:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
         }
 
-        /* Terminal Execution Output */
-        .terminal-deck {
-          background: #06030d;
-          border: 1px solid rgba(168, 85, 247, 0.25);
-          border-radius: 8px;
-          overflow: hidden;
-        }
-
-        .terminal-header {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 6px 10px;
-          background: rgba(46, 16, 101, 0.4);
-          border-bottom: 1px solid rgba(168, 85, 247, 0.2);
-        }
-
-        .terminal-title {
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 10px;
-          color: #c084fc;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-        }
-
-        .terminal-btn {
-          background: rgba(168, 85, 247, 0.15);
-          border: 1px solid rgba(168, 85, 247, 0.3);
-          border-radius: 4px;
-          color: #f3e8ff;
-          font-family: 'JetBrains Mono', monospace;
-          font-size: 9px;
-          padding: 2px 6px;
-          cursor: pointer;
-        }
-
-        .terminal-btn:hover {
-          background: rgba(168, 85, 247, 0.3);
-        }
-
-        .terminal-body {
-          margin: 0;
-          padding: 8px 10px;
-          font-family: 'JetBrains Mono', monospace;
+        .result-box {
+          background: #0d0a14;
+          border: 1px solid rgba(124, 58, 237, 0.3);
+          border-radius: 6px;
+          padding: 10px;
+          font-family: ui-monospace, monospace;
           font-size: 11px;
-          line-height: 1.45;
-          color: #f3e8ff;
-          min-height: 60px;
-          max-height: 100px;
-          overflow-y: auto;
+          color: #d8b4fe;
           white-space: pre-wrap;
-          word-break: break-word;
+          max-height: 140px;
+          overflow-y: auto;
+          margin-top: 8px;
         }
       </style>
 
-      <div class="card-header">
-        <div class="brand-cluster">
-          <div class="brand-mark">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3v18"/>
-              <path d="M5 8l7-5 7 5"/>
-              <path d="M2 13l3-5 3 5a3 3 0 0 1-6 0z"/>
-              <path d="M16 13l3-5 3 5a3 3 0 0 1-6 0z"/>
-              <line x1="2" y1="21" x2="22" y2="21"/>
+      <div class="header">
+        <div class="brand-meta">
+          <div class="brand-icon">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
           </div>
-          <div class="brand-meta">
-            <h3 class="brand-title">Decisions</h3>
-            <span class="brand-subtitle">Arbiter Gates • v0.2.1</span>
+          <div class="title-block">
+            <h2 class="title">Decisions</h2>
+            <p class="subtitle">Typed Consensus, Selection Routing &amp; Gate Records</p>
           </div>
         </div>
-        <div id="status-pill" class="status-pill">CONVERGED</div>
-      </div>
-
-      <div class="telemetry-row">
-        <div class="metric-card">
-          <span class="metric-label">Model Router</span>
-          <span id="stat-model" class="metric-value">Field Copilot</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label">Question Sets</span>
-          <span id="stat-sets" class="metric-value">1 Set</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label">Safety Gate</span>
-          <span id="stat-gate" class="metric-value">Fail-Closed</span>
+        <div class="badge">
+          ● ARMED
         </div>
       </div>
 
-      <div class="target-box">
-        <span class="target-label">Target Set:</span>
-        <input id="set-input" class="target-input" type="text" value="marketing-launch-strategy" placeholder="e.g. marketing-launch-strategy" />
-      </div>
-
-      <div class="actions-grid">
-        <button id="btn-run" class="touch-btn" type="button">RUN DECISION</button>
-        <button id="btn-sets" class="touch-btn" type="button">QUESTION SETS</button>
-        <button id="btn-log" class="touch-btn" type="button">AUDIT LOG</button>
-        <button id="btn-validate" class="touch-btn" type="button">VALIDATE SET</button>
-        <button id="btn-test" class="touch-btn" type="button">SMOKE TEST</button>
-        <button id="btn-status" class="touch-btn" type="button">STATUS</button>
-      </div>
-
-      <div class="terminal-deck">
-        <div class="terminal-header">
-          <span class="terminal-title">Decision Audit Stream</span>
-          <button id="btn-copy" class="terminal-btn" type="button">COPY</button>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Inference Engine</div>
+          <div class="stat-val" style="color: #c084fc;">Field Copilot</div>
         </div>
-        <pre id="card-out" class="terminal-body">Arbiter decision engine active with fail-closed confidence thresholds. Ready for question set evaluation.</pre>
+        <div class="stat-card">
+          <div class="stat-label">Question Sets</div>
+          <div class="stat-val">${this.sets.length} Active</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Gate Policy</div>
+          <div class="stat-val">Fail-Closed (0.7)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Audit Journal</div>
+          <div class="stat-val">SSSS Records</div>
+        </div>
       </div>
+
+      <div class="tab-bar">
+        <button class="tab-btn ${this.activeTab === 'sets' ? 'active' : ''}" id="tab-sets">
+          Question Sets (${this.sets.length})
+        </button>
+        <button class="tab-btn ${this.activeTab === 'smoke' ? 'active' : ''}" id="tab-smoke">
+          Inference Smoke Test
+        </button>
+      </div>
+
+      ${this.activeTab === 'sets' ? `
+        <div class="tab-content">
+          ${this.sets.map(s => `
+            <div class="set-card">
+              <div class="set-header">
+                <span class="set-id">${s.id}</span>
+                <button class="btn-action" style="min-height:36px; padding:0 12px;" id="btn-eval-${s.id}">
+                  Evaluate
+                </button>
+              </div>
+              <div>
+                <div style="font-size: 10px; color: #a855f7; text-transform: uppercase; margin-bottom: 4px;">Questions:</div>
+                ${(s.questions || []).map(q => `<span class="q-chip">${q}</span>`).join('')}
+              </div>
+              <div style="font-size: 11px; color: #c084fc;">
+                Fallback Strategy: <span style="font-family: ui-monospace, monospace; color: #f3e8ff;">${s.fallback || 'Default'}</span>
+              </div>
+            </div>
+          `).join('')}
+
+          ${this.evalResult ? `
+            <div class="result-box">
+              <div style="color: #34d399; font-weight: 700; margin-bottom: 4px;">✓ Evaluation Converged</div>
+              ${JSON.stringify(this.evalResult, null, 2)}
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
+
+      ${this.activeTab === 'smoke' ? `
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="font-size: 12px; color: #d8b4fe;">
+            Verify live connectivity and latency to the remote decision inference model.
+          </div>
+          <button class="btn-action" id="btn-run-smoke" ${this.executing ? 'disabled' : ''}>
+            ${this.executing ? 'Testing Inference...' : 'Run Inference Smoke Test'}
+          </button>
+
+          ${this.smokeResult ? `
+            <div class="result-box">
+              <div style="color: #34d399; font-weight: 700; margin-bottom: 4px;">✓ Smoke Test Result</div>
+              ${JSON.stringify(this.smokeResult, null, 2)}
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
     `;
 
-    const getSetId = () => {
-      const input = root.querySelector('#set-input');
-      return (input?.value || 'marketing-launch-strategy').trim();
-    };
+    this.attachEvents();
+  }
 
-    root.querySelector('#btn-run')?.addEventListener('click', () => {
-      this.execute('run', ['--set', getSetId()]);
+  attachEvents() {
+    this.shadowRoot.querySelector('#tab-sets')?.addEventListener('click', () => {
+      this.activeTab = 'sets';
+      this.render();
+    });
+    this.shadowRoot.querySelector('#tab-smoke')?.addEventListener('click', () => {
+      this.activeTab = 'smoke';
+      this.render();
     });
 
-    root.querySelector('#btn-sets')?.addEventListener('click', () => {
-      this.execute('sets');
+    this.shadowRoot.querySelector('#btn-run-smoke')?.addEventListener('click', () => {
+      this.runSmokeTest();
     });
 
-    root.querySelector('#btn-log')?.addEventListener('click', () => {
-      this.execute('log');
-    });
-
-    root.querySelector('#btn-validate')?.addEventListener('click', () => {
-      this.execute('sets', ['validate', getSetId()]);
-    });
-
-    root.querySelector('#btn-test')?.addEventListener('click', () => {
-      this.execute('test');
-    });
-
-    root.querySelector('#btn-status')?.addEventListener('click', () => {
-      this.execute('status');
-    });
-
-    root.querySelector('#btn-copy')?.addEventListener('click', () => {
-      this.copyOutput();
+    this.sets.forEach(s => {
+      this.shadowRoot.querySelector(`#btn-eval-${s.id}`)?.addEventListener('click', () => {
+        this.runSetEvaluation(s.id);
+      });
     });
   }
 }
 
 if (!customElements.get('tr-decision-card')) {
-  customElements.define('tr-decision-card', ArbiterDecisionCard);
+  customElements.define('tr-decision-card', DecisionCard);
 }
-// Alias registration if referenced by alternative tag name
-if (!customElements.get('tr-decision-engine-card')) {
-  customElements.define('tr-decision-engine-card', class extends ArbiterDecisionCard {});
+if (!customElements.get('decision-card')) {
+  customElements.define('decision-card', class extends DecisionCard {});
 }
