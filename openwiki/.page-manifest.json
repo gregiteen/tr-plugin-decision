@@ -1,12 +1,19 @@
 {
   "schemaVersion": 1,
   "pages": {
-    "/openwiki/architecture/agent-runtime.md": {
-      "pageVersion": "sha256:6d2bef53dfa5959d199e9ad55ff13aae1d068da13ab363ee8566f9e81b08b5c4",
+    "/openwiki/architecture.md": {
+      "pageVersion": "sha256:378108e813a0fcf5b5643e52a46b54399557b84a456ca7d63df04c320c1ea850",
       "completedBy": "openwiki/0.7.3",
       "completedRunId": "70eb3c34-cfa2-4bc5-8607-9a059af669a2",
+      "gitHead": "93af74c2f005387208722d3f7995749ea94162df",
+      "sourceFingerprint": "sha256:075b476e53d2866d7a7d316b4e5c2e9ac24920bd31b56016900ec8cce738a923"
+    },
+    "/openwiki/architecture/agent-runtime.md": {
       "gitHead": "7bc19750b96e29d4607bec80732840ab807a4f52",
-      "sourceFingerprint": "sha256:5ae083a2f992984d4042cbf48fd7ea7dceaf244734a2c551371e3d5352ecfd91"
+      "sourceFingerprint": "sha256:5ae083a2f992984d4042cbf48fd7ea7dceaf244734a2c551371e3d5352ecfd91",
+      "pageVersion": "sha256:6d2bef53dfa5959d199e9ad55ff13aae1d068da13ab363ee8566f9e81b08b5c4",
+      "completedBy": "openwiki/0.7.3",
+      "completedRunId": "70eb3c34-cfa2-4bc5-8607-9a059af669a2"
     }
   }
 }

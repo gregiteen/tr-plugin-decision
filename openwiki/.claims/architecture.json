@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:378108e813a0fcf5b5643e52a46b54399557b84a456ca7d63df04c320c1ea850",
+  "claims": [
+    {
+      "id": "claim_13ed632fdf9e43eca91d6e3f61262b4c",
+      "statement": "The Decision class encapsulates decision results, providing typed accessors for choices, scores, boolean answers, and confidence.",
+      "evidence": [
+        {
+          "resource": "repo://src/decision.mjs",
+          "version": "repo-file-v1:sha256:8777133a3f2821203c1776d1e8ee8867e202212c4dacec8a17a1afb235f27f85"
+        }
+      ]
+    },
+    {
+      "id": "claim_4db1a1dc3ee749d7877b1c8466834eb4",
+      "statement": "The gate evaluation system applies confidence thresholds to decision outcomes, providing pass/fail status and detailed evaluations.",
+      "evidence": [
+        {
+          "resource": "repo://src/gates.mjs",
+          "version": "repo-file-v1:sha256:22c6cd4e2ccdd210d901b2c7cf18404e8d97ac8267e084a065f02991f19729e4"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-10-31T00:55:15.261Z"
+  }
+}
