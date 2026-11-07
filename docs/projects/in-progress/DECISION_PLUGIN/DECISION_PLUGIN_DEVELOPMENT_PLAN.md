@@ -28,7 +28,7 @@ This reconciliation supersedes earlier readiness claims wherever they conflict. 
 
 The Total Recall host owns discovery, installation and dispatch; this repository owns the capability implementation, extension declarations and functional UI. Central static previews are currently unwired; their fabricated displays must not be attributed to a working plugin runtime. No product mock, stub, placeholder, fixed success or simulated metric is an acceptable delivered capability. Synthetic fixtures remain appropriate inside tests. Missing configuration and unavailable services must report non-success explicitly.
 
-Coordination: [Total Recall correction tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_IMPLEMENTATION_CORRECTIONS/PLUGIN_IMPLEMENTATION_CORRECTIONS_PROJECT_TRACKER.md). Host showcase UI ownership is coordinated through the [showcase tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_SHOWCASE_UI/PLUGIN_SHOWCASE_UI_PROJECT_TRACKER.md); the correction tracker above is the canonical cross-repository handoff.
+The September handoff and showcase work are archived in Total Recall under `docs/projects/archived/consolidated-into-tr-core-plugin-split/PLUGIN_IMPLEMENTATION_CORRECTIONS/` and `PLUGIN_SHOWCASE_UI/`. Current host coordination lives in `docs/projects/in-progress/TOTAL_RECALL_LAUNCH_PLAN/`.
 
 ### Active correction work
 
@@ -46,3 +46,11 @@ Coordination: [Total Recall correction tracker](/Users/greg/Github/total-recall/
 - [ ] Reconcile manifest/package/docs, document rollback and packaging excludes, and check each correction only after its acceptance evidence exists.
 
 Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD suite or live certification.
+
+## Decision CLI and provider acceptance — 2026-11-05
+
+1. Fix the existing PIC-044–PIC-046 persistence, hash and parser items together with effects and exit contracts. Reproduce with distinct nested state, invalid YAML, missing auth and provider errors.
+2. Verify genuine outcomes and valid fallback/abstention through the installed CLI and scoped SSSS host. Obtain a separately authorized bounded test-account receipt for live model behavior.
+3. Verify the owner card and the existing composer/client/eval scope against those same results.
+
+4. Remove multi-store credential probing, require a configured model and reject unsafe endpoints. Verify using captured Auth and HTTP fixtures. Verify canonical frontmatter, recursive state hash and abstention through the owner CLI before any live inference.

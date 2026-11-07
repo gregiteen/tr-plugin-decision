@@ -1,3 +1,9 @@
+---
+type: "Reference"
+title: "Secrets & API keys"
+openwiki_generated: true
+---
+
 # Secrets & API keys
 
 Store credentials in Total Recall's secrets store (`config/secrets.enc` / future CLI).

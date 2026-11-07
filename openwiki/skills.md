@@ -1,3 +1,9 @@
+---
+type: "Reference"
+title: "Skills"
+openwiki_generated: true
+---
+
 # Skills
 
 - **Total Recall skill** (only nested agent skill): `.agent/skills/total-recall/SKILL.md`

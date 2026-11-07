@@ -1,3 +1,9 @@
+---
+type: "Reference"
+title: "Architecture (this brain)"
+openwiki_generated: true
+---
+
 # Architecture (this brain)
 
 Describe the systems this brain cares about: repos, stacks, deploy targets.

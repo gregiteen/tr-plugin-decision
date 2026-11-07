@@ -70,7 +70,7 @@ This reconciliation supersedes earlier readiness claims wherever they conflict. 
 
 The Total Recall host owns discovery, installation and dispatch; this repository owns the capability implementation, extension declarations and functional UI. Central static previews are currently unwired; their fabricated displays must not be attributed to a working plugin runtime. No product mock, stub, placeholder, fixed success or simulated metric is an acceptable delivered capability. Synthetic fixtures remain appropriate inside tests. Missing configuration and unavailable services must report non-success explicitly.
 
-Coordination: [Total Recall correction tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_IMPLEMENTATION_CORRECTIONS/PLUGIN_IMPLEMENTATION_CORRECTIONS_PROJECT_TRACKER.md). Host showcase UI ownership is coordinated through the [showcase tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_SHOWCASE_UI/PLUGIN_SHOWCASE_UI_PROJECT_TRACKER.md); the correction tracker above is the canonical cross-repository handoff.
+The September handoff and showcase work are archived in Total Recall under `docs/projects/archived/consolidated-into-tr-core-plugin-split/PLUGIN_IMPLEMENTATION_CORRECTIONS/` and `PLUGIN_SHOWCASE_UI/`. Current host coordination lives in `docs/projects/in-progress/TOTAL_RECALL_LAUNCH_PLAN/`.
 
 ### Actual versus required topology
 
@@ -80,7 +80,13 @@ Coordination: [Total Recall correction tracker](/Users/greg/Github/total-recall/
 - **Required PIC-045:** Use canonical recursive serialization preserving all nested values and array ordering.
 - **Current PIC-046:** src/store.mjs:141 parses one line per key and JSON values rather than general YAML, while the skill documents nested YAML question sets.
 - **Required PIC-046:** Use the canonical SSSS frontmatter parser and full schema validation; reject null maps, non-finite thresholds and invalid choice options. Reconcile package/manifest version mismatch.
-- **Current PIC-047:** Central DecisionPreview.tsx:120 displays fixed confidence values; no plugin-owned UI exists. Composer, Python client and eval CLI remain unchecked scope.
+- **PIC-047:** The September review found a fixed-confidence host preview. The current owner card exists and still requires acceptance with verified CLI results. Composer, Python client and eval CLI remain open.
 - **Required PIC-047:** Build UI from real question sets, decisions, gates and recorded outcomes; finish composer/Python/eval scope before claiming overall completion.
 
 Required UI data flow: host plugin registry → plugin-owned authenticated UI → capability handler → validated SSSS operation or actual runtime/provider → result with provenance → UI. Secrets resolve server-side; the browser receives no credential values. Generic host adapters render declared UI rather than hardcoded capability-specific React demonstrations. Test fixtures must never be imported by shipped runtime modules.
+
+## Decision CLI and provider acceptance — 2026-11-05
+
+Keep question parsing, canonical hashing and gates in the owner. Use the configured provider and the auth owner for credentials. Route writes through native SSSS operations with idempotency and an auditable decision event. Separate a deterministic fallback from the confidence of an observed provider response. The card consumes the same typed result and provenance.
+
+Resolve the host credential once through Auth. Permit the documented endpoints or the configured HTTPS endpoint. A retry may use the compatible endpoint on the same approved origin. Bind query/record access to the verified native state adapter.

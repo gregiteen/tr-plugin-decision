@@ -12,6 +12,8 @@ tags: [project-management, audit, total-recall, plugins, decision, jev]
 > **Kanban State**: 🚧 In progress — corrections and acceptance pending
 > **Author**: Claude (Opus 5.5) with Greg Iteen
 > **Date**: 2026-09-28
+> **Audit Status**: Complete
+> **Audited commit**: 63b8f84 (base for the November 5 working source review)
 
 Read from source on 2026-09-28. Planning docs may name the apps they audit; shipped plugin code may not.
 
@@ -62,7 +64,7 @@ This reconciliation supersedes earlier readiness claims wherever they conflict. 
 
 The Total Recall host owns discovery, installation and dispatch; this repository owns the capability implementation, extension declarations and functional UI. Central static previews are currently unwired; their fabricated displays must not be attributed to a working plugin runtime. No product mock, stub, placeholder, fixed success or simulated metric is an acceptable delivered capability. Synthetic fixtures remain appropriate inside tests. Missing configuration and unavailable services must report non-success explicitly.
 
-Coordination: [Total Recall correction tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_IMPLEMENTATION_CORRECTIONS/PLUGIN_IMPLEMENTATION_CORRECTIONS_PROJECT_TRACKER.md). Host showcase UI ownership is coordinated through the [showcase tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_SHOWCASE_UI/PLUGIN_SHOWCASE_UI_PROJECT_TRACKER.md); the correction tracker above is the canonical cross-repository handoff.
+The September handoff and showcase work are archived in Total Recall under `docs/projects/archived/consolidated-into-tr-core-plugin-split/PLUGIN_IMPLEMENTATION_CORRECTIONS/` and `PLUGIN_SHOWCASE_UI/`. Current host coordination lives in `docs/projects/in-progress/TOTAL_RECALL_LAUNCH_PLAN/`.
 
 ### Reconciled findings register
 
@@ -71,6 +73,42 @@ Coordination: [Total Recall correction tracker](/Users/greg/Github/total-recall/
 | PIC-044 | P1 | src/store.mjs:183 appends decisions.jsonl directly despite tracker claim that records use the host operation path. | Register owned extension primitives in the live host and persist decisions via validated SSSS operations with authorization, idempotency and audit. | Fix in active correction scope; unverified |
 | PIC-045 | P1 | src/store.mjs:220 hashes state with a root-key JSON replacer, excluding nested keys absent from the root key list. | Use canonical recursive serialization preserving all nested values and array ordering. | Fix in active correction scope; unverified |
 | PIC-046 | P1 | src/store.mjs:141 parses one line per key and JSON values rather than general YAML, while the skill documents nested YAML question sets. | Use the canonical SSSS frontmatter parser and full schema validation; reject null maps, non-finite thresholds and invalid choice options. Reconcile package/manifest version mismatch. | Fix in active correction scope; unverified |
-| PIC-047 | P1 | Central DecisionPreview.tsx:120 displays fixed confidence values; no plugin-owned UI exists. Composer, Python client and eval CLI remain unchecked scope. | Build UI from real question sets, decisions, gates and recorded outcomes; finish composer/Python/eval scope before claiming overall completion. | Fix in active correction scope; unverified |
+| PIC-047 | P1 | The September review found fixed confidence values in the host preview and no plugin-owned UI. Current owner source now includes `ui/card.js`. Composer, Python client and eval CLI remain open. | Verify the owner card against real question sets, decisions, gates and recorded outcomes, and finish composer/client/eval acceptance. | Fix in active correction scope. Runtime verification open. |
 
-Audit status: source and documentation reconciliation recorded; full external HEAD runtime baseline, clean-install behavior, UI walkthrough and release gates remain pending. This is not Audit Status Complete or runtime certification. Existing historical release evidence is retained as historical evidence only. No providers were contacted and no deployment occurred. Security review is bounded to the touched data/command/credential boundaries; full security certification is not claimed.
+September 30 scope was source and documentation reconciliation. The November 5 update below adds the current owner test baseline and keeps clean install, provider, UI and release verification open.
+
+## Decision CLI and provider acceptance — 2026-11-05
+
+Current Mac mini baseline from a disposable copy of the working source (base `63b8f84` with local changes) and already installed dependencies. `npm test` exited 0. 40 Node tests passed. Installed-host, hardware and provider receipts remain separate.
+
+**D-B01 (P1, PIC-044/PIC-045)**. `plugin.json` declares `run` and `test` as read. `cli.mjs:145–195` calls a metered provider and records success/fallback to the legacy decision log for `run`. The test command also invokes the provider (`cli.mjs:284–293`). A local read-only reproduction passed `{outer:{value:1}}` and `{outer:{value:2}}` into `src/store.mjs:213` and got identical hashes.
+
+**D-B02 (P1, PIC-046/PIC-047)**. The JSON branches at `cli.mjs:178–196` return before any documented abstention exit 4. The named fallback sets confidence to 1 while reporting `act: false`. Keep fallback, abstention and provider success distinct. `ui/card.js` now exists in owner source, so the September observation that there was no owner UI is historical. No `capability` declaration or verified installed composer/Python/eval completion exists in this snapshot.
+
+Reviewed [OpenRouter structured-output support](https://openrouter.ai/docs/guides/features/structured-outputs) and [JSON Schema enums](https://json-schema.org/understanding-json-schema/reference/enum) on November 5. No live inference was requested for this audit.
+
+**D-B03 (P1)**. `auth-client.mjs` probes several brain paths including the current directory, `cli.mjs` tries undeclared fallback keys and a hardcoded model, and `src/client.mjs` retries the default provider after custom endpoints. Restrict the plugin to its declared Auth reference, require a configured model, and bind credential-bearing transport to the approved HTTPS endpoint. The native `PluginStateStore` already implements SSSS operations. Remove the redundant filesystem initialization and verify its actual audit record and receipt. [Decisions API](https://openrouter.ai/docs/api/api-reference/alphadecisions/submit-a-decisions-request) and [OWASP outbound request controls](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html).
+
+### Current owner audit scope and method
+
+Read the manifest, CLI, state handling, README and current tests in the owner checkout. Compared them with the launch plan's declared command, effect and native state requirements. The baseline above applies to that working source.
+
+| Audit area | Current evidence |
+| --- | --- |
+| Inventory | `plugin.json`, `cli.mjs`, `src/client.mjs`, `src/store.mjs` and `ui/card.js` own the declared plugin surfaces. No declared scheduler or runtime router. |
+| Runtime surface | The installed CLI declares status, run, sets, log and test. Run and test can invoke the configured provider. Run writes the local event log. |
+| Data and state | The owner reads question sets and appends local decision events. The current JSONL path is tracked for migration to validated SSSS operations. |
+| Integrations | The client calls a configured endpoint and obtains the key through Auth. The links above document the standard response contract. Verify the selected endpoint and availability separately. |
+| Security and privacy | Treat decision state as potentially private outbound data. Keep credentials on the owner path and exclude values from reports and logs. Check scope/effect denial before allowing hosted execution. |
+| Standing-rule conflicts | Manifest read effects understate persisted state and provider use. Local JSONL is outside the required native operation path. |
+| Quality baseline | The disposable Mac mini run above passed 40 tests. Provider fixtures are local and do not prove configured account behavior. |
+| Debt and dead code | The shallow hash and parser remain live. Composer, portable client and eval work are open on the tracker. |
+| Deploy and operations | Install through the plugin manager against a compatible host. Reconcile manifest identity and verify clean install, upgrade and rollback before release. |
+| Content and product fit | Distinguish provider response, abstention, fallback and failure in CLI and UI. |
+| Impact on the requested change | Fix D-B01 and D-B02 before marking the card or the installed integration ready. |
+| Decisions | Use the owning plugin and scoped test fixtures for baseline evidence. Keep the original correction IDs and obtain separate approval before a metered live test. |
+
+| ID | Priority | Evidence | Disposition |
+| --- | --- | --- | --- |
+| A-101 | P1 | D-B01, CLI and hash reproduction above | Fix effects, hash and native persistence in the active plan. |
+| A-102 | P1 | D-B02, current CLI and owner UI source | Fix outcome/provenance contract and verify remaining provider and consumer work. |

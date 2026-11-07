@@ -1,3 +1,9 @@
+---
+type: "Reference"
+title: "OpenWiki"
+openwiki_generated: true
+---
+
 # OpenWiki
 
 Portable knowledge documentation for this Total Recall brain.

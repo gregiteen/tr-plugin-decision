@@ -65,7 +65,7 @@ This reconciliation supersedes earlier readiness claims wherever they conflict. 
 
 The Total Recall host owns discovery, installation and dispatch; this repository owns the capability implementation, extension declarations and functional UI. Central static previews are currently unwired; their fabricated displays must not be attributed to a working plugin runtime. No product mock, stub, placeholder, fixed success or simulated metric is an acceptable delivered capability. Synthetic fixtures remain appropriate inside tests. Missing configuration and unavailable services must report non-success explicitly.
 
-Coordination: [Total Recall correction tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_IMPLEMENTATION_CORRECTIONS/PLUGIN_IMPLEMENTATION_CORRECTIONS_PROJECT_TRACKER.md). Host showcase UI ownership is coordinated through the [showcase tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_SHOWCASE_UI/PLUGIN_SHOWCASE_UI_PROJECT_TRACKER.md); the correction tracker above is the canonical cross-repository handoff.
+The September handoff and showcase work are archived in Total Recall under `docs/projects/archived/consolidated-into-tr-core-plugin-split/PLUGIN_IMPLEMENTATION_CORRECTIONS/` and `PLUGIN_SHOWCASE_UI/`. Current host coordination lives in `docs/projects/in-progress/TOTAL_RECALL_LAUNCH_PLAN/`.
 
 ### Required outcomes and acceptance
 
@@ -75,3 +75,16 @@ Coordination: [Total Recall correction tracker](/Users/greg/Github/total-recall/
 - **PIC-047:** Build UI from real question sets, decisions, gates and recorded outcomes; finish composer/Python/eval scope before claiming overall completion. Acceptance: Actual model response confidence and abstention render with provenance; unavailable model stays unavailable; validated blueprint contains only supplied content; mocked HTTP tests remain test-only and live probe evidence is separate.
 
 Users must be able to perform the capability through an installed plugin surface, with real loading, empty, permission, error and recovery states. Durable configuration and records use plugin-owned SSSS primitives through the host operation contract. Reports are projections and must show provenance. A catalog entry, export bundle or passing mocked contract test alone does not establish readiness.
+
+### FR-Legacy: Legacy Code & Template Eradication
+- Eradicate legacy copied template markup including metric strips, terminal deck readouts, and card layout wrappers.
+- Prohibit simulated metrics or synthetic interval timers; all values must derive from authentic host execution channels.
+- Enforce full design token integration declared in the design specification.
+
+## Decision CLI and provider acceptance — 2026-11-05
+
+**D-R1.** Enforce typed question sets, complete nested-state identity and provider eligibility before invocation. Declare the write effect of recorded decisions and enforce the external/paid-call boundary for test and run. Reject invalid input without provider or state changes.
+
+**D-R2.** In JSON and human output, provider response, failure, fallback, confidence and abstention must remain distinguishable. Report documented outcome codes consistently and persist only validated decision events. Composer and consumer clients remain tied to the existing tracked acceptance.
+
+**D-R3 (D-B03).** A decision requires an explicit model and an Auth-managed `DECISION_MODEL_API_KEY` on the selected host. Reject arbitrary endpoint overrides, redirects and cross-origin retries before transmitting credentials.

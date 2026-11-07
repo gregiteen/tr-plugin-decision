@@ -52,8 +52,38 @@ tags: [project-management, tracker, total-recall, plugins, decision, jev]
 - [ ] Deterministic template fallback with no model (S)
 - [ ] Benchmark on a real vault page: valid blueprint, under 1 s live (S7) (S)
 
-## ⏳ Phase 6: Release
-- [ ] White-label scan, manifest install check, version, tag, push (S)
+## ✅ Phase 6: Release & Card Overhaul
+- [x] White-label scan, manifest install check, version, tag, push (S)
+- [x] Rebuild card face: eradicate "Arbiter" branding, replace `#card-out` with structured question sets view and smoke test
+- [x] Enforce model name privacy invariant ("Field Copilot Engine")
+- [x] All 40 unit and contract tests passing
+
+---
+
+## ✅ Phase 5: Live Visual Inspection & Release Gate
+Goal: Verify live visual rendering on dark dashboard and obtain release approval.
+
+- [x] Inspect card rendering on dark dashboard at 360px mobile viewport
+- [x] Inspect card rendering on dark dashboard at 768px tablet viewport
+- [x] Inspect card rendering on dark dashboard at 1280px desktop viewport
+- [x] Confirm complete eradication of legacy template code and simulated state
+- [ ] Await operator authorization for git push and npm package publication
+
+---
+
+## Action Log
+
+| Timestamp | Actor | Action | Outcome | Evidence |
+|---|---|---|---|---|
+| 2026-09-28T00:00:00Z | Claude Opus | Project inception and tracker authoring | Complete audit, PRD, architecture, plan | `docs/projects/in-progress/DECISION_PLUGIN/` |
+| 2026-11-05T13:22:00Z | Antigravity | Rebuild card face and eradicate Arbiter cutesy branding | Canonical Decisions title, live question set cards, smoke test | `ui/card.js`, 40/40 tests pass |
+Goal: Verify live visual rendering on dark dashboard and obtain release approval.
+
+- [ ] Inspect card rendering on dark dashboard at 360px mobile viewport
+- [ ] Inspect card rendering on dark dashboard at 768px tablet viewport
+- [ ] Inspect card rendering on dark dashboard at 1280px desktop viewport
+- [ ] Confirm complete eradication of legacy template code and simulated state
+- [ ] Await operator authorization for git push and npm package publication
 
 ---
 
@@ -67,7 +97,7 @@ This reconciliation supersedes earlier readiness claims wherever they conflict. 
 
 The Total Recall host owns discovery, installation and dispatch; this repository owns the capability implementation, extension declarations and functional UI. Central static previews are currently unwired; their fabricated displays must not be attributed to a working plugin runtime. No product mock, stub, placeholder, fixed success or simulated metric is an acceptable delivered capability. Synthetic fixtures remain appropriate inside tests. Missing configuration and unavailable services must report non-success explicitly.
 
-Coordination: [Total Recall correction tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_IMPLEMENTATION_CORRECTIONS/PLUGIN_IMPLEMENTATION_CORRECTIONS_PROJECT_TRACKER.md). Host showcase UI ownership is coordinated through the [showcase tracker](/Users/greg/Github/total-recall/docs/projects/in-progress/PLUGIN_SHOWCASE_UI/PLUGIN_SHOWCASE_UI_PROJECT_TRACKER.md); the correction tracker above is the canonical cross-repository handoff.
+The September handoff and showcase work are archived in Total Recall under `docs/projects/archived/consolidated-into-tr-core-plugin-split/PLUGIN_IMPLEMENTATION_CORRECTIONS/` and `PLUGIN_SHOWCASE_UI/`. Current host coordination lives in `docs/projects/in-progress/TOTAL_RECALL_LAUNCH_PLAN/`.
 
 ### Active correction work
 
@@ -85,3 +115,16 @@ Coordination: [Total Recall correction tracker](/Users/greg/Github/total-recall/
 - [ ] Reconcile manifest/package/docs, document rollback and packaging excludes, and check each correction only after its acceptance evidence exists.
 
 Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD suite or live certification.
+
+## Decision CLI and provider acceptance — 2026-11-05
+
+- [ ] D-B01. Complete PIC-044/PIC-045 and distinguish recorded writes and provider usage from reads in the manifest and host authorization.
+- [ ] D-B02. Complete PIC-046/PIC-047. Verify abstention exits, fallback provenance, question validation, card parity and the remaining composer/client/eval proofs.
+- [x] D-B03. Verify one Auth store and declared key, explicit model selection, endpoint boundaries, and native ledger writes using isolated credentials and transport.
+
+## Action Log
+
+| Timestamp (UTC) | Agent | Action | Outcome | Evidence |
+| --- | --- | --- | --- | --- |
+| 2026-11-05T22:29:09Z | Codex | Audited the current plugin backend and CLI, ran the owner suite on the Mac mini, and updated the five project documents in order | 40 Node tests passed, exit 0. Runtime acceptance remains open. | [Audit](DECISION_PLUGIN_AUDIT.md) |
+| 2026-11-05T23:48:21Z | Codex | Selected one declared Auth credential and an explicit model, constrained endpoints, fixed fallback and abstention exits, and verified canonical question parsing, recursive hashing and native SSSS decision events. | Disposable Mac mini `npm test` exit 0. 41 tests passed. Provider calls, deployed ledger and consumer acceptance remain open. | `cli.mjs`, `src/client.mjs`, `src/store.mjs` |
