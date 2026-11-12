@@ -1,11 +1,11 @@
 ---
 name: meta-harness
-description: Meta Harness & Agent Management Layer to orchestrate and delegate tasks across all connected IDE harnesses (Antigravity, Claude Code, Codex, Gemini, Ollama) and the computer generally.
+description: Metaharness & Agent Management Layer to orchestrate and delegate tasks across all connected IDE harnesses (Antigravity, Claude Code, Codex, Gemini, Ollama) and the computer generally.
 ---
 
-# Meta Harness & Agent Management Layer
+# Metaharness & Agent Management Layer
 
-The **Meta Harness** provides a unified agent management layer across all connected developer environments, CLI runtimes, and the computer generally.
+The **Metaharness** provides a unified agent management layer across all connected developer environments, CLI runtimes, and the computer generally.
 
 ## 🎯 Architectural Concept
 
@@ -88,7 +88,7 @@ npx total-recall agent kill <agent-id>
 
 ## 🌐 Headscale Mesh Diagnostics & Remote Execution
 
-The Meta Harness integrates directly with your private Headscale WireGuard mesh network:
+The Metaharness integrates directly with your private Headscale WireGuard mesh network:
 
 ### 1. Cluster Capability Audit (`mesh doctor`)
 Concurrently audit reachability, developer runtimes (`node`, `docker`, `git`), and AI harnesses (`agy`, `claude`, `codex`, `gemini`, `ollama`) across all cluster nodes:
@@ -107,7 +107,7 @@ npx total-recall mesh exec cloud docker ps
 ---
 
 ## 💻 General Computer & OS Management
-The Meta Harness controls the computer generally:
+The Metaharness controls the computer generally:
 - **Activity Monitoring ("Follow the User")**: Tracks interaction timestamps and routes dispatches to the active device across the Headscale WireGuard mesh.
 - **Process Orchestration**: Spawns background worker loops, monitors task completion, and terminates runaway processes.
 - **Surface Sync**: Recompiles instruction surfaces across all IDE directories automatically upon graph updates.
