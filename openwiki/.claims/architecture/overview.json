@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:05c4a51621736620b96f6f06ba4b6d3eb65933555fa72dcad796f15a62df1674",
+  "claims": [
+    {
+      "id": "claim_a831e65e0ce34fef93a4f5c3feb49891",
+      "statement": "The OpenRouter Decisions system architecture consists of three main components: Client API, Decision Processor, and Store.",
+      "evidence": [
+        {
+          "resource": "repo://src/client.mjs",
+          "version": "repo-file-v1:sha256:2784aa6e7bb37350426ac471fa1e1a8ec39b3e4e51edec2e52098b3597b6f73d"
+        },
+        {
+          "resource": "repo://src/decision.mjs",
+          "version": "repo-file-v1:sha256:8777133a3f2821203c1776d1e8ee8867e202212c4dacec8a17a1afb235f27f85"
+        },
+        {
+          "resource": "repo://src/store.mjs",
+          "version": "repo-file-v1:sha256:167b809dc9170a66f5ccf1d24d4b4cba9df2411b700d483aaea95065f3b8c41a"
+        }
+      ]
+    },
+    {
+      "id": "claim_f8e88ff3d5b74ac995012c94512889eb",
+      "statement": "The Client API handles HTTP interactions, timeout and retry logic, request validation, and response transformation.",
+      "evidence": [
+        {
+          "resource": "repo://src/client.mjs#L1-L100",
+          "version": "repo-lines-v1:sha256:3c7c6f795e983588e04149f6ecab557abf121395b1eb2ed2d8530cdd291e08f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNzk3ZTM0MTVmZTYxM2Y4ZjE2OTNlMWMyYjkxZmY0MTI0NjNkNGE3OGUyZGRkMjljMjY2ZGVjMWRmNDU4OGFkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMmRiYmI5MmZiYzdmYmViYWM2NzJmNjYwMDVmYTE1NjAzZDdiZjNlMTA4Mjg1MDY2MzVkZmFkMmNhOThmZWY5In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_adb259c6b3be45119148e300928eb37a",
+      "statement": "The Decision Processor manages question state processing, confidence scoring, and result access for different question types.",
+      "evidence": [
+        {
+          "resource": "repo://src/decision.mjs#L1-L60",
+          "version": "repo-lines-v1:sha256:8777133a3f2821203c1776d1e8ee8867e202212c4dacec8a17a1afb235f27f85:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_64b47a9da83a4040b99feca50fad0abd",
+      "statement": "The Store component manages persistence, validation, and serialization of decision question sets.",
+      "evidence": [
+        {
+          "resource": "repo://src/store.mjs#L1-L100",
+          "version": "repo-lines-v1:sha256:d9b6eb891b32104e46c001a671655aa6edbaac3af89be0200360bcf98b304a3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmZDBjYmMzNDk5NzgzZjIyYjNkOWJiOWEwZGQ5YzYwM2U3M2NmODA5MWZkYjc1YTI4M2Q5ZWVmOGMwMTc5MjBmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1ZWQ5NzhiNjNhMWEzZTM0ODYxMTM3MjgxMDU5MGNkZDllMzdlMmY4Yjc4YTZmOWU1YzdlNjVhM2VkYzFhYWQ0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2YTVmMzc3M2E5Y2U5ZGQyNjA4M2Q1MmRiYTZiOGViODFiOGM4Y2NkNmVhMGM4OGZjOWM2NWI4NGQyYmNhNjExIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_ddc05795cfda4f85a45b64187e9c7af4",
+      "statement": "The Client API submits requests to the Decision Processor, which interfaces with the Store for persistence, creating a clear separation of concerns.",
+      "evidence": [
+        {
+          "resource": "repo://src/client.mjs#L1-L100",
+          "version": "repo-lines-v1:sha256:3c7c6f795e983588e04149f6ecab557abf121395b1eb2ed2d8530cdd291e08f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNzk3ZTM0MTVmZTYxM2Y4ZjE2OTNlMWMyYjkxZmY0MTI0NjNkNGE3OGUyZGRkMjljMjY2ZGVjMWRmNDU4OGFkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMmRiYmI5MmZiYzdmYmViYWM2NzJmNjYwMDVmYTE1NjAzZDdiZjNlMTA4Mjg1MDY2MzVkZmFkMmNhOThmZWY5In0"
+        },
+        {
+          "resource": "repo://src/decision.mjs#L1-L60",
+          "version": "repo-lines-v1:sha256:8777133a3f2821203c1776d1e8ee8867e202212c4dacec8a17a1afb235f27f85:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/store.mjs#L1-L100",
+          "version": "repo-lines-v1:sha256:d9b6eb891b32104e46c001a671655aa6edbaac3af89be0200360bcf98b304a3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmZDBjYmMzNDk5NzgzZjIyYjNkOWJiOWEwZGQ5YzYwM2U3M2NmODA5MWZkYjc1YTI4M2Q5ZWVmOGMwMTc5MjBmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1ZWQ5NzhiNjNhMWEzZTM0ODYxMTM3MjgxMDU5MGNkZDllMzdlMmY4Yjc4YTZmOWU1YzdlNjVhM2VkYzFhYWQ0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2YTVmMzc3M2E5Y2U5ZGQyNjA4M2Q1MmRiYTZiOGViODFiOGM4Y2NkNmVhMGM4OGZjOWM2NWI4NGQyYmNhNjExIn0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-11-10T23:01:03.044Z"
+  }
+}

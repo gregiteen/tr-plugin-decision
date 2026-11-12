@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5d685f8d166a782784060a2af09aa46c42151f475a30d356fc3e4c927c21526c",
+  "claims": [
+    {
+      "id": "claim_4165cceda0764aea99c1741b6ea4436f",
+      "statement": "The Decision Model plugin provides structured decision-making capabilities including choices, yes/no decisions, and scores.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L1-L54",
+          "version": "repo-lines-v1:sha256:02a5896037511bd6fb8af1df4f151b46cb3b771b8ece9400d9bc929175859f0c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3ZGYxZWY4MGM5ZmEyZmNiMTA3ZTY3NWIzMzZlMjYzN2FjM2Y4Zjk0ZDBhNDFiZDgwYWVmNDg3NmZmYzhkOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiYTk1ZmY3NTUyMTg2NWZjZmM5NmI5ZTgzNjBhYTJmMzA4MzE0NDkzMmE0YzFlNTk3YTFjNWViYmJkNDUwNTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_65ff9b207e0144f295a96c6691f5dab2",
+      "statement": "Key features of the Decision Model include confidence gates, fallback mechanisms, and SSSS decision records.",
+      "evidence": [
+        {
+          "resource": "repo://plugin.json#L1-L148",
+          "version": "repo-lines-v1:sha256:2dafaf11eebbf8ec720bd47bc08a66741c6a2e0e42e452737ebb98edea7dc48f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNmZiMDhmZGExYWNiOTU3YjYxMTZiZDM3ODExYTFmZTQxYTAxNjExYzA2MzFlZGJmNzg2ZDY4ODlhMjdhNTVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-11-10T23:01:03.044Z"
+  }
+}

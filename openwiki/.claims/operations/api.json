@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:3ce2ccf2cb53fa902a238369d19fcb9d2f92722f9398cd2106c11ebad3fe93d5",
+  "claims": [
+    {
+      "id": "claim_0a72f819e56447968da3a73b7e418b7b",
+      "statement": "The OpenRouter API includes authentication functionality, as tested in the client module.",
+      "evidence": [
+        {
+          "resource": "repo://test/auth-client.test.mjs",
+          "version": "repo-file-v1:sha256:13d36f5a3b71f3d977d7000d7814cfb9fca016df7b093548f23abeb665b3c019"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-11-10T23:01:03.044Z"
+  }
+}

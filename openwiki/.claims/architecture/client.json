@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:db6998152a0e0ab78085bea9b72f03ca0139b709669bd02bfb1b668478e0316f",
+  "claims": [
+    {
+      "id": "claim_e111b36ef6ea4c97bcc8e17e3ff2b102",
+      "statement": "The auth-client module handles credential management through an external auth binary, supporting read, write and existence checks with strict validation.",
+      "evidence": [
+        {
+          "resource": "repo://auth-client.mjs",
+          "version": "repo-file-v1:sha256:9834f48036a2499b8491dd80ed1f2a25edc228983985b353d85595e5f8fd6bf3"
+        }
+      ]
+    },
+    {
+      "id": "claim_4f5d30a624894005a0f33ff4b42ee7a5",
+      "statement": "The client module interacts with OpenRouter's Decisions API, supporting multiple endpoints and normalizing question formats for API compatibility.",
+      "evidence": [
+        {
+          "resource": "repo://src/client.mjs",
+          "version": "repo-file-v1:sha256:2784aa6e7bb37350426ac471fa1e1a8ec39b3e4e51edec2e52098b3597b6f73d"
+        }
+      ]
+    },
+    {
+      "id": "claim_62fb0a1e53f94fcdb098f36ae8e7f605",
+      "statement": "Both components implement robust error handling with specific errors for auth failures and preserved HTTP status codes for API failures.",
+      "evidence": [
+        {
+          "resource": "repo://auth-client.mjs",
+          "version": "repo-file-v1:sha256:9834f48036a2499b8491dd80ed1f2a25edc228983985b353d85595e5f8fd6bf3"
+        },
+        {
+          "resource": "repo://src/client.mjs",
+          "version": "repo-file-v1:sha256:2784aa6e7bb37350426ac471fa1e1a8ec39b3e4e51edec2e52098b3597b6f73d"
+        }
+      ]
+    },
+    {
+      "id": "claim_4d5c9911a97b48f39ea2ed3d60ac8719",
+      "statement": "The client components are implemented as pure functions with configurable dependencies, strict validation, and metadata tracking.",
+      "evidence": [
+        {
+          "resource": "repo://auth-client.mjs",
+          "version": "repo-file-v1:sha256:9834f48036a2499b8491dd80ed1f2a25edc228983985b353d85595e5f8fd6bf3"
+        },
+        {
+          "resource": "repo://src/client.mjs",
+          "version": "repo-file-v1:sha256:2784aa6e7bb37350426ac471fa1e1a8ec39b3e4e51edec2e52098b3597b6f73d"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a910fa71e3f4b85a1ce041adbf78e34",
+      "statement": "The `auth-client.mjs` module handles secure credential management, including reading, writing, and validating credentials.",
+      "evidence": [
+        {
+          "resource": "repo://auth-client.mjs",
+          "version": "repo-file-v1:sha256:9834f48036a2499b8491dd80ed1f2a25edc228983985b353d85595e5f8fd6bf3"
+        }
+      ]
+    },
+    {
+      "id": "claim_a0a8bcf4117348b18793ff0223f69de7",
+      "statement": "The `client.mjs` module interfaces with OpenRouter's Decisions API, supporting primary and fallback endpoints for structured decision-making.",
+      "evidence": [
+        {
+          "resource": "repo://src/client.mjs",
+          "version": "repo-file-v1:sha256:2784aa6e7bb37350426ac471fa1e1a8ec39b3e4e51edec2e52098b3597b6f73d"
+        }
+      ]
+    },
+    {
+      "id": "claim_36e56bd7cd2a4f16969fb9ec2cc7692e",
+      "statement": "The client architecture enforces strict validation of inputs and API contracts.",
+      "evidence": [
+        {
+          "resource": "repo://auth-client.mjs",
+          "version": "repo-file-v1:sha256:9834f48036a2499b8491dd80ed1f2a25edc228983985b353d85595e5f8fd6bf3"
+        },
+        {
+          "resource": "repo://src/client.mjs",
+          "version": "repo-file-v1:sha256:2784aa6e7bb37350426ac471fa1e1a8ec39b3e4e51edec2e52098b3597b6f73d"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-11-10T23:01:03.044Z"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:8dbd6c03f62ea8cf010e782a9e857b10bc97af0ac007d569a18aa37c6e5a3fef",
+  "claims": [
+    {
+      "id": "claim_c44df5af0c3a48a5b60aacdde5e8711d",
+      "statement": "The Quickstart page provides a high-level guide to navigating the OpenWiki for the Total Recall Decision Plugin repository.",
+      "evidence": [
+        {
+          "resource": "repo://INSTRUCTIONS.md",
+          "version": "repo-file-v1:sha256:869566c26fba60492f18940beaa843a356cbd68ae58e0c5ff2777d00226cfe71"
+        },
+        {
+          "resource": "repo://README.md",
+          "version": "repo-file-v1:sha256:02a5896037511bd6fb8af1df4f151b46cb3b771b8ece9400d9bc929175859f0c"
+        },
+        {
+          "resource": "repo://package.json",
+          "version": "repo-file-v1:sha256:c02e4f47cab1e4c5d98170494de390ae2b23631bd28aa7ef081ed6cfd5dcf2f7"
+        },
+        {
+          "resource": "repo://plugin.json",
+          "version": "repo-file-v1:sha256:2dafaf11eebbf8ec720bd47bc08a66741c6a2e0e42e452737ebb98edea7dc48f"
+        }
+      ]
+    },
+    {
+      "id": "claim_a807765513374127b441e30c8957d72f",
+      "statement": "The repository structure includes directories like /src/ and configuration files like plugin.json and package.json.",
+      "evidence": [
+        {
+          "resource": "repo://package.json",
+          "version": "repo-file-v1:sha256:c02e4f47cab1e4c5d98170494de390ae2b23631bd28aa7ef081ed6cfd5dcf2f7"
+        },
+        {
+          "resource": "repo://plugin.json",
+          "version": "repo-file-v1:sha256:2dafaf11eebbf8ec720bd47bc08a66741c6a2e0e42e452737ebb98edea7dc48f"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-11-10T23:01:03.044Z"
+  }
+}

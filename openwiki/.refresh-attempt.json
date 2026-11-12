@@ -1,0 +1,12 @@
+{
+  "startedAt": "2026-11-10T23:31:27.952Z",
+  "completedAt": "2026-11-10T23:35:37.364Z",
+  "sourceCommit": "7bf08071445998e366416715b7a1b28b6048f66a",
+  "action": "refreshed",
+  "mode": "update",
+  "exitCode": 0,
+  "signal": null,
+  "error": "",
+  "stdout": "Ingesting from LangSmith…\nLangSmith is not configured for this repository.\nResuming repository wiki planning\nDocumenting page 1 of 5 · /openwiki/architecture/client.md\nDocumenting page 2 of 5 · /openwiki/architecture/overview.md\nDocumenting page 3 of 5 · /openwiki/concepts/decision-model.md\nDocumenting page 4 of 5 · /openwiki/operations/api.md\nDocumenting page 5 of 5 · /openwiki/quickstart.md\nFinalizing repository wiki\n1 OpenWiki page(s) still carry code-derived frontmatter (openwiki_generated: true) and await enrichment on a later run: architecture.md\n1 OpenWiki page(s) have no description yet, so their index link shows none: architecture.md\n",
+  "stderr": ""
+}
