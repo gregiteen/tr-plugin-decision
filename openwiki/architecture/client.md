@@ -11,7 +11,7 @@ sources:
 generated: { by: "openwiki/0.7.3", at: "2026-10-31T00:55:15.261Z" }
 verified:
   - by: openwiki/0.7.3
-    at: 2026-11-10T23:01:03.044Z
+    at: 2026-11-12T21:01:02.511Z
 ---
 
 ## Overview
