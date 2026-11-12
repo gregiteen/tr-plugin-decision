@@ -325,3 +325,71 @@ test('CLI sets show returns error for unknown set', async () => {
     process.exitCode = origCode;
   }
 });
+
+test('CLI compose forwards a named destination and preserves the Home request', async t => {
+  const { run } = await import('../cli.mjs');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'decision-compose-'));
+  const packageRoot = process.env.TR_PACKAGE_ROOT;
+  t.after(() => {
+    if (packageRoot === undefined) delete process.env.TR_PACKAGE_ROOT;
+    else process.env.TR_PACKAGE_ROOT = packageRoot;
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+  fs.mkdirSync(path.join(root, 'src', 'cli'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'src', 'cli', 'api.mjs'), `
+    export async function callApi(method, route, { data }) {
+      const payload = JSON.parse(data);
+      const path = payload.pageId
+        ? '/memory?page=release-verification&brain=global'
+        : '/memory?plugin=decision';
+      return { ok: true, body: { method, route, payload, path } };
+    }
+  `);
+  process.env.TR_PACKAGE_ROOT = root;
+  const log = t.mock.method(console, 'log', () => {});
+  const argv = ['node', 'cli.mjs', 'decision', 'compose', '--plugin', 'decision', '--intent', 'Verify release', '--json'];
+
+  await run(argv);
+  await run([...argv, '--brain', 'global', '--page', 'release-verification', '--title', 'Release verification']);
+
+  const [home, saved] = log.mock.calls.map(call => JSON.parse(call.arguments[0]));
+  assert.deepEqual(home, {
+    ok: true,
+    method: 'POST',
+    route: '/api/ui-chunks/compose',
+    payload: { plugin: 'decision', query: 'Verify release' },
+    path: '/memory?plugin=decision',
+  });
+  assert.deepEqual(saved, {
+    ...home,
+    payload: { ...home.payload, brainId: 'global', pageId: 'release-verification', pageTitle: 'Release verification' },
+    path: '/memory?page=release-verification&brain=global',
+  });
+});
+
+test('CLI compose rejects an incomplete named destination before contacting the host', async t => {
+  const { run } = await import('../cli.mjs');
+  const packageRoot = process.env.TR_PACKAGE_ROOT;
+  const originalExitCode = process.exitCode;
+  t.after(() => {
+    if (packageRoot === undefined) delete process.env.TR_PACKAGE_ROOT;
+    else process.env.TR_PACKAGE_ROOT = packageRoot;
+    process.exitCode = originalExitCode;
+  });
+  delete process.env.TR_PACKAGE_ROOT;
+  const log = t.mock.method(console, 'log', () => {});
+  const argv = ['node', 'cli.mjs', 'decision', 'compose', '--plugin', 'decision', '--intent', 'Verify release', '--json'];
+
+  for (const flags of [
+    ['--brain', 'global', '--page', 'release-verification'],
+    ['--brain', 'global', '--title', 'Release verification'],
+    ['--page', 'release-verification', '--title', 'Release verification'],
+    ['--brain', 'global', '--page', 'release-verification', '--title', '   '],
+  ]) {
+    await run([...argv, ...flags]);
+    assert.equal(process.exitCode, 1);
+    const response = JSON.parse(log.mock.calls.at(-1).arguments[0]);
+    assert.equal(response.ok, false);
+    assert.match(response.error, /requires --page <id>, --title <title>, and --brain <id>/);
+  }
+});

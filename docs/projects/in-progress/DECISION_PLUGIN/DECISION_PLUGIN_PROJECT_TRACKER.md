@@ -77,15 +77,6 @@ Goal: Verify live visual rendering on dark dashboard and obtain release approval
 |---|---|---|---|---|
 | 2026-09-28T00:00:00Z | Claude Opus | Project inception and tracker authoring | Complete audit, PRD, architecture, plan | `docs/projects/in-progress/DECISION_PLUGIN/` |
 | 2026-11-05T13:22:00Z | Antigravity | Rebuild card face and eradicate Arbiter cutesy branding | Canonical Decisions title, live question set cards, smoke test | `ui/card.js`, 40/40 tests pass |
-Goal: Verify live visual rendering on dark dashboard and obtain release approval.
-
-- [ ] Inspect card rendering on dark dashboard at 360px mobile viewport
-- [ ] Inspect card rendering on dark dashboard at 768px tablet viewport
-- [ ] Inspect card rendering on dark dashboard at 1280px desktop viewport
-- [ ] Confirm complete eradication of legacy template code and simulated state
-- [ ] Await operator authorization for git push and npm package publication
-
----
 
 ## Verification Log
 - 2026-09-28: Scaffolded (project id `79c7d5a5-3a7a-4d9d-918e-98a95aa5fbd9`). Two sessions wrote the discovery docs in parallel; merged into this set, composer kept in this plugin.
@@ -119,7 +110,7 @@ Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD 
 ## Decision CLI and provider acceptance — 2026-11-05
 
 - [ ] D-B01. Complete PIC-044/PIC-045 and distinguish recorded writes and provider usage from reads in the manifest and host authorization.
-- [ ] D-B02. Complete PIC-046/PIC-047. Verify abstention exits, fallback provenance, question validation, card parity and the remaining composer/client/eval proofs.
+- [ ] D-B02. Complete PIC-046/PIC-047. Verify abstention exits, fallback provenance, question validation, native Home parity and the remaining composer/client/eval proofs.
 - [x] D-B03. Verify one Auth store and declared key, explicit model selection, endpoint boundaries, and native ledger writes using isolated credentials and transport.
 
 ## Action Log
@@ -128,3 +119,43 @@ Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD 
 | --- | --- | --- | --- | --- |
 | 2026-11-05T22:29:09Z | Codex | Audited the current plugin backend and CLI, ran the owner suite on the Mac mini, and updated the five project documents in order | 40 Node tests passed, exit 0. Runtime acceptance remains open. | [Audit](DECISION_PLUGIN_AUDIT.md) |
 | 2026-11-05T23:48:21Z | Codex | Selected one declared Auth credential and an explicit model, constrained endpoints, fixed fallback and abstention exits, and verified canonical question parsing, recursive hashing and native SSSS decision events. | Disposable Mac mini `npm test` exit 0. 41 tests passed. Provider calls, deployed ledger and consumer acceptance remain open. | `cli.mjs`, `src/client.mjs`, `src/store.mjs` |
+
+- [ ] Verify real Jev composition from the preview with its configured Auth reference.
+
+## Native Home and SSSS blocks — 2026-11-08
+
+- [x] H-01 audit of host frame contract and verified `--json` paths (S)
+- [x] H-02 root `DESIGN.md` tokens (S)
+- [x] H-03 `ui/home.js` native Home (M)
+- [x] H-04 six `ui/chunks/*.md` blocks (M)
+- [x] H-05 manifest `ui.home`, `ui.design_tokens`; package ships `DESIGN.md` (S)
+- [x] H-06 retire the legacy card and declare Auth CLI reuse (S)
+- [x] H-07 `test/ui-home-chunks.test.mjs` (S)
+- [x] H-08 owner suite, pinned creator checks, installed chunk coverage and package listing on the Mac mini
+- [ ] H-09 rendered walkthrough in the dashboard with a real host
+- [ ] H-10 follow-up: `log` returns oldest events first (audit H-03), CLI change
+
+| Timestamp (UTC) | Agent | Action | Outcome | Evidence |
+| --- | --- | --- | --- | --- |
+| 2026-11-08T08:12:00Z | Claude (Opus 5.5) | Audited the host frame contract and CLI output, wrote native Home, DESIGN.md, six chunks, manifest UI fields, card corrections and tests | Files written in the owner worktree. Tests not run here; no shell. No provider, Jev or network call made. | `ui/home.js`, `ui/chunks/`, `DESIGN.md`, `test/ui-home-chunks.test.mjs` |
+| 2026-11-08T21:47Z | Codex | Retired the card and verified the linked Decisions Home | Mac mini tests passed 46/46. Candidate inventory exposed all six operations and six page blocks. Pinned recorder passed 19 checks with one standalone-scaffold advisory. Offline pack listed 23 files, including native Home, root design and all six blocks. Live Jev verification belongs to the host track. | `plugin.json`, `test/ui-home-chunks.test.mjs` |
+
+## Registered brain targets
+
+- [ ] Add and verify `decision compose --brain <id>`.
+
+## Named workspace pages
+
+- [x] Extend the Decision compose CLI and SSSS block for a named page in an explicit brain.
+- [x] Verify the named and legacy CLI requests plus owner test and chunk coverage.
+
+### Action Log
+
+| Timestamp (UTC) | Agent | Action | Outcome | Evidence |
+| --- | --- | --- | --- | --- |
+| 2026-11-08T22:42Z | Codex | Audited the compose request, parser and owner suite before the named destination work | Confirmed the existing brain selector and all 46 owner tests passed on the Mac mini | `cli.mjs`, `plugin.json`, `npm test`, installed chunk coverage |
+| 2026-11-08T22:44Z | Codex | Added the named destination flags, manifest help, SSSS compose guidance and CLI request coverage | All 48 owner tests passed on the Mac mini. Installed Decision retains six covered operations and no chunk diagnostics. The offline package includes all updated runtime files and the README. | `cli.mjs`, `plugin.json`, `ui/chunks/compose.md`, `test/phase2.test.mjs`, `README.md` |
+
+- [x] PW-30. Verify real Jev publication with an agent-authored block, plus exact placement and revision readback in the preview.
+
+2026-11-08. The authenticated browser runner confirmed configured Decision and the Auth credential. The workspace accepted `decision:installed-workflow-audit`. Live Jev selected that exact new block and published `installed-plugin-audit` with confidence 0.99. The Creator's exact placement command added `auth:access-overview` and read back both ordered keys at revision `9dab35d93369869964f009e36c99fb4f6050abebdd94ba973d0bb5974f428099`.

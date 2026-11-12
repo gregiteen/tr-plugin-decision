@@ -51,6 +51,30 @@ Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD 
 
 1. Fix the existing PIC-044–PIC-046 persistence, hash and parser items together with effects and exit contracts. Reproduce with distinct nested state, invalid YAML, missing auth and provider errors.
 2. Verify genuine outcomes and valid fallback/abstention through the installed CLI and scoped SSSS host. Obtain a separately authorized bounded test-account receipt for live model behavior.
-3. Verify the owner card and the existing composer/client/eval scope against those same results.
+3. Verify native Home and the existing composer/client/eval scope against those same results.
 
 4. Remove multi-store credential probing, require a configured model and reject unsafe endpoints. Verify using captured Auth and HTTP fixtures. Verify canonical frontmatter, recursive state hash and abstention through the owner CLI before any live inference.
+
+- Add model and credential source settings, read through the installed Auth owner and verify the configuration, scope and typed choice response.
+
+## Native Home and SSSS blocks — 2026-11-08
+
+1. Root `DESIGN.md` with YAML token frontmatter (`colors`, `typography`, `rounded`, `spacing`, `components`) in the plugin's violet palette, and the recipes the Home and chunks name.
+2. `ui/home.js` `<tr-decision-home>`: setup, question sets, decision log, smoke test and compose sections. Reads on open, mutations on click, rejection bodies parsed.
+3. `ui/chunks/{status,run,sets,compose,log,test}.md`, hand-written, `panel: home`, `data` limited to the audited paths.
+4. `plugin.json` `ui.home`, `ui.design_tokens`, `home` panel element. `package.json` `files` adds `DESIGN.md`.
+5. Remove the legacy card declaration, face metadata, module and duplicate palette. Update the README and retain Auth, native Home, all operation names and the six chunks. Declare the Auth CLI use verified in `auth-client.mjs`.
+6. Update `test/ui-home-chunks.test.mjs` to assert that the card is absent and retain coverage of the manifest, design, chunks and Home behavior.
+7. Run the owner suite, pinned creator recorder, installed chunk coverage and local package dry run on the Mac mini. The host track owns live Jev verification.
+
+## Registered brain targets
+
+Declare and forward the optional argument. Keep the omitted argument behavior and rerun the owner CLI suite against the updated host.
+
+## Named workspace pages
+
+1. Add the named destination flags to the compose parser, command help and manifest. Keep the previous request shape when both flags are omitted.
+2. Update the compose SSSS block with both destinations and keep its existing output bindings.
+3. Verify the request contract for Home and saved-page calls and reject incomplete named destinations before contacting the host. Run the owner suite and installed chunk coverage on the Mac mini.
+
+4. PW-30. Author a targeted workflow audit block, verify its installed owner contract, add it to Global Brain, and verify live Decision publication and exact revision readback.

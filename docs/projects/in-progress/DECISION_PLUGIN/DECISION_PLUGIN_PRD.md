@@ -88,3 +88,29 @@ Users must be able to perform the capability through an installed plugin surface
 **D-R2.** In JSON and human output, provider response, failure, fallback, confidence and abstention must remain distinguishable. Report documented outcome codes consistently and persist only validated decision events. Composer and consumer clients remain tied to the existing tracked acceptance.
 
 **D-R3 (D-B03).** A decision requires an explicit model and an Auth-managed `DECISION_MODEL_API_KEY` on the selected host. Reject arbitrary endpoint overrides, redirects and cross-origin retries before transmitting credentials.
+
+- Support durable provider model and credential source configuration. Reuse the host Auth key by reference and expose provider evidence for an actual page request.
+
+## Native Home and SSSS blocks — 2026-11-08
+
+**H-R1.** The plugin ships a native Home (`ui.home`) that answers, from its own JSON operations: is a model selected and is the decision key listed in Auth; which question sets exist, with their questions, gates and fallback; what decisions were recorded, with outcome and provenance.
+
+**H-R2.** On open the Home runs only reads: `status`, `sets list` and `log`. `run`, `test`, `sets validate` and `compose` run only when the operator clicks. Provider and Jev calls never start on load.
+
+**H-R3.** Every result keeps provider answer, abstention, set fallback and failure distinct. A non-zero exit that carries JSON is shown as that outcome, not as unavailable. Missing values render as a dash. With no host, the Home says so and offers no action.
+
+**H-R4.** Model ids, endpoint hosts and credential values never appear in the Home.
+
+**H-R5.** One portable SSSS block per declared operation under `ui/chunks/<operation>.md`, in the exact `ui-chunk:chunk` format: scriptless raw HTML, no inert controls or fake bindings, styled from named `DESIGN.md` tokens, with `data` paths limited to verified output.
+
+**H-R6.** `plugin.json` points to the native Home and root `DESIGN.md`. The package ships these files and all six chunks. Remove legacy card declarations, aliases and assets. Declare the existing Auth CLI reuse and preserve the credential source, all Decision operations and the composition path.
+
+## Registered brain targets
+
+An agent can pass `--brain <id>` to publish into one registered workspace. The dashboard returns a link to that target.
+
+## Named workspace pages
+
+Agents can supply `--page <id>` and `--title <title>` together with an explicit `--brain <id>` to save a Jev composition as a named page. The command returns the host's saved-page link. Existing plugin Home callers retain their current destination and response.
+
+PW-30. Prove an agent can author an additional relevant SSSS block, make it eligible to Jev through the brain pool, and verify a published named page with it.
