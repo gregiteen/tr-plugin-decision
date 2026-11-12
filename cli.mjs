@@ -2,7 +2,7 @@
 /**
  * Decision CLI Handler
  * Executed via: npx total-recall decision <subcommand>
- * Subcommands: status, run, sets (list|show|validate), log, test
+ * Subcommands: status, run, compose, sets (list|show|validate), log, test
  * Exit codes: 0 ok, 1 usage, 2 not configured, 3 API failure, 4 abstained
  */
 import { hasAuthSecret, readAuthSecret } from './auth-client.mjs';
@@ -11,12 +11,16 @@ import { applyGates } from './src/gates.mjs';
 import { validateQuestionSet, parseQuestionSet, recordDecisionEvent, readDecisionEvents, hashState } from './src/store.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
 
 const CREDENTIAL = 'DECISION_MODEL_API_KEY';
+const OPENROUTER_CREDENTIAL = 'OPENROUTER_API_KEY';
 const VERSION = JSON.parse(fs.readFileSync(new URL('./plugin.json', import.meta.url), 'utf8')).version;
 
 function resolveConfig(options) {
-  const model = (options.model || process.env.DECISION_MODEL || '').trim();
+  const saved = JSON.parse(process.env.TR_PLUGIN_CONFIG || '{}');
+  const model = (options.model || saved.model || process.env.DECISION_MODEL || '').trim();
   const approved = decisionEndpoint(process.env.DECISION_ENDPOINT || DEFAULT_ENDPOINT).href;
   const endpoint = decisionEndpoint(options.endpoint || approved).href;
   if (endpoint !== approved && !(approved === DEFAULT_ENDPOINT && endpoint === FALLBACK_ENDPOINT)) {
@@ -24,7 +28,22 @@ function resolveConfig(options) {
   }
   const timeoutMs = Number(options.timeout || process.env.DECISION_TIMEOUT || DEFAULT_TIMEOUT_MS);
   if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 300_000) throw new Error('Invalid decision timeout');
-  return { model, endpoint, timeoutMs };
+  const credential = saved.credentialSource === 'openrouter' ? OPENROUTER_CREDENTIAL : CREDENTIAL;
+  if (credential === OPENROUTER_CREDENTIAL && endpoint !== DEFAULT_ENDPOINT && endpoint !== FALLBACK_ENDPOINT) {
+    throw new Error('The OpenRouter credential is only available to the official Decisions endpoint');
+  }
+  return { model, endpoint, timeoutMs, credential };
+}
+
+async function authCredential(key, presenceOnly = false) {
+  if (!process.env.TR_PACKAGE_ROOT) return presenceOnly ? hasAuthSecret(key) : readAuthSecret(key);
+  const { loadPluginModule } = await import(pathToFileURL(path.join(process.env.TR_PACKAGE_ROOT, 'src/core/plugin-runtime.mjs')).href);
+  const { hostSecretsBrainDir } = await loadPluginModule('auth', 'host-secrets-store', { activeRequired: true });
+  const { listSecretsMeta, getSecret } = await loadPluginModule('auth', 'secrets-store', { activeRequired: true });
+  const brain = hostSecretsBrainDir();
+  if (presenceOnly) return (await listSecretsMeta(brain)).some(row => row.key === key && row.set === true);
+  const result = await getSecret(brain, key, { actor: 'decision', action: 'use' });
+  return result.found ? result.value : '';
 }
 
 function resolveVaultDir() {
@@ -85,12 +104,41 @@ function fail(msg, json, code) {
 
 const CMD = {};
 
+CMD.compose = async (subArgs, opts) => {
+  const { values: { plugin, intent, brain, page, title } } = parseArgs({
+    args: subArgs,
+    options: {
+      plugin: { type: 'string' },
+      intent: { type: 'string' },
+      brain: { type: 'string' },
+      page: { type: 'string' },
+      title: { type: 'string' },
+    },
+  });
+  const namedPage = page !== undefined || title !== undefined;
+  if (namedPage && (!page?.trim() || !title?.trim() || !brain?.trim())) {
+    return fail('A saved page requires --page <id>, --title <title>, and --brain <id>.', opts.json, 1);
+  }
+  if (!plugin || !intent?.trim() || (brain !== undefined && !brain.trim())) {
+    return fail('Use decision compose --plugin <id> --intent <request> [--brain <id>].', opts.json, 1);
+  }
+  if (!process.env.TR_PACKAGE_ROOT) return fail('Run this command through Total Recall with a configured dashboard connection.', opts.json, 2);
+  const { callApi } = await import(pathToFileURL(path.join(process.env.TR_PACKAGE_ROOT, 'src/cli/api.mjs')).href);
+  const { ok, body } = await callApi('POST', '/api/ui-chunks/compose', {
+    data: JSON.stringify({ plugin, query: intent, brainId: brain, pageId: page, pageTitle: title }),
+  });
+  if (!ok) process.exitCode = 3;
+  if (opts.json) return console.log(JSON.stringify({ ...body, ok }));
+  if (!ok) return console.error(body?.error || 'The dashboard could not publish the view.');
+  console.log('Published ' + body.path);
+};
+
 CMD.status = async (subArgs, opts) => {
   const config = resolveConfig(opts);
   const vaultDir = resolveVaultDir();
   const sets = listQuestionSets();
   let hasKey = null;
-  try { hasKey = hasAuthSecret(CREDENTIAL); } catch { /* unavailable metadata is distinct from a missing key */ }
+  try { hasKey = await authCredential(config.credential, true); } catch { /* unavailable metadata is distinct from a missing key */ }
   const keySrc = hasKey ? 'auth' : null;
   const out = { plugin: 'decision', version: VERSION, configured: !!config.model, model: config.model || null, endpoint: config.endpoint, vault_dir: vaultDir, has_key: hasKey, key_source: keySrc, question_sets: sets.length, implemented_commands: Object.keys(CMD) };
   if (opts.json) return console.log(JSON.stringify(out));
@@ -128,8 +176,8 @@ CMD.run = async (subArgs, opts) => {
   if (!questions || typeof questions !== 'object' || Array.isArray(questions) || !Object.keys(questions).length || Object.values(questions).some(question => !question || !['choice', 'noul', 'score'].includes(question.type))) return fail('Supply a non-empty map of typed questions with --questions or --set', opts.json, 1);
   if (typeof state !== 'object' || Array.isArray(state)) return fail('State must be a JSON object', opts.json, 1);
   if (!config.model) return fail('No model configured. Set DECISION_MODEL or pass --model.', opts.json, 2);
-  const apiKey = readAuthSecret(CREDENTIAL);
-  if (!apiKey) return fail(`No ${CREDENTIAL} found in Auth`, opts.json, 2);
+  const apiKey = await authCredential(config.credential);
+  if (!apiKey) return fail(`No ${config.credential} found in Auth`, opts.json, 2);
   const decision = await requestDecision({ apiKey, model: config.model, state, questions, endpoint: config.endpoint, timeoutMs: config.timeoutMs });
   if (!decision) {
     if (set && set.fallback) {
@@ -279,8 +327,8 @@ CMD.test = async (subArgs, opts) => {
   const json = opts.json;
   const config = resolveConfig(opts);
   if (!config.model) return fail('No model configured. Set DECISION_MODEL or pass --model.', json, 2);
-  const apiKey = readAuthSecret(CREDENTIAL);
-  if (!apiKey) return fail(`No ${CREDENTIAL} found in Auth`, json, 2);
+  const apiKey = await authCredential(config.credential);
+  if (!apiKey) return fail(`No ${config.credential} found in Auth`, json, 2);
   const decision = await requestDecision({
     apiKey,
     model: config.model,
@@ -307,6 +355,8 @@ Usage: total-recall decision <subcommand> [options]
 Subcommands:
   status                   Display configuration and health
   run [options]            Run a typed decision (--state <json>, --questions <json>, or --set <id>)
+  compose --plugin <id> --intent <request> [--brain <id>]  Publish a plugin Home view
+    Add --page <id> and --title <title> with --brain <id> to publish a saved page.
   sets <list|show|validate> Manage decision question sets
   log [options]            Inspect recorded decision events (--set, --since, --limit)
   test [options]           Live smoke test against configured model (--model)

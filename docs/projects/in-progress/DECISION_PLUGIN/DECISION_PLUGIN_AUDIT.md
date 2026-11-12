@@ -73,7 +73,7 @@ The September handoff and showcase work are archived in Total Recall under `docs
 | PIC-044 | P1 | src/store.mjs:183 appends decisions.jsonl directly despite tracker claim that records use the host operation path. | Register owned extension primitives in the live host and persist decisions via validated SSSS operations with authorization, idempotency and audit. | Fix in active correction scope; unverified |
 | PIC-045 | P1 | src/store.mjs:220 hashes state with a root-key JSON replacer, excluding nested keys absent from the root key list. | Use canonical recursive serialization preserving all nested values and array ordering. | Fix in active correction scope; unverified |
 | PIC-046 | P1 | src/store.mjs:141 parses one line per key and JSON values rather than general YAML, while the skill documents nested YAML question sets. | Use the canonical SSSS frontmatter parser and full schema validation; reject null maps, non-finite thresholds and invalid choice options. Reconcile package/manifest version mismatch. | Fix in active correction scope; unverified |
-| PIC-047 | P1 | The September review found fixed confidence values in the host preview and no plugin-owned UI. Current owner source now includes `ui/card.js`. Composer, Python client and eval CLI remain open. | Verify the owner card against real question sets, decisions, gates and recorded outcomes, and finish composer/client/eval acceptance. | Fix in active correction scope. Runtime verification open. |
+| PIC-047 | P1 | The September review found fixed confidence values in the host preview. The owner now ships a native Home. | Verify Home against real question sets, decisions, gates and recorded outcomes, and finish composer/client/eval acceptance. | Fix in active correction scope. Runtime verification open. |
 
 September 30 scope was source and documentation reconciliation. The November 5 update below adds the current owner test baseline and keeps clean install, provider, UI and release verification open.
 
@@ -112,3 +112,50 @@ Read the manifest, CLI, state handling, README and current tests in the owner ch
 | --- | --- | --- | --- |
 | A-101 | P1 | D-B01, CLI and hash reproduction above | Fix effects, hash and native persistence in the active plan. |
 | A-102 | P1 | D-B02, current CLI and owner UI source | Fix outcome/provenance contract and verify remaining provider and consumer work. |
+
+- The installed CLI accepts a model flag or environment, and reads only DECISION_MODEL_API_KEY. The shared OpenRouter key already exists in the host Auth store. OpenRouter documents typed choices, the alpha Decisions endpoint and the Jev Latest alias. https://openrouter.ai/docs/guides/community/jev
+
+## Native Home and SSSS blocks — 2026-11-08
+
+Owner-worktree audit, read from source only. No CLI, provider or Jev call was made.
+
+**Host contract (read from Total Recall `frontend/src/components/plugins/plugin-frame.ts` and `PluginPanel.tsx`).** The owner element runs in an opaque-origin iframe with `connect-src 'none'`. Its only channel is `host.run(subcommand, args)`. The host appends `--json`, resolves with the parsed stdout on exit 0, and **rejects with the raw stdout as the error message on any non-zero exit**. The frame also calls `element.load()` after mount when the element defines it and lacks `data-loaded`.
+
+**Consequence.** `run` and `test` exit 4 for abstention, fallback and not-ready, and `compose` exits 2 or 3. All of them print a JSON body that the Home only receives through the rejection. The Home must parse a rejection message as JSON before treating it as unavailable.
+
+**Verified `--json` output per declared operation (`cli.mjs`).**
+
+| Operation | Effect | Paths |
+| --- | --- | --- |
+| `status` | read | `/plugin /version /configured /model /endpoint /vault_dir /has_key /key_source /question_sets /implemented_commands`; on config error `/ok /error` |
+| `sets` | read | list: `/ok /sets` (items `id file questions gates fallback owner`); validate: `/ok /results /total /passed` |
+| `log` | read | `/ok /count /events` (items `decision_id model act cost_usd latency_ms input_tokens endpoint_used state_hash evaluations fallback type event_id timestamp`) |
+| `run` | write, provider | `/ok /act /outcome /answers /model /endpoint /latency_ms /cost_usd /fallback /error` |
+| `test` | write, provider | `/ok /ready /confidence /act /model /endpoint /latency_ms /cost_usd /error` |
+| `compose` | write, Jev | `/ok /path /error` |
+
+**Findings.**
+
+| ID | Priority | Evidence | Disposition |
+| --- | --- | --- | --- |
+| H-01 | P1 | `plugin.json` has no `ui.home`, no `ui.design_tokens`, no `ui/chunks/`. `package.json` `files` omits `DESIGN.md`. | Author the native Home, root `DESIGN.md` and one chunk per operation. |
+| H-02 | P1 | The historical `ui/card.js` returned fabricated defaults when owner operations failed. | Retire the legacy surface. The native Home consumes the actual owner envelopes and shows failures explicitly. |
+| H-03 | P2 | `readDecisionEvents` (`src/store.mjs:144-159`) returns the oldest events up to the limit (default 100), so newer events can be missing from `log`. | CLI change is outside this task. The Home states "oldest first" and the count. Track as follow-up. |
+| H-04 | P2 | `status` reports `has_key` for the selected credential source but not which source is selected. | The Home reports key presence only and does not name or guess the source. |
+| H-05 | Info | The decision Home shows model selection and provenance without identifying the model or endpoint host. | Preserve Home and its existing chunk contracts. |
+
+### Legacy card retirement
+
+Before retirement, the linked owner declared `card_face` and a separate `kind: card` element. Its module registered `tr-decision-card` and `decision-card`. The native Home and all six chunks use `ui/home.js` independently, and the manifest points to root `DESIGN.md`. The full creator recorder also rejected the prior manifest because Auth CLI reuse was undeclared, while `auth-client.mjs` calls `total-recall auth secret`.
+
+The package check uses the local npm dry-run file listing. [npm pack documentation](https://docs.npmjs.com/cli/pack/)
+
+## Registered brain targets
+
+The authenticated host resolves the CLI's existing optional `--brain` selector for page publication. The earlier implementation had forwarded only plugin and intent.
+
+## Named workspace pages
+
+The existing CLI sends `plugin`, `query`, and optional `brainId` to the authenticated host composition endpoint. The dashboard currently uses a plugin's Home as the publication destination. The owner CLI needs paired page ID and title flags for the host's separate saved-page destination. The Mac mini baseline passed all 46 tests and reported complete chunk coverage for all six declared operations. The current parser supports optional string flags without changing its required-argument behavior. [Node.js parseArgs documentation](https://nodejs.org/api/util.html#utilparseargsconfig)
+
+PW-30 installed follow-up. The existing six owner blocks bind all six operations. Decision status through the live browser runner confirmed the configured provider and a credential available through Auth. Verify the Creator's missing-block workflow with a separately saved page. [Jev typed selection](https://openrouter.ai/blog/tutorials/how-to-use-jev/)

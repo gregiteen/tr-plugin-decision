@@ -21,6 +21,7 @@
     "plugin.json",
     "README.md",
     "LICENSE",
+    "DESIGN.md",
     "auth-client.mjs",
     "core/",
     "registry/",

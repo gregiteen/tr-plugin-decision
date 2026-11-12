@@ -80,13 +80,45 @@ The September handoff and showcase work are archived in Total Recall under `docs
 - **Required PIC-045:** Use canonical recursive serialization preserving all nested values and array ordering.
 - **Current PIC-046:** src/store.mjs:141 parses one line per key and JSON values rather than general YAML, while the skill documents nested YAML question sets.
 - **Required PIC-046:** Use the canonical SSSS frontmatter parser and full schema validation; reject null maps, non-finite thresholds and invalid choice options. Reconcile package/manifest version mismatch.
-- **PIC-047:** The September review found a fixed-confidence host preview. The current owner card exists and still requires acceptance with verified CLI results. Composer, Python client and eval CLI remain open.
+- **PIC-047:** The September review found a fixed-confidence host preview. Native Home acceptance uses verified CLI results. Composer, Python client and eval CLI retain their separate gates.
 - **Required PIC-047:** Build UI from real question sets, decisions, gates and recorded outcomes; finish composer/Python/eval scope before claiming overall completion.
 
 Required UI data flow: host plugin registry → plugin-owned authenticated UI → capability handler → validated SSSS operation or actual runtime/provider → result with provenance → UI. Secrets resolve server-side; the browser receives no credential values. Generic host adapters render declared UI rather than hardcoded capability-specific React demonstrations. Test fixtures must never be imported by shipped runtime modules.
 
 ## Decision CLI and provider acceptance — 2026-11-05
 
-Keep question parsing, canonical hashing and gates in the owner. Use the configured provider and the auth owner for credentials. Route writes through native SSSS operations with idempotency and an auditable decision event. Separate a deterministic fallback from the confidence of an observed provider response. The card consumes the same typed result and provenance.
+Keep question parsing, canonical hashing and gates in the owner. Use the configured provider and the Auth owner for credentials. Route writes through native SSSS operations with idempotency and an auditable decision event. Separate a deterministic fallback from the confidence of an observed provider response. Native Home consumes the typed result and provenance.
 
 Resolve the host credential once through Auth. Permit the documented endpoints or the configured HTTPS endpoint. A retry may use the compatible endpoint on the same approved origin. Bind query/record access to the verified native state adapter.
+
+- Read model and credential source from the host plugin record. Shared OpenRouter mode uses the fixed official endpoint and the existing Auth store. Preserve the dedicated key mode for compatible custom providers.
+
+## Native Home and SSSS blocks — 2026-11-08
+
+```
+plugin.json ui.home = "home" ──► ui/home.js <tr-decision-home> (kind: panel)
+                                    │ host.run(op, args)  (host adds --json)
+                                    ▼
+                         cli.mjs status | sets | log      (on open)
+                         cli.mjs run | test | compose     (on click only)
+                         cli.mjs sets validate            (on click)
+plugin.json ui.design_tokens = "DESIGN.md" ──► CSS custom properties (--colors-*, --typography-*, --rounded-*, --spacing-*)
+ui/chunks/<op>.md ──► scriptless SSSS blocks, panel: home, for Jev composition
+```
+
+- **Result normalisation.** `read(op, args)` returns `{phase:'ready', data}` on exit 0. On rejection it tries `JSON.parse(error.message)`; a parsed body becomes `{phase:'ready', data, exited:true}` so abstention (exit 4) and `{ok:false,error}` bodies render as themselves. Anything else is `{phase:'unavailable', error}`.
+- **Outcome classes.** `decision` (provider answer, all gates met), `abstained` (provider answer, a gate missed), `fallback` (no provider answer, set fallback applied, confidence null), `failed` (`ok:false`). Logged events classify the same way from `fallback`, `endpoint_used === 'fallback'` and `act`.
+- **Gate meter.** For provider evaluations the Home draws confidence against threshold. Fallback rows carry no meter because no confidence was observed.
+- **Privacy.** The Home never renders `model`, `endpoint`, `vault_dir` contents beyond the path, or credential values. Provenance is "decision provider" or "set fallback".
+- **Double-load guard.** `connectedCallback` sets `data-loaded` before reading, so the frame's `element.load()` call does not repeat the reads.
+- **Owner dependencies.** Native Home and the chunks share the declared `home` panel. The retired module has no shared code. The manifest records `total-recall auth secret` for credential lookup while the existing composition handler sends page requests through the host.
+
+## Registered brain targets
+
+Decision forwards the selector to the authenticated host as `brainId`. The host owns registry resolution, credentials and access checks.
+
+## Named workspace pages
+
+The existing CLI handler accepts the named destination as two optional string flags and requires both with an explicit brain. It forwards them as `pageId` and `pageTitle` in the existing authenticated compose request. The host owns ID and title validation, persistence, authorization and link construction.
+
+PW-30. Retain the contextual Decision path and reuse the authorized workspace pool and saved page store. The Creator may place explicitly ordered blocks through the host when the operator specifies an exact layout.

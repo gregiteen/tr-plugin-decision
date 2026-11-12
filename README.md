@@ -18,6 +18,13 @@ npx total-recall decision test           # Live smoke test
 
 Use `--json` for structured results. Inspect `act` and `outcome`. A recorded abstention or deterministic fallback exits 4. A provider failure without a configured fallback exits 3.
 
+Use `decision compose` to publish blocks chosen by Jev. To save a named page in a specific brain, provide `--page`, `--title` and `--brain` together. The result includes the dashboard path.
+
+```bash
+total-recall decision compose --plugin decision --intent "Summarize release verification" \
+  --brain global --page release-verification --title "Release verification" --json
+```
+
 ## Development
 
 ```bash
@@ -33,7 +40,7 @@ Live in `vault/decisions/<set-id>.md` as SSSS frontmatter documents (type: `deci
 
 ## Current readiness
 
-The current implementation writes decision events through the native SSSS state service and validates question-set frontmatter and gate configuration. The [Decision tracker](docs/projects/in-progress/DECISION_PLUGIN/DECISION_PLUGIN_PROJECT_TRACKER.md) records remaining provider, composer, Python client, eval CLI and card acceptance.
+The plugin writes decision events through the native SSSS state service and validates question-set frontmatter and gates. Its native Home shows question sets, confidence gates and the decision log. Six portable SSSS blocks cover all declared operations. [Decision project tracker](docs/projects/in-progress/DECISION_PLUGIN/DECISION_PLUGIN_PROJECT_TRACKER.md)
 
 ## Install in Total Recall
 
