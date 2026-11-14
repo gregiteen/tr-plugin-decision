@@ -2,12 +2,14 @@
   "$schema": "https://github.com/gregiteen/total-recall/blob/main/metadata.plugin.schema.json",
   "id": "decision",
   "name": "Decisions",
-  "version": "0.2.0",
-  "description": "Typed decisions (choice, binary, rank) with confidence gates, fallbacks and SSSS decision records.",
+  "version": "0.3.0",
+  "description": "Typed decisions (choice, yes/no, score) on the OpenAI Decisions API or OpenRouter, with confidence gates, fallbacks and SSSS decision records.",
   "author": "Total Recall contributors",
   "license": "MIT",
   "reuse": {
-    "commands": ["total-recall auth secret"],
+    "commands": [
+      "total-recall auth secret"
+    ],
     "owned": "Evaluates typed decisions, applies confidence gates, records outcomes, and composes dashboard pages."
   },
   "branding": {
@@ -19,18 +21,54 @@
   "secrets": [
     {
       "key": "DECISION_MODEL_API_KEY",
-      "description": "API key for remote decision model inference",
+      "description": "API key for remote decision model inference (OpenRouter provider)",
+      "required": false
+    },
+    {
+      "key": "OPENAI_API_KEY",
+      "description": "OpenAI key for the OpenAI Decisions provider; an app may name its own key with --credential",
       "required": false
     }
   ],
   "configuration": {
     "fields": [
-      { "name": "model", "type": "string", "label": "Decision model" },
-      { "name": "credentialSource", "type": "string", "label": "Credential source", "options": ["dedicated", "openrouter"], "default": "dedicated" }
+      {
+        "name": "provider",
+        "type": "string",
+        "label": "Decision provider",
+        "options": [
+          "openai",
+          "openrouter"
+        ],
+        "default": "openrouter"
+      },
+      {
+        "name": "model",
+        "type": "string",
+        "label": "Decision model"
+      },
+      {
+        "name": "credentialSource",
+        "type": "string",
+        "label": "Credential source",
+        "options": [
+          "dedicated",
+          "openrouter"
+        ],
+        "default": "dedicated"
+      },
+      {
+        "name": "credential",
+        "type": "string",
+        "label": "OpenAI credential name"
+      }
     ]
   },
   "gate": {
-    "tasks": ["Choose, classify or rank with a typed decision", "Read the decision log"],
+    "tasks": [
+      "Choose, classify or rank with a typed decision",
+      "Read the decision log"
+    ],
     "owned_commands": []
   },
   "cli": {
@@ -44,7 +82,7 @@
       },
       {
         "name": "run",
-        "description": "Run a decision with --state <json>, --questions <json|file>, or --set <set-id>",
+        "description": "Run a decision with --state <json>, --questions <json|file>, or --set <set-id>; --provider openai|openrouter, --credential <NAME>",
         "effect": "write"
       },
       {
@@ -57,11 +95,38 @@
         "description": "Use Jev to choose SSSS blocks for a plugin Home or a named saved page. For a saved page, pass --page and --title with an explicit --brain.",
         "effect": "write",
         "args": [
-          { "name": "plugin", "flag": "--plugin", "label": "Plugin ID", "type": "string", "required": true },
-          { "name": "intent", "flag": "--intent", "label": "Page intent", "type": "string", "required": true },
-          { "name": "brain", "flag": "--brain", "label": "Destination brain", "type": "string" },
-          { "name": "page", "flag": "--page", "label": "Saved page ID", "type": "string" },
-          { "name": "title", "flag": "--title", "label": "Saved page title", "type": "string" }
+          {
+            "name": "plugin",
+            "flag": "--plugin",
+            "label": "Plugin ID",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "intent",
+            "flag": "--intent",
+            "label": "Page intent",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "brain",
+            "flag": "--brain",
+            "label": "Destination brain",
+            "type": "string"
+          },
+          {
+            "name": "page",
+            "flag": "--page",
+            "label": "Saved page ID",
+            "type": "string"
+          },
+          {
+            "name": "title",
+            "flag": "--title",
+            "label": "Saved page title",
+            "type": "string"
+          }
         ]
       },
       {
@@ -140,5 +205,10 @@
   "distribution": {
     "tier": "official",
     "license": "open"
+  },
+  "runtime": {
+    "modules": {
+      "client": "./src/client.mjs"
+    }
   }
 }

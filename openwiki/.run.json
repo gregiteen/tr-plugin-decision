@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "runId": "aeb4773b-bd9b-4fba-9e48-9d10577c3387",
+  "mode": "update",
+  "phase": "planning",
+  "startedAt": "2026-11-13T04:00:51.841Z",
+  "language": "en",
+  "languageChanged": false,
+  "requiredRewritePages": [],
+  "initialPages": [
+    "/openwiki/architecture.md",
+    "/openwiki/architecture/client.md",
+    "/openwiki/architecture/overview.md",
+    "/openwiki/concepts/decision-model.md",
+    "/openwiki/operations/api.md",
+    "/openwiki/quickstart.md"
+  ],
+  "sourceFingerprint": "sha256:4c2c9aec0e338e5940a76f5a2a115880a73361bc5034b9b6500bcf0286c52bde",
+  "targetGitHead": "e530c97f6bfadd1f519eaaa47e1e836aace31d84",
+  "actor": {
+    "producerActor": "openwiki/0.7.3",
+    "metadataModel": "deepseek/deepseek-v4.1-flash"
+  },
+  "previousLastUpdate": {
+    "updatedAt": "2026-11-12T21:33:58.311Z",
+    "command": "update",
+    "gitHead": "5bee0964efbe6026634a1049260cc671badc6bac",
+    "model": "deepseek/deepseek-chat",
+    "status": "complete",
+    "language": "en"
+  },
+  "baseGitHead": "5bee0964efbe6026634a1049260cc671badc6bac",
+  "beforeContentSnapshot": "b9b125cc39e0ddb6306b4cdf56ffd293c6fb6b076efbb0a5d4a5b4688d794860",
+  "preparedWiki": {
+    "generatedProvenance": [
+      {
+        "page": "/openwiki/architecture.md",
+        "bodyHash": "cee283aa62f6726e430f91c7c8626356d9993086ec6f52d551c0146ed224013d"
+      },
+      {
+        "page": "/openwiki/architecture/client.md",
+        "bodyHash": "a841b9084fe23d6dfbadc3dbe85fdabda5452e291af14c52c28e6c798e65495e",
+        "generated": {
+          "by": "openwiki/0.7.3",
+          "at": "2026-10-31T00:55:15.261Z"
+        }
+      },
+      {
+        "page": "/openwiki/architecture/overview.md",
+        "bodyHash": "2421a7d7e75b055cc70c001fa1129a4724d4b3622063c7d7a03f5f467e92f77d",
+        "generated": {
+          "by": "openwiki/0.7.3",
+          "at": "2026-11-09T22:36:13.228Z"
+        }
+      },
+      {
+        "page": "/openwiki/concepts/decision-model.md",
+        "bodyHash": "ae6ebc7f35bcbc646f90befd37e7834770ed1a5c79e5f1059d027466339f2af0",
+        "generated": {
+          "by": "openwiki/0.7.3",
+          "at": "2026-11-10T21:00:43.477Z"
+        }
+      },
+      {
+        "page": "/openwiki/operations/api.md",
+        "bodyHash": "1994264234a6db33957ba84a1fb2628994054b88338252d8be06c56b9bb8b106",
+        "generated": {
+          "by": "openwiki/0.7.3",
+          "at": "2026-11-09T23:33:05.464Z"
+        }
+      },
+      {
+        "page": "/openwiki/quickstart.md",
+        "bodyHash": "39750244183a2a09736f5f8489271fd68bf7f6f4951fed672a340b0b5b686050",
+        "generated": {
+          "by": "openwiki/0.7.3",
+          "at": "2026-11-10T21:00:43.477Z"
+        }
+      }
+    ]
+  }
+}

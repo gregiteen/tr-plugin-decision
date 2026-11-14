@@ -210,3 +210,69 @@ test('applyGates validates confidence against thresholds', () => {
   assert.equal(r2.act, true);
   assert.equal(r2.evaluations.low_conf.act, true);
 });
+
+// OpenAI Decisions API (https://developers.openai.com/api/reference/resources/decisions/methods/create)
+import { toOpenAiQuestions, fromOpenAiAnswers, OPENAI_DECISIONS_ENDPOINT, DECISION_PROVIDERS } from '../src/client.mjs';
+
+const jobQuestions = {
+  fit: { type: 'score', instructions: 'How well does it fit?', criteria: ['Poor fit', 'Stretch', 'Good fit', 'Strong fit'] },
+  triage: { type: 'choice', instructions: 'What next?', criteria: { track: 'Apply', save: 'Maybe', dismiss: 'No' } },
+  qualified: { type: 'noul', instructions: 'Qualified?' },
+};
+
+test('OpenAI questions use the documented shape: predicate, choices, levels lowest first', () => {
+  assert.deepEqual(toOpenAiQuestions(jobQuestions), [
+    { name: 'fit', type: 'score', instructions: 'How well does it fit?', levels: [{ label: 'Poor fit' }, { label: 'Stretch' }, { label: 'Good fit' }, { label: 'Strong fit' }] },
+    { name: 'triage', type: 'choice', instructions: 'What next?', choices: [{ value: 'track', description: 'Apply' }, { value: 'save', description: 'Maybe' }, { value: 'dismiss', description: 'No' }] },
+    { name: 'qualified', type: 'predicate', instructions: 'Qualified?' },
+  ]);
+});
+
+test('the openai provider posts model, input and questions to the Decisions endpoint and reads typed answers', async () => {
+  const calls = [];
+  const fetchFn = async (url, init) => {
+    calls.push({ url, init, body: JSON.parse(init.body) });
+    return { ok: true, status: 200, json: async () => ({
+      model: 'gpt-6-luna',
+      answers: [
+        { type: 'score', name: 'fit', score: 2, confidence: 0.81, probabilities: [] },
+        { type: 'choice', name: 'triage', choice: 'track', confidence: 0.9, probabilities: [] },
+        { type: 'predicate', name: 'qualified', probability: 0.3 },
+      ],
+      usage: { input_tokens: 900, output_tokens: 12 },
+    }) };
+  };
+  const decision = await requestDecision({ provider: 'openai', apiKey: 'sk-test', model: 'gpt-6-luna', state: { job: 'AE' }, questions: jobQuestions, fetchFn });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, OPENAI_DECISIONS_ENDPOINT);
+  assert.equal(calls[0].init.headers.Authorization, 'Bearer sk-test');
+  assert.equal(calls[0].body.model, 'gpt-6-luna');
+  assert.equal(calls[0].body.input, JSON.stringify({ job: 'AE' }));
+  assert.ok(!calls[0].init.body.includes('sk-test'), 'the key travels only in the header');
+  assert.equal(decision.score('fit'), 2);
+  assert.equal(decision.confidence('fit'), 0.81);
+  assert.equal(decision.choice('triage'), 'track');
+  assert.equal(decision.noul('qualified'), false);
+  assert.equal(decision.probability('qualified'), 0.3);
+  assert.equal(decision.modelVersion, 'gpt-6-luna');
+});
+
+test('refused, missing, mistyped or out-of-set answers are never filled with a default', () => {
+  const parsed = fromOpenAiAnswers({ answers: [
+    { type: 'refusal', name: 'fit' },
+    { type: 'score', name: 'triage', score: 1, confidence: 1 },
+    { type: 'predicate', name: 'qualified', probability: 0.7 },
+  ] }, jobQuestions);
+  assert.deepEqual(Object.keys(parsed.answers), ['qualified']);
+  assert.equal(fromOpenAiAnswers({ answers: [{ type: 'choice', name: 'triage', choice: 'hire', confidence: 1 }] }, jobQuestions), null);
+  assert.equal(fromOpenAiAnswers({}, jobQuestions), null);
+});
+
+test('a failed OpenAI request returns null; Anthropic and Google are not decision providers', async () => {
+  const decision = await requestDecision({ provider: 'openai', apiKey: 'k', model: 'gpt-6-luna', questions: jobQuestions, fetchFn: async () => ({ ok: false, status: 401 }) });
+  assert.equal(decision, null);
+  assert.deepEqual(DECISION_PROVIDERS, ['openai', 'openrouter']);
+  for (const provider of ['anthropic', 'google', 'gemini']) {
+    await assert.rejects(requestDecision({ provider, apiKey: 'k', model: 'm', questions: jobQuestions, fetchFn: async () => ({ ok: true }) }), /Unsupported decision provider/);
+  }
+});

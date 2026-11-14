@@ -42,8 +42,13 @@ export async function requestDecision(options = {}) {
     fallbackEndpoint = FALLBACK_ENDPOINT,
     timeoutMs = DEFAULT_TIMEOUT_MS,
     fetchFn = globalThis.fetch,
+    provider = 'openrouter',
   } = options;
 
+  if (!DECISION_PROVIDERS.includes(provider)) {
+    throw new Error(`Unsupported decision provider "${provider}": decisions run on ${DECISION_PROVIDERS.join(' or ')} only`);
+  }
+  if (provider === 'openai') return requestOpenAiDecision({ apiKey, model, state, questions, timeoutMs, fetchFn });
   if (!apiKey || !model || !questions || typeof fetchFn !== 'function') {
     return null;
   }
@@ -228,4 +233,117 @@ function clamp01(n) {
   const num = Number(n);
   if (!Number.isFinite(num)) return 1.0;
   return Math.max(0, Math.min(1, num));
+}
+
+/**
+ * OpenAI Decisions API (generally available; gpt-6-luna is the only model).
+ * Docs: https://developers.openai.com/api/docs/guides/decisions
+ * Reference: https://developers.openai.com/api/reference/resources/decisions/methods/create
+ *
+ *   POST https://api.openai.com/v1/decisions  { model, input, questions: [...] }
+ *   predicate { name, instructions }                      -> { probability }
+ *   choice    { name, instructions, choices: [{ value, description? }] } (2-255 unique)
+ *                                                         -> { choice, confidence, probabilities }
+ *   score     { name, instructions, levels: [{ label, description? }] } (2-10, lowest first)
+ *                                                         -> { score, confidence, probabilities }
+ *   refusal   { name }  the model declined that question; other answers still arrive.
+ *
+ * The plugin's own question format (noul / choice / score with `criteria`) maps onto it, so
+ * callers keep one question format whichever provider runs. Decisions never run on Anthropic
+ * or Google.
+ */
+export const DECISION_PROVIDERS = ['openai', 'openrouter'];
+export const OPENAI_DECISIONS_ENDPOINT = 'https://api.openai.com/v1/decisions';
+
+export function toOpenAiQuestions(questions = {}) {
+  const out = [];
+  for (const [name, def] of Object.entries(questions)) {
+    if (!def || typeof def !== 'object') continue;
+    const type = def.type || 'choice';
+    const instructions = typeof def.instructions === 'string' && def.instructions ? def.instructions
+      : (typeof def.criteria === 'string' && def.criteria ? def.criteria : name);
+    if (type === 'noul') { out.push({ name, type: 'predicate', instructions }); continue; }
+    if (type === 'score') {
+      const levels = Array.isArray(def.criteria) ? def.criteria : [];
+      out.push({ name, type: 'score', instructions, levels: levels.map((level) => (
+        level && typeof level === 'object' ? { label: String(level.label), ...(level.description ? { description: String(level.description) } : {}) } : { label: String(level) }
+      )) });
+      continue;
+    }
+    const criteria = def.criteria && typeof def.criteria === 'object' && !Array.isArray(def.criteria) ? def.criteria : null;
+    const entries = criteria ? Object.entries(criteria)
+      : (Array.isArray(def.options) ? def.options.map((o) => [String(o), '']) : []);
+    out.push({ name, type: 'choice', instructions, choices: entries.map(([value, description]) => (
+      description && String(description) !== String(value) ? { value: String(value), description: String(description) } : { value: String(value) }
+    )) });
+  }
+  return out;
+}
+
+/**
+ * OpenAI answers into the plugin's container: { value, confidence } per question, plus
+ * `probability` (of yes) for a noul. A refusal, a missing answer or an unexpected type
+ * yields no answer for that question, never a confident default.
+ */
+export function fromOpenAiAnswers(json, questions = {}) {
+  const list = Array.isArray(json?.answers) ? json.answers : null;
+  if (!list) return null;
+  const byName = new Map(list.filter((a) => a && typeof a === 'object' && a.name).map((a) => [a.name, a]));
+  const answers = {};
+  for (const [key, def] of Object.entries(questions)) {
+    const a = byName.get(key);
+    if (!a) continue;
+    const expected = def?.type || 'choice';
+    if (expected === 'noul') {
+      if (a.type !== 'predicate' || !Number.isFinite(a.probability)) continue;
+      const p = clamp01(a.probability);
+      answers[key] = { value: p >= 0.5, confidence: p >= 0.5 ? p : 1 - p, probability: p };
+    } else if (expected === 'score') {
+      if (a.type !== 'score' || !Number.isFinite(a.score)) continue;
+      const max = Array.isArray(def?.criteria) && def.criteria.length ? def.criteria.length - 1 : Infinity;
+      answers[key] = { value: Math.min(Math.max(a.score, 0), max), confidence: clamp01(a.confidence ?? 1) };
+    } else {
+      if (a.type !== 'choice' || a.choice === undefined || a.choice === null || a.choice === '') continue;
+      const choice = String(a.choice);
+      const allowed = Array.isArray(def?.options) && def.options.length ? def.options.map(String)
+        : (def?.criteria && typeof def.criteria === 'object' && !Array.isArray(def.criteria) ? Object.keys(def.criteria) : null);
+      if (allowed && !allowed.includes(choice)) continue;
+      answers[key] = { value: choice, confidence: clamp01(a.confidence ?? 1) };
+    }
+  }
+  if (!Object.keys(answers).length) return null;
+  return { answers, usage: json?.usage, model: json?.model, provider: 'openai', id: json?.id };
+}
+
+export async function requestOpenAiDecision({ apiKey, model, state, questions, timeoutMs = DEFAULT_TIMEOUT_MS, fetchFn = globalThis.fetch } = {}) {
+  if (!apiKey || !model || !questions || typeof fetchFn !== 'function') return null;
+  const body = JSON.stringify({ model, input: JSON.stringify(state || {}), questions: toOpenAiQuestions(questions) });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const start = Date.now();
+  try {
+    const res = await fetchFn(OPENAI_DECISIONS_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+      body,
+      signal: controller.signal,
+      redirect: 'error',
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const parsed = fromOpenAiAnswers(json, questions);
+    if (!parsed) return null;
+    return new Decision(parsed, {
+      latencyMs: Date.now() - start,
+      endpointUsed: OPENAI_DECISIONS_ENDPOINT,
+      model: json?.model || model,
+      cost: 0,
+      inputTokens: json?.usage?.input_tokens ?? 0,
+      outputTokens: json?.usage?.output_tokens ?? 0,
+    });
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }

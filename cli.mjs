@@ -6,7 +6,7 @@
  * Exit codes: 0 ok, 1 usage, 2 not configured, 3 API failure, 4 abstained
  */
 import { hasAuthSecret, readAuthSecret } from './auth-client.mjs';
-import { requestDecision, decisionEndpoint, DEFAULT_ENDPOINT, FALLBACK_ENDPOINT, DEFAULT_TIMEOUT_MS } from './src/client.mjs';
+import { requestDecision, decisionEndpoint, DEFAULT_ENDPOINT, FALLBACK_ENDPOINT, DEFAULT_TIMEOUT_MS, DECISION_PROVIDERS, OPENAI_DECISIONS_ENDPOINT } from './src/client.mjs';
 import { applyGates } from './src/gates.mjs';
 import { validateQuestionSet, parseQuestionSet, recordDecisionEvent, readDecisionEvents, hashState } from './src/store.mjs';
 import fs from 'node:fs';
@@ -16,23 +16,33 @@ import { parseArgs } from 'node:util';
 
 const CREDENTIAL = 'DECISION_MODEL_API_KEY';
 const OPENROUTER_CREDENTIAL = 'OPENROUTER_API_KEY';
+const OPENAI_CREDENTIAL = 'OPENAI_API_KEY';
 const VERSION = JSON.parse(fs.readFileSync(new URL('./plugin.json', import.meta.url), 'utf8')).version;
 
 function resolveConfig(options) {
   const saved = JSON.parse(process.env.TR_PLUGIN_CONFIG || '{}');
   const model = (options.model || saved.model || process.env.DECISION_MODEL || '').trim();
+  const provider = (options.provider || saved.provider || process.env.DECISION_PROVIDER || 'openrouter').trim();
+  if (!DECISION_PROVIDERS.includes(provider)) throw new Error(`Decision provider must be ${DECISION_PROVIDERS.join(' or ')}`);
+  const timeoutMs = Number(options.timeout || process.env.DECISION_TIMEOUT || DEFAULT_TIMEOUT_MS);
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 300_000) throw new Error('Invalid decision timeout');
+  if (provider === 'openai') {
+    if (options.endpoint) throw new Error('The OpenAI provider uses its documented endpoint only');
+    // The caller names its own app credential (e.g. PORTFOLIO_OPENAI_API_KEY); never a value.
+    const credential = (options.credential || saved.credential || OPENAI_CREDENTIAL).trim();
+    if (!/^[A-Z][A-Z0-9_]*$/.test(credential)) throw new Error('Invalid credential name');
+    return { provider, model, endpoint: OPENAI_DECISIONS_ENDPOINT, timeoutMs, credential };
+  }
   const approved = decisionEndpoint(process.env.DECISION_ENDPOINT || DEFAULT_ENDPOINT).href;
   const endpoint = decisionEndpoint(options.endpoint || approved).href;
   if (endpoint !== approved && !(approved === DEFAULT_ENDPOINT && endpoint === FALLBACK_ENDPOINT)) {
     throw new Error('Decision endpoint override is outside the configured provider');
   }
-  const timeoutMs = Number(options.timeout || process.env.DECISION_TIMEOUT || DEFAULT_TIMEOUT_MS);
-  if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 300_000) throw new Error('Invalid decision timeout');
   const credential = saved.credentialSource === 'openrouter' ? OPENROUTER_CREDENTIAL : CREDENTIAL;
   if (credential === OPENROUTER_CREDENTIAL && endpoint !== DEFAULT_ENDPOINT && endpoint !== FALLBACK_ENDPOINT) {
     throw new Error('The OpenRouter credential is only available to the official Decisions endpoint');
   }
-  return { model, endpoint, timeoutMs, credential };
+  return { provider, model, endpoint, timeoutMs, credential };
 }
 
 async function authCredential(key, presenceOnly = false) {
@@ -178,7 +188,7 @@ CMD.run = async (subArgs, opts) => {
   if (!config.model) return fail('No model configured. Set DECISION_MODEL or pass --model.', opts.json, 2);
   const apiKey = await authCredential(config.credential);
   if (!apiKey) return fail(`No ${config.credential} found in Auth`, opts.json, 2);
-  const decision = await requestDecision({ apiKey, model: config.model, state, questions, endpoint: config.endpoint, timeoutMs: config.timeoutMs });
+  const decision = await requestDecision({ provider: config.provider, apiKey, model: config.model, state, questions, endpoint: config.endpoint, timeoutMs: config.timeoutMs });
   if (!decision) {
     if (set && set.fallback) {
       const fallbackAnswers = Object.fromEntries(Object.keys(questions).map(k => [k, {
@@ -230,7 +240,7 @@ CMD.run = async (subArgs, opts) => {
   const answers = {};
   for (const key of Object.keys(questions)) {
     const e = gated.evaluations[key];
-    answers[key] = { choice: decision.choice(key), score: decision.score(key), noul: decision.noul(key), confidence: decision.confidence(key), act: e ? e.act : true };
+    answers[key] = { choice: decision.choice(key), score: decision.score(key), noul: decision.noul(key), probability: decision.probability(key), confidence: decision.confidence(key), answered: key in decision.answers, act: e ? e.act : true };
   }
   const out = { ok: true, act: gated.act, outcome: gated.act ? 'decision' : 'abstained', answers, model: decision.modelVersion, endpoint: decision.endpointUsed, latency_ms: decision.latencyMs, cost_usd: decision.cost };
   if (!gated.act) process.exitCode = 4;
@@ -367,6 +377,8 @@ Options:
   --model <id>             Model identifier (defaults to DECISION_MODEL)
   --endpoint <url>         Decision endpoint override
   --timeout <ms>           Decision timeout in milliseconds
+  --provider <id>          openai (OpenAI Decisions API) or openrouter (default); never Anthropic or Google
+  --credential <NAME>      Auth key name for the openai provider (default OPENAI_API_KEY)
 `);
 };
 
@@ -381,7 +393,7 @@ export async function run(argv) {
   const opts = { json };
   for (let i = 1; i < args.length; i++) {
     if (args[i] === '--json') continue;
-    const m = args[i].match(/^--(model|endpoint|timeout)(?:=(.*))?$/);
+    const m = args[i].match(/^--(model|endpoint|timeout|provider|credential)(?:=(.*))?$/);
     if (m) {
       const value = m[2] ?? args[++i];
       if (!value || value.startsWith('--')) return fail(`--${m[1]} requires a value`, json, 1);

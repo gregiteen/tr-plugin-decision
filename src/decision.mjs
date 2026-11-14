@@ -49,6 +49,18 @@ export class Decision {
   }
 
   /**
+   * Probability of yes for a noul answer (0-1). Read from the provider's own probability
+   * when it gave one, otherwise reconstructed from the boolean and its confidence.
+   */
+  probability(key, defaultVal = null) {
+    const ans = this.answers[key];
+    if (!ans || typeof ans !== 'object') return defaultVal;
+    if (typeof ans.probability === 'number' && Number.isFinite(ans.probability)) return ans.probability;
+    if (typeof ans.value === 'boolean' && typeof ans.confidence === 'number') return ans.value ? ans.confidence : 1 - ans.confidence;
+    return defaultVal;
+  }
+
+  /**
    * Retrieve the confidence score for an answer.
    */
   confidence(key) {
