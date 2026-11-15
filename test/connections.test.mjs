@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { recordDecisionEvent } from '../src/store.mjs';
+import { recordDecisionEvent, providerDecisionEvent, fallbackDecisionEvent } from '../src/store.mjs';
+import { requestDecision } from '../src/client.mjs';
+import { applyGates } from '../src/gates.mjs';
 import { readConnection, METHOD } from '../src/connections.mjs';
 
 const manifest = JSON.parse(fs.readFileSync(new URL('../plugin.json', import.meta.url), 'utf8'));
@@ -18,7 +20,7 @@ function tree(dir) {
   return fs.readdirSync(dir, { recursive: true }).map(name => `${name}:${fs.statSync(path.join(dir, name)).mtimeMs}`).sort();
 }
 const answered = { decision_id: 'set', model: 'provider-model', act: true, endpoint_used: 'https://openrouter.ai/api/alpha/decisions' };
-const fallback = { decision_id: 'set', model: 'deterministic-fallback', act: false, endpoint_used: 'fallback' };
+const fallback = { decision_id: 'set', model: 'deterministic-fallback', act: false, fallback: 'human_review', endpoint_used: 'fallback' };
 
 test('the manifest declares the connections runtime module', () => {
   assert.equal(manifest.runtime.modules.connections, './src/connections.mjs');
@@ -74,6 +76,57 @@ test('rows without a valid timestamp are not receipts', () => {
   recordDecisionEvent(vault, { ...answered, timestamp: 'bad' });
   const event = recordDecisionEvent(vault, answered);
   assert.equal(readConnection({ projectRoot, brainDir }).checkedAt, new Date(event.timestamp).toISOString());
+});
+
+test('incomplete, malformed and mixed rows are not receipts', () => {
+  const { projectRoot, brainDir, vault } = brain();
+  const good = recordDecisionEvent(vault, answered);
+  const rows = [
+    { ...answered, endpoint_used: undefined }, { ...answered, endpoint_used: 'http://insecure.example/x' }, { ...answered, endpoint_used: 'fallback' },
+    { ...answered, endpoint_used: 'not a url' }, { ...answered, model: '' }, { ...answered, model: 7 }, { ...answered, act: 'yes' },
+    { ...answered, decision_id: '' }, { ...fallback, fallback: undefined }, { ...fallback, act: true },
+    { ...fallback, endpoint_used: 'https://openrouter.ai/api/alpha/decisions' },
+  ];
+  // Later rows of every incomplete shape must never displace the earlier real receipt.
+  for (const row of rows) recordDecisionEvent(vault, { decision_id: 'set', model: 'x', act: true, ...row });
+  const report = readConnection({ projectRoot, brainDir });
+  assert.equal(report.status, 'connected');
+  assert.equal(report.checkedAt, new Date(good.timestamp).toISOString());
+});
+
+test('a ledger of only incomplete rows is unknown, never connected', () => {
+  const { projectRoot, brainDir, vault } = brain();
+  recordDecisionEvent(vault, { ...answered, endpoint_used: '' });
+  recordDecisionEvent(vault, { ...answered, act: 'true' });
+  assert.deepEqual(readConnection({ projectRoot, brainDir }), { status: 'unknown', method: METHOD });
+});
+
+const questions = { go: { type: 'noul', criteria: 'proceed?' } };
+const bodies = { openrouter: { model: 'fixture-model', answers: { go: { type: 'noul', noul: 0.9 } }, usage: { prompt_tokens: 3, cost: 0 } },
+  openai: { model: 'gpt-fixture', answers: [{ name: 'go', type: 'predicate', probability: 0.9 }], usage: { input_tokens: 3 } } };
+
+test('the rows the CLI producers write from a stubbed provider success are connected receipts', async () => {
+  for (const provider of ['openrouter', 'openai']) {
+    const { projectRoot, brainDir, vault } = brain();
+    const calls = [];
+    const fetchFn = async url => { calls.push(String(url)); return { ok: true, status: 200, json: async () => bodies[provider] }; };
+    const decision = await requestDecision({ provider, apiKey: 'fixture', model: 'fixture-model', state: {}, questions, fetchFn });
+    assert.ok(decision, `${provider} stub must parse`);
+    recordDecisionEvent(vault, providerDecisionEvent(null, {}, decision, applyGates(decision, {})));
+    const row = providerDecisionEvent(null, {}, decision, applyGates(decision, {}));
+    assert.equal(row.endpoint_used, calls.at(-1));
+    assert.equal(readConnection({ projectRoot, brainDir }).status, 'connected');
+    assert.ok(calls.length >= 1 && calls.every(url => url.startsWith('https://')));
+  }
+});
+
+test('a provider failure followed by the CLI fallback row is a failed receipt', async () => {
+  const { projectRoot, brainDir, vault } = brain();
+  const fetchFn = async () => ({ ok: false, status: 500 });
+  assert.equal(await requestDecision({ provider: 'openrouter', apiKey: 'fixture', model: 'm', state: {}, questions, fetchFn }), null);
+  recordDecisionEvent(vault, fallbackDecisionEvent({ id: 'set', fallback: 'human_review' }, {}, {}));
+  const report = readConnection({ projectRoot, brainDir });
+  assert.deepEqual([report.status, report.failure], ['failed', 'request-failed']);
 });
 
 // The host accepts only a strictly validated owner report. Run the real ledger

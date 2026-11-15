@@ -24,11 +24,22 @@ function ledgerFiles({ brainDir, projectRoot }) {
     .filter(file => fs.existsSync(path.join(path.dirname(file), '.ssss')));
 }
 
+const httpsUrl = value => { try { return new URL(String(value)).protocol === 'https:'; } catch { return false; } };
+
+/**
+ * Only the rows the CLI writes count. A provider receipt names the model and the
+ * HTTPS endpoint that answered; a fallback receipt is the deterministic row the
+ * CLI writes after the provider request failed. A row missing either shape, or
+ * mixing them, is ignored rather than guessed at.
+ */
 function receipt(row) {
   if (!row || row.type !== 'decision_made' || typeof row.timestamp !== 'string') return null;
   const at = Date.parse(row.timestamp);
-  if (!Number.isFinite(at)) return null;
-  return { at, fallback: row.model === FALLBACK_MODEL || row.endpoint_used === 'fallback' };
+  if (!Number.isFinite(at) || typeof row.decision_id !== 'string' || !row.decision_id || typeof row.act !== 'boolean') return null;
+  if (row.model === FALLBACK_MODEL) {
+    return row.endpoint_used === 'fallback' && row.act === false && typeof row.fallback === 'string' ? { at, fallback: true } : null;
+  }
+  return typeof row.model === 'string' && row.model.trim() && httpsUrl(row.endpoint_used) ? { at, fallback: false } : null;
 }
 
 export function readConnection({ brainDir, projectRoot } = {}) {

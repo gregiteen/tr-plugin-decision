@@ -167,3 +167,24 @@ export function hashState(state) {
     ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]])) : value);
   return crypto.createHash('sha256').update(sorted, 'utf8').digest('hex');
 }
+
+/**
+ * The ledger row for a decision the provider answered. `model` and
+ * `endpoint_used` come from the actual response and request, which is what the
+ * host connection report relies on as the connected receipt.
+ */
+export function providerDecisionEvent(set, state, decision, gated) {
+  return {
+    decision_id: set ? set.id : 'inline', model: decision.modelVersion, act: gated.act, cost_usd: decision.cost,
+    latency_ms: decision.latencyMs, input_tokens: decision.inputTokens, endpoint_used: decision.endpointUsed,
+    state_hash: hashState(state), evaluations: gated.evaluations,
+  };
+}
+
+/** The ledger row written only after the provider request failed and the set's fallback applied. */
+export function fallbackDecisionEvent(set, state, evaluations) {
+  return {
+    decision_id: set.id, model: 'deterministic-fallback', act: false, fallback: set.fallback, cost_usd: 0, latency_ms: 0,
+    input_tokens: 0, endpoint_used: 'fallback', state_hash: hashState(state), evaluations,
+  };
+}

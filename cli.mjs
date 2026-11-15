@@ -8,7 +8,7 @@
 import { hasAuthSecret, readAuthSecret } from './auth-client.mjs';
 import { requestDecision, decisionEndpoint, DEFAULT_ENDPOINT, FALLBACK_ENDPOINT, DEFAULT_TIMEOUT_MS, DECISION_PROVIDERS, OPENAI_DECISIONS_ENDPOINT } from './src/client.mjs';
 import { applyGates } from './src/gates.mjs';
-import { validateQuestionSet, parseQuestionSet, recordDecisionEvent, readDecisionEvents, hashState } from './src/store.mjs';
+import { validateQuestionSet, parseQuestionSet, recordDecisionEvent, readDecisionEvents, hashState, providerDecisionEvent, fallbackDecisionEvent } from './src/store.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -198,18 +198,7 @@ CMD.run = async (subArgs, opts) => {
         confidence: null,
         act: false,
       }]));
-      const fallbackEvent = {
-        decision_id: set.id,
-        model: 'deterministic-fallback',
-        act: false,
-        fallback: set.fallback,
-        cost_usd: 0,
-        latency_ms: 0,
-        input_tokens: 0,
-        endpoint_used: 'fallback',
-        state_hash: hashState(state),
-        evaluations: fallbackAnswers,
-      };
+      const fallbackEvent = fallbackDecisionEvent(set, state, fallbackAnswers);
       recordDecisionEvent(resolveVaultDir(), fallbackEvent);
       const out = {
         ok: true,
@@ -236,7 +225,7 @@ CMD.run = async (subArgs, opts) => {
   }
   const gates = set ? set.gates : {};
   const gated = applyGates(decision, gates);
-  recordDecisionEvent(resolveVaultDir(), { decision_id: set ? set.id : 'inline', model: decision.modelVersion, act: gated.act, cost_usd: decision.cost, latency_ms: decision.latencyMs, input_tokens: decision.inputTokens, endpoint_used: decision.endpointUsed, state_hash: hashState(state), evaluations: gated.evaluations });
+  recordDecisionEvent(resolveVaultDir(), providerDecisionEvent(set, state, decision, gated));
   const answers = {};
   for (const key of Object.keys(questions)) {
     const e = gated.evaluations[key];
