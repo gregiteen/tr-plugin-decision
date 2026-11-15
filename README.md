@@ -25,6 +25,10 @@ total-recall decision compose --plugin decision --intent "Summarize release veri
   --brain global --page release-verification --title "Release verification" --json
 ```
 
+## Host connection report
+
+The plugin declares a `connections` runtime module (`src/connections.mjs`). The host Settings page reads it to show the authentication method and provider connection. It reads only the decision ledger this plugin already wrote: a decision answered by the provider is the connected receipt, a recorded deterministic fallback is a failed receipt, and no ledger is unknown. It never calls the provider, reads a credential or writes. A saved key proves nothing and is never consulted.
+
 ## Development
 
 ```bash

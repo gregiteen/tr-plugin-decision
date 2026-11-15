@@ -1,7 +1,7 @@
 ---
 name: decision
 description: "White-label Total Recall decision plugin: typed decisions (choice, yes/no, score) from a System One decision model with confidence gates, fallbacks and SSSS decision records; the layout engine for composing UI from SSSS documents."
-version: 0.3.0
+version: 0.4.0
 ---
 
 # Decision

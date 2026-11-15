@@ -159,3 +159,14 @@ Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD 
 - [x] PW-30. Verify real Jev publication with an agent-authored block, plus exact placement and revision readback in the preview.
 
 2026-11-08. The authenticated browser runner confirmed configured Decision and the Auth credential. The workspace accepted `decision:installed-workflow-audit`. Live Jev selected that exact new block and published `installed-plugin-audit` with confidence 0.99. The Creator's exact placement command added `auth:access-overview` and read back both ordered keys at revision `9dab35d93369869964f009e36c99fb4f6050abebdd94ba973d0bb5974f428099`.
+
+## Owner connection report (PW-03 / G6)
+
+- [x] Declare a `connections` runtime module that reports status, authentication method and last checked time from the decision ledger only.
+- [x] Verify real ledger receipts through the host validator, with no network, credential read or write.
+
+### Action Log
+
+| Timestamp (UTC) | Agent | Action | Outcome | Evidence |
+| --- | --- | --- | --- | --- |
+| 2026-11-15T23:40Z | Claude | Audited the decision ledger and host contract, then added `src/connections.mjs` and the `runtime.modules.connections` declaration (0.4.0) | Answered decisions report connected, recorded fallbacks report failed, an empty ledger reports unknown with method api-key. Owner suite passes 60 tests, including real ledger receipts through the host validator | `src/connections.mjs`, `test/connections.test.mjs`, `npm test` |
