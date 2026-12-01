@@ -1,4 +1,5 @@
 import { Decision } from './decision.mjs';
+import { DecisionFailure } from './failures.mjs';
 
 /**
  * The Decisions API is real, and the endpoint was never the problem.
@@ -29,10 +30,25 @@ export function decisionEndpoint(value) {
 }
 
 /**
- * Request typed decisions from OpenRouter Decisions API with System One fallback.
- * Pure and zero-dependency. Returns a Decision instance or null on failure.
+ * Request typed decisions. An omitted model uses the CLI's model and Auth resolution.
+ * An explicit model uses the caller's transport, provider and key.
+ * Returns a Decision instance or null on failure.
  */
 export async function requestDecision(options = {}) {
+  if (options.model == null) {
+    if (!options.questions) return null;
+    // Callers using the host's credentials may disable fallback or use the official fallback.
+    if (options.fallbackEndpoint != null && options.fallbackEndpoint !== FALLBACK_ENDPOINT) return null;
+    const { resolveConfig, requireCredential } = await import('./config.mjs');
+    try {
+      const { provider, model, endpoint, timeoutMs, credentials } = resolveConfig({ ...options, timeout: options.timeoutMs });
+      const apiKey = await requireCredential({ credentials });
+      options = { ...options, provider, model, endpoint, timeoutMs, apiKey };
+    } catch (error) {
+      if (error instanceof DecisionFailure) return null;
+      throw error;
+    }
+  }
   const {
     apiKey,
     model,

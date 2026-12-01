@@ -130,3 +130,7 @@ The installed host resolves the plugin, reads `system/plugins/decision.md` throu
 The Decision CLI calls the AI Models `profile get` command for the primary target only when the explicit model chain is empty. Profile storage belongs to the global AI Models plugin. The profile provider travels with its model. Credential selection uses explicit Auth names first, then the source selection or a compatible legacy key, then the provider default. Keep OpenRouter's shared credential restricted to official OpenRouter endpoints. The exported request client keeps its explicit caller contract.
 
 When the standalone adapter discovers an installed host, resolve its exported native storage module to find the package root. Keep the package-name and file checks before binding.
+
+## Exported Decision defaults and safe failure follow-up
+
+Share configuration and Auth resolution between the CLI and the model-less client invocation. Keep the explicit transport dependency-free and load runtime configuration only for the default path. A caller without a model uses the selected Auth key. Constrain its fallback to the plugin-owned System One endpoint or no fallback. Use a fixed Decision-owned failure catalog for configuration, input, provider and ledger failures, keeping unexpected exceptions out of `decision run` diagnostics.

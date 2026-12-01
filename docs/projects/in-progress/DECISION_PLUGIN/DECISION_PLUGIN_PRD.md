@@ -120,3 +120,7 @@ PW-30. Prove an agent can author an additional relevant SSSS block, make it elig
 - D-DEFAULT-1. Resolve the AI Models `decision/default` primary model and provider only when a caller, saved configuration and `DECISION_MODEL` supplied no model. An absent profile must exit 2 for inference and print its creation command.
 - D-DEFAULT-2. Use the selected explicit Auth reference or a configured dedicated source, preserve existing dedicated OpenRouter keys and use the shared `OPENROUTER_API_KEY` by default. Keep explicit client callers working.
 - D-DEFAULT-3. Prove one live smoke and one paired yes/no and choice decision, recording the actual endpoint, returned model, latency, confidence and reported cost. Verify the Git consumer separately.
+
+## Exported Decision defaults and safe failure follow-up
+
+D-DEFAULT-4. An exported `requestDecision` call that omits the model resolves the same configuration, AI Models primary, and Auth credential as the CLI. Explicit model, provider, API key, and transport options retain their behavior. D-DEFAULT-5. Every recognized failure reachable through `decision run` gets a safe code and diagnostic. Unexpected run errors get a fixed message.

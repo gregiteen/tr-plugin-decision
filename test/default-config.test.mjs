@@ -34,6 +34,7 @@ if (args[0] === 'ai-models') {
 }
 `);
   const cli = new URL('../cli.mjs', import.meta.url).href;
+  const client = new URL('../src/client.mjs', import.meta.url).href;
   const entrypoint = `
 import { appendFileSync } from 'node:fs';
 globalThis.fetch = async (endpoint, { headers, body }) => {
@@ -44,11 +45,21 @@ globalThis.fetch = async (endpoint, { headers, body }) => {
     : { system_ready: { type: 'noul', noul: 0.99 } };
   return { ok: true, json: async () => ({ model, answers }) };
 };
-await (await import(${JSON.stringify(cli)})).run(['node', 'total-recall', 'decision', ...process.argv.slice(1)]);
+if (process.env.FIXTURE_CLIENT) {
+  const { requestDecision } = await import(${JSON.stringify(client)});
+  const decision = await requestDecision({
+    state: { ready: true },
+    questions: { system_ready: { type: 'noul', instructions: 'Is the service ready?' } },
+    ...JSON.parse(process.env.FIXTURE_CLIENT),
+  });
+  console.log(JSON.stringify(decision && { model: decision.modelVersion, ready: decision.noul('system_ready') }));
+} else {
+  await (await import(${JSON.stringify(cli)})).run(['node', 'total-recall', 'decision', ...process.argv.slice(1)]);
+}
 `;
   return ({
     args = ['test'], target = { provider: 'openrouter', model: 'profile-model' },
-    keys = ['OPENROUTER_API_KEY'], saved = {}, overrides = {},
+    keys = ['OPENROUTER_API_KEY'], saved = {}, overrides = {}, clientOptions,
   } = {}) => {
     fs.writeFileSync(calls, '');
     const env = {
@@ -59,6 +70,7 @@ await (await import(${JSON.stringify(cli)})).run(['node', 'total-recall', 'decis
       FIXTURE_TARGET: JSON.stringify(target),
       FIXTURE_KEYS: JSON.stringify(keys),
       FIXTURE_CALLS: calls,
+      ...(clientOptions ? { FIXTURE_CLIENT: JSON.stringify(clientOptions) } : {}),
       ...overrides,
     };
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', entrypoint, ...args, '--json'], { env, encoding: 'utf8' });
@@ -156,5 +168,56 @@ test('saved model takes precedence over the environment, then the environment by
     assert.equal(result.exit, 0);
     assert.equal(result.calls.at(-1).model, model);
     assert.equal(result.calls[0][0], 'auth');
+  }
+});
+
+test('the exported client uses the same default profile, provider and Auth credential as the CLI', t => {
+  const run = fixture(t);
+  const cli = run();
+  const client = run({ clientOptions: {} });
+  assert.equal(client.exit, 0);
+  assert.deepEqual(client.out, { model: 'profile-model', ready: true });
+  assert.deepEqual(client.calls, cli.calls);
+  const otherOwner = run({ clientOptions: {}, saved: { model: 'foreign-model', credential: 'FOREIGN_KEY' },
+    overrides: { TR_PLUGIN_ID: 'another-owner' } });
+  assert.deepEqual(otherOwner.calls, cli.calls);
+});
+
+test('the exported client leaves an explicit model, provider and caller key in control', t => {
+  const result = fixture(t)({
+    clientOptions: { provider: 'openai', model: 'caller-model', apiKey: 'fixture-caller-key' },
+    saved: { model: 'saved-model', credential: 'SAVED_KEY' },
+    target: null, keys: [], overrides: { DECISION_MODEL: 'environment-model' },
+  });
+  assert.equal(result.exit, 0);
+  assert.deepEqual(result.out, { model: 'caller-model', ready: true });
+  assert.deepEqual(result.calls, [{ endpoint: openai, model: 'caller-model', auth: 'Bearer fixture-caller-key' }]);
+});
+
+test('the model-less exported client fails closed for missing configuration or an unapproved fallback', t => {
+  const run = fixture(t);
+  const missing = run({ clientOptions: {}, target: null });
+  assert.equal(missing.out, null);
+  assert.deepEqual(missing.calls, [profileArgs]);
+  const custom = run({ clientOptions: { fallbackEndpoint: 'https://openrouter.ai/unapproved' } });
+  assert.equal(custom.out, null);
+  assert.deepEqual(custom.calls, []);
+});
+
+test('run emits safe owner codes for bad timeouts, URLs, input and saved configuration', t => {
+  const run = fixture(t);
+  const questions = '{"system_ready":{"type":"noul","criteria":"Is it ready?"}}';
+  const valid = ['run', '--questions', questions];
+  const scenarios = [
+    { args: valid, overrides: { DECISION_TIMEOUT: 'invalid' }, code: 'timeout_invalid', error: 'Invalid decision timeout', exit: 2 },
+    { args: valid, overrides: { DECISION_ENDPOINT: 'https://openrouter.ai/?private=fixture-secret' }, code: 'endpoint_invalid', error: 'Decision endpoint must be an HTTPS URL without credentials, a query or a fragment', exit: 2 },
+    { args: valid, overrides: { TR_PLUGIN_CONFIG: 'fixture-secret' }, code: 'config_invalid', error: 'Invalid saved Decision configuration', exit: 2 },
+    { args: ['run', '--questions', 'fixture-secret'], code: 'questions_json_invalid', error: 'Invalid --questions (must be JSON or file path)', exit: 1 },
+  ];
+  for (const { args, overrides, code, error, exit } of scenarios) {
+    const result = run({ args, overrides });
+    assert.equal(result.exit, exit);
+    assert.deepEqual(result.out, { ok: false, error, error_code: code });
+    assert.ok(result.calls.every(call => Array.isArray(call)));
   }
 });

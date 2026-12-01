@@ -86,3 +86,7 @@ Declare and forward the optional argument. Keep the omitted argument behavior an
 3. Run the full owner gate and white-label and manifest checks, verify the Git proposal together with the Git owner, then bump, tag, push and refresh the shared install.
 
 Run the staged source in an isolated directory with `npm ci` so test imports prove they can bind the pinned host without a neighboring checkout.
+
+## Exported Decision defaults and safe failure follow-up
+
+Move CLI configuration and Auth resolution into a shared module. Have a model-less exported client use it, retaining the existing null-on-unavailable client contract. Give the run path a closed list of safe failure codes. Cover shared defaults, explicit caller behavior, and coded errors, then run the full Mac mini gate and verify the installed runtime module and CLI.

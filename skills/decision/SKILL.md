@@ -1,7 +1,7 @@
 ---
 name: decision
 description: "White-label Total Recall decision plugin: typed decisions (choice, yes/no, score) from a System One decision model with confidence gates, fallbacks and SSSS decision records; the layout engine for composing UI from SSSS documents."
-version: 0.4.1
+version: 0.4.2
 ---
 
 # Decision
@@ -25,7 +25,7 @@ Decisions run on one of two providers, and nowhere else: never Anthropic, never 
 
 Apps decide through the plugin, never with provider code of their own: load the client with
 `loadPluginModule('decision', 'client')` from `total-recall-brain/src/core/plugin-runtime.mjs`
-and call `requestDecision({ provider, apiKey, model, state, questions })`. It returns a
+and call `requestDecision({ state, questions })` to use the same model and Auth credential resolution as the CLI. Pass `provider`, `apiKey`, and `model` for a caller-selected target. It returns a
 `Decision` (`choice`, `score`, `noul`, `probability`, `confidence`) or `null`. A service
 running as its own user sets `TR_RUNTIME_PLUGINS_DIR` to its brain's plugins folder. Each app
 can supply its own key by passing an Auth reference with `--credential <NAME>` to the CLI.
