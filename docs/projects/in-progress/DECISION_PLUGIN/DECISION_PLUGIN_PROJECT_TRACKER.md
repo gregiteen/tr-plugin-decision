@@ -149,9 +149,6 @@ Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD 
 - [x] Extend the Decision compose CLI and SSSS block for a named page in an explicit brain.
 - [x] Verify the named and legacy CLI requests plus owner test and chunk coverage.
 
-- [x] D-DEFAULT-6. Implement and test the ordered Decision profile chain.
-- [ ] D-DEFAULT-7. Release and verify on the Mac mini and cloud node.
-
 ### Action Log
 
 | Timestamp (UTC) | Agent | Action | Outcome | Evidence |
@@ -167,9 +164,6 @@ Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD 
 
 - [x] Declare a `connections` runtime module that reports status, authentication method and last checked time from the decision ledger only.
 - [x] Verify real ledger receipts through the host validator, with no network, credential read or write.
-
-- [x] D-DEFAULT-6. Implement and test the ordered Decision profile chain.
-- [ ] D-DEFAULT-7. Release and verify on the Mac mini and cloud node.
 
 ### Action Log
 
@@ -187,7 +181,7 @@ Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD 
 - [x] D-DEFAULT-5. Provide safe Decision run diagnostics and verify Decision 0.4.2 after installation.
 
 - [x] D-DEFAULT-6. Implement and test the ordered Decision profile chain.
-- [ ] D-DEFAULT-7. Release and verify on the Mac mini and cloud node.
+- [x] D-DEFAULT-7. Release and verify on the Mac mini and cloud node.
 
 ### Action Log
 
@@ -204,3 +198,4 @@ Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD 
 | 2026-12-01T09:05Z | Codex | Verified shared Decision 0.4.2 after release | Origin main and v0.4.2 both resolve to `6ccccb5a9ae0b740e2f8b80b9b7b6ed8bea0a6a9`. The shared Git install matches the commit. Status showed `decision/default` and the Auth key. The CLI smoke returned confidence 0.98 in 296 ms at USD 0.000012558. The host-loaded exported client used no model or key arguments and returned yes at 0.79 probability and billing at 1.00 confidence in 304 ms at USD 0.00001449, on `typesafe/jev-1.14-20261014` via the OpenRouter alpha Decisions endpoint. A controlled explicit OpenAI call used the supplied model, provider and fixture key. | `total-recall decision status`, `decision test --json`, installed runtime client, `total-recall git ls-remote` |
 | 2026-12-01T18:51Z | Codex | Audited and planned ordered Decision targets | The default resolver reads only the primary model. Recorded the SDK and CLI contract, cross-provider Auth handling, and two-node release checks. Reviewed the existing tracker update and matched Total Recall Brain 3.52.14 pin. | Five-file project, `src/config.mjs`, provider docs |
 | 2026-12-01T18:55Z | Codex | Verified Decision 0.4.3 on the Mac mini | The full gate passed all three checks with zero findings. All 82 tests passed, including CLI and SDK profile fallback, target-specific Auth and endpoints, chain exhaustion, and status. SSSS passed 17/17 CLI smoke checks and both 24/24 transports. A temporary isolated plugin install reported a valid 0.4.3 manifest. | Mac mini code-quality report and isolated plugin info |
+| 2026-12-01T19:05Z | Codex | Verified the Decision 0.4.3 release on the Mac mini and cloud node | Origin main and the annotated v0.4.3 tag resolved to `4b96fa2a4a57f842e51ed5d33cdb8bee59e775aa` at release. Both nodes reported the same installed plugin hash and version. Both profiles listed Jev primary and OpenAI fallback in order and status found Auth for both. The two live smokes returned `typesafe/jev-1.14-20261014` with 0.99 confidence, in 321 ms on the Mac mini and 455 ms on cloud. | `git ls-remote`, `plugin info decision`, `decision status --json`, `decision test --json` on both nodes |
