@@ -1,8 +1,0 @@
-{
-  "updatedAt": "2026-11-13T04:00:51.843Z",
-  "command": "update",
-  "gitHead": "5bee0964efbe6026634a1049260cc671badc6bac",
-  "model": "deepseek/deepseek-chat",
-  "status": "interrupted",
-  "language": "en"
-}

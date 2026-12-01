@@ -31,3 +31,9 @@ GEMINI.md
 # Hermes reads memories only from ~/.hermes/memories (its own notes store);
 # it gets Total Recall rules from AGENTS.md. Nothing here is read.
 .hermes/memories/
+
+# Local OpenWiki refresh receipts and checkpoint
+/openwiki/.last-update.json
+/openwiki/.refresh-attempt.json
+/openwiki/.refresh-started.json
+/openwiki/.run.json

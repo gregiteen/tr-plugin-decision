@@ -4,7 +4,7 @@ title: "Architecture (this brain)"
 openwiki_generated: true
 verified:
   - by: openwiki/0.7.3
-    at: 2026-11-10T19:01:24.818Z
+    at: 2026-11-13T04:00:51.841Z
 sources:
   - id: openwiki-source-177fb2895d7cc400c3313823
     resource: repo://src/decision.mjs

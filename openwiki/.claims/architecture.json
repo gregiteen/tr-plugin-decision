@@ -1,17 +1,7 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:57906504538e35bada43f701f67684a941c72af4c328c09cdf93eb6c4590cbfa",
+  "pageVersion": "sha256:e3d4b3aee4fc56318e061b1103a746754dbb8ffb8970b47bd8f37cf07911748f",
   "claims": [
-    {
-      "id": "claim_13ed632fdf9e43eca91d6e3f61262b4c",
-      "statement": "The Decision class encapsulates decision results, providing typed accessors for choices, scores, boolean answers, and confidence.",
-      "evidence": [
-        {
-          "resource": "repo://src/decision.mjs",
-          "version": "repo-file-v1:sha256:8777133a3f2821203c1776d1e8ee8867e202212c4dacec8a17a1afb235f27f85"
-        }
-      ]
-    },
     {
       "id": "claim_4db1a1dc3ee749d7877b1c8466834eb4",
       "statement": "The gate evaluation system applies confidence thresholds to decision outcomes, providing pass/fail status and detailed evaluations.",
@@ -21,10 +11,24 @@
           "version": "repo-file-v1:sha256:22c6cd4e2ccdd210d901b2c7cf18404e8d97ac8267e084a065f02991f19729e4"
         }
       ]
+    },
+    {
+      "id": "claim_f3303bce0599437281c3203627bf4045",
+      "statement": "The Decision class in src/decision.mjs is a typed result container built from a provider payload and metadata: it exposes answers keyed by question id plus provenance fields (modelVersion, latencyMs, cost, endpointUsed, inputTokens) and typed accessors choice, score, noul, probability and confidence that each fall back to a default rather than throwing.",
+      "evidence": [
+        {
+          "resource": "repo://src/decision.mjs#L21-L71",
+          "version": "repo-lines-v1:sha256:6f54ee6f28c7a7deefcdb1a89e60c525d1511e77015f03a7621d78ea64999a5a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDk1NThjN2E4YTcyZWViNDIyOTc2NTk5ZGY3Y2I4MTA0OWRkMThiYzEwODEyYjY2Yjk3NzVmMDg4MTNhNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5MGVhYTExMjU1NjA3YzIxOTUwZWQwMTZjNmE3N2Y5ZGQyZDY1OWJlMjcwYTIwZmQxZDk0YjYzZDgzNGIzZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://src/decision.mjs#L4-L19",
+          "version": "repo-lines-v1:sha256:dbecfb481cf2ff8aa103fcce0250e11859cc58ffe13d8fbd055ac5633223657e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViMDljYWU0YTY4ZTJlNzhjYjNiMGRjYmY4ZWVkZmEzNDNhZmM2MTU2NDkyMDgyZGFmNjFiZmM5ZTQyOGFlYjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5YzQ2YWJkNzNmYzBmYjIxN2U4NjNhODdjYzRjMTYwOTgyMmI0MjkyNzY0YThmNjczZTE4NTQyZTUwNGFiOWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmMThmZWNmOTlkYjgwMDJkOWYzOWQ3MDYxMTYzODY4MzgzZjUwMTJkODc4ZGVkMGUyYzAzOGQ1YTUxYzYyYzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0ZTg0NWJjNWE0NmZkNzkzZDc3NzMzNDNjMTQ4MDIxNGEwOTZkZTU3NDhjNzIyZjQyNGRlNTIxYWM2N2Y5YzYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-10T19:01:24.818Z"
+    "at": "2026-11-13T04:00:51.841Z"
   }
 }

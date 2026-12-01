@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c1402b48f2287e688b68b8cbbadb69ccc9d787b08957377383d8547527458392",
+  "pageVersion": "sha256:402ea5229b9ddf7848ea71f0cbf0a2a3b1f23ccca7285087ea12086a18831087",
   "claims": [
     {
       "id": "claim_4165cceda0764aea99c1741b6ea4436f",
       "statement": "The Decision Model plugin provides structured decision-making capabilities including choices, yes/no decisions, and scores.",
       "evidence": [
         {
-          "resource": "repo://README.md#L1-L54",
-          "version": "repo-lines-v1:sha256:02a5896037511bd6fb8af1df4f151b46cb3b771b8ece9400d9bc929175859f0c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3ZGYxZWY4MGM5ZmEyZmNiMTA3ZTY3NWIzMzZlMjYzN2FjM2Y4Zjk0ZDBhNDFiZDgwYWVmNDg3NmZmYzhkOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiYTk1ZmY3NTUyMTg2NWZjZmM5NmI5ZTgzNjBhYTJmMzA4MzE0NDkzMmE0YzFlNTk3YTFjNWViYmJkNDUwNTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://README.md#L1-L65",
+          "version": "repo-lines-v1:sha256:f95f5e845975098c5b76eeee9c54a0abc009251d36d5ee2ecba664cae1569162:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3ZGYxZWY4MGM5ZmEyZmNiMTA3ZTY3NWIzMzZlMjYzN2FjM2Y4Zjk0ZDBhNDFiZDgwYWVmNDg3NmZmYzhkOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiYTk1ZmY3NTUyMTg2NWZjZmM5NmI5ZTgzNjBhYTJmMzA4MzE0NDkzMmE0YzFlNTk3YTFjNWViYmJkNDUwNTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -17,14 +17,304 @@
       "statement": "Key features of the Decision Model include confidence gates, fallback mechanisms, and SSSS decision records.",
       "evidence": [
         {
-          "resource": "repo://plugin.json#L1-L148",
-          "version": "repo-lines-v1:sha256:2dafaf11eebbf8ec720bd47bc08a66741c6a2e0e42e452737ebb98edea7dc48f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNmZiMDhmZGExYWNiOTU3YjYxMTZiZDM3ODExYTFmZTQxYTAxNjExYzA2MzFlZGJmNzg2ZDY4ODlhMjdhNTVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://plugin.json#L1-L215",
+          "version": "repo-lines-v1:sha256:1eb1912bfd925f7cd4264e188ec59a6aa8934eca52d6501123d0f6aa273875e6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNmZiMDhmZGExYWNiOTU3YjYxMTZiZDM3ODExYTFmZTQxYTAxNjExYzA2MzFlZGJmNzg2ZDY4ODlhMjdhNTVjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_f951ff8c0887480fa4c29487883430a5",
+      "statement": "The decision plugin provides structured decision-making through three typed questions: choice (one of at least two distinct options), noul (a yes/no predicate), and score (a graded evaluation).",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L1-L10",
+          "version": "repo-lines-v1:sha256:6315e774c3bf291c34d7355ac1ee6c8efb73324637583ff49cc7d0c3463d6e1f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3ZGYxZWY4MGM5ZmEyZmNiMTA3ZTY3NWIzMzZlMjYzN2FjM2Y4Zjk0ZDBhNDFiZDgwYWVmNDg3NmZmYzhkOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3MmE0MjFhZDlhZTAzZTgyMTlkOTllNzU1YzdiMGJhZjY5Yjg4MTE3OGQxMGJjZTAyMWY2ODM4NTk5ODhlZWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjY2U0ODZjMGI5ODNjMTE3MjVjNWY1ZDBkZGE0NDZlNDQzMGQ3MzlmYjgzOWVkNjJlMjJjMjY4ZTY5MzRkNzkifQ"
+        },
+        {
+          "resource": "repo://src/store.mjs#L9-L68",
+          "version": "repo-lines-v1:sha256:e00ce3675018c43b1b8ece1d4bc8bb667510f6b1a27d65d4ff9ee9121cf57767:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MmMyY2NlOGIwMmM1NWIxNGU0ZjM3YzIwM2ZkM2JjNTdlMDY1YzYzM2I4ZDFkNjk3YmY1MjYzYWIyYWNmZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyMjkxYTRmNjdlOWQ5YTFiODAyODMyNTY2OTMxNjAzOGIyOGRhYTRkMmY3NmZlNDAwOTlhNmFmZTBhM2I2YTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlNjVmZWExNDNlMzkzNzI2OTg5MDY3ZGUwMGE3MDE3YWQyYmJhODNjOTA4MmFhNGE1ZTFlZmE3YzA5MWQ2YmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_db05edc6ba5648c1ab3dae4a3713d576",
+      "statement": "Key features of the decision model are per-outcome confidence gates, deterministic fallbacks for failed provider requests, and decision records written to the SSSS event ledger.",
+      "evidence": [
+        {
+          "resource": "repo://plugin.json#L1-L20",
+          "version": "repo-lines-v1:sha256:476ec42e24ddfd972794feb80b9f6949dd4f25bddb59cbee8eccff10bc758302:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2N2EzYjMxYTNmZDEzZTFjOTYxZTI1MWJhZDdmNzZjZTU2OGJmZmIwYTJhYzdjOWEwNDM2YjFkYmJlMDc3MTcifQ"
+        },
+        {
+          "resource": "repo://src/gates.mjs#L1-L36",
+          "version": "repo-lines-v1:sha256:22c6cd4e2ccdd210d901b2c7cf18404e8d97ac8267e084a065f02991f19729e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://src/store.mjs#L103-L150",
+          "version": "repo-lines-v1:sha256:eee83252b7b1d00b9ec692d02b848ffe7fc90bcbead6711e57ac392bb62789e0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMThiYjRhYjgwMjhhMjRhMjdmMDc3ZGZjZDUwMzQzYzI4NjYwNmQ5YmVhOTM0NGRmMDFkYjUyYWZlYTRiN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMGIzMTM4YzAzN2Q2NmRiYzI5ODMyNzUwMzBmM2JkOWVlOTJlZjI4ZDE1YWFmZjQ0OTU5ODYwZGYzZTRhMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiMWQ1NGEwZWRiZGM3NWVmNGYwMWVmMDdiNjkwMzZlNmMwY2Q4MTE0MzI2M2Y5MDNhYjgwNjg2YTc1ZjYyOGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9507c4b10df84fae9b6d80daff4493be",
+      "statement": "cli.mjs is the plugin's only CLI handler; it exposes status, run, sets (list|show|validate), compose, log and test, and it maps failures to exit codes 1 (usage), 2 (not configured), 3 (provider failure) and 4 (abstained or deterministic fallback).",
+      "evidence": [
+        {
+          "resource": "repo://cli.mjs#L1-L15",
+          "version": "repo-lines-v1:sha256:22bbfb18d952a311f5b83c537876e9421c9669fb3d68a3c5ab6bdcc590d07646:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1OWM0Nzg3MmI3MWYxMjU4OTk0Mjg5MjQ2NGU3NjRjMGRiMzUwYzIwYjcyMjI4NjQ1NjE1Y2MzNmUwYTA3MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhMTAxYjQ0YmNkOWEyMTg0OGI2NzRlZmE2YTIwOTY4Y2Y4ZmJlYzA0ZDU3NDk1OTE1NGQ1ZGMwNjY4YmU0YzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5M2UxM2Q0NTRhZGQ5M2E0YWQzZWExNjFjMWFkZTZkMTgwOTAxMWRkODA5YmNlNzUyNTAwYWY1ZWQyODRjMzIifQ"
+        },
+        {
+          "resource": "repo://plugin.json#L70-L140",
+          "version": "repo-lines-v1:sha256:42889e7c4eb6718d44c46a678897b2a97c378961af8f1b4724cdc7bb4848d15a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2OGZkNzk1OTFlN2NlYTFjZjI5N2FkN2U5YjViMGFiYmZlYTc2ZDhkYzRjZWJmNjE1YTc1YmM3NDUwZTNhMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5ZTMzMTM4ODMxNzUzNDY2ZTA5ZTI0M2M1N2U5MmZiNjRlNmQyYzI1MDI0MGYxMDUxZGQ4NDM2OTQyMzgyZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxYzJmNjEzN2I1OWNkNTBiZjI3N2UyYjMyMDA1ZDc3MDhlMWQ1NDRlNTBlZmU5MWZhMjhmYWI1MDA2NjdiMzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4NjA2ODdiYzdlZGNhYzc5YTVjM2U2MzMwYzQ3ZDhkMWEwZGNmZDI3MGE4YTRhOGM5YmU2NjgzODU5ZjY4YWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4bff9882afbd4c1e8ece95c20328b7c4",
+      "statement": "A question set is an SSSS frontmatter document (type decision_questions) at vault/decisions/<set-id>.md that must declare id, questions, gates, fallback and owner, with each question typed choice, noul or score and carrying a criteria string; choice questions additionally require at least two distinct non-empty options.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L30-L36",
+          "version": "repo-lines-v1:sha256:5f5c0afbd85dc09364b7435b75a1430dadf1ab7437cb885d5be0decb4e8823ef:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQwMGYyMTI4NDRhYjc5YjYzMjg2NmVkMGY1MzFjMzcyMDI5YzM1YzhiMTA1YjBhZjhlNzYwMWQzM2Y4OGYxYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmRlMTFlNzY5YmRiOTg0M2Q0MWFjMDg4M2U2NGNhNjRjMDFjNzY3MTExZjNiOThlNzAzNTI2OTI1ZGFiMmIxZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTNjMTk0Yzg0NDhiYjU1NWZiM2E2Y2U3MGE4ZDdlMDZjOWE0YzJmMjMyM2YyYWJkZGU4NDJhN2MxZjk0NGQ3YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGI1MTBiNDBlOTQzNjY2OTlkOTljN2U3OWZjODFiYmZlMmZhNjJiMjI1Njg1MWYwMWJiY2QwOTc2YjI4MGZjZSJ9"
+        },
+        {
+          "resource": "repo://src/store.mjs#L9-L68",
+          "version": "repo-lines-v1:sha256:e00ce3675018c43b1b8ece1d4bc8bb667510f6b1a27d65d4ff9ee9121cf57767:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MmMyY2NlOGIwMmM1NWIxNGU0ZjM3YzIwM2ZkM2JjNTdlMDY1YzYzM2I4ZDFkNjk3YmY1MjYzYWIyYWNmZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyMjkxYTRmNjdlOWQ5YTFiODAyODMyNTY2OTMxNjAzOGIyOGRhYTRkMmY3NmZlNDAwOTlhNmFmZTBhM2I2YTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlNjVmZWExNDNlMzkzNzI2OTg5MDY3ZGUwMGE3MDE3YWQyYmJhODNjOTA4MmFhNGE1ZTFlZmE3YzA5MWQ2YmYifQ"
+        },
+        {
+          "resource": "repo://vault/decisions/smoke-test.md#L1-L12",
+          "version": "repo-lines-v1:sha256:e883eeefe8268b2b7fd697322487c0d4eb06b840abb88b46e129f6d50da0874c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MmQ3MTExMDNkNTBhNDM3ODMwYzZmYmNkMDRmYjRiYWI0OWEwZjgyZjZkMjZkMWM3OTFjNmU4NDg4ZGQwOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmZTA0NDFiNzJjZDY3YzkxZDlmMGJmOWQ5YWJhZmRkZGI5M2ZiMTUxMzRlZjUxYTI2Yjg5NzA0OWExN2U5NGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1b0959c7b35947329657c5ed7fd5871e",
+      "statement": "Gate evaluation compares each answer's confidence against a per-key threshold from the set's gates map, falling back to gates['*'] and then 0.7, and the decision acts only when every question passes; a non-passing gate is reported per question as act=false.",
+      "evidence": [
+        {
+          "resource": "repo://src/gates.mjs#L1-L36",
+          "version": "repo-lines-v1:sha256:22c6cd4e2ccdd210d901b2c7cf18404e8d97ac8267e084a065f02991f19729e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0e24f2f093e4415d9df52884923b31f5",
+      "statement": "A run reports outcome 'decision' when all gates pass and 'abstained' when any gate fails, recording the decision either way, so callers must inspect act and outcome because both a recorded abstention and an applied fallback exit 4.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L12-L16",
+          "version": "repo-lines-v1:sha256:40d677db5f15162514631a373c8431cb5b140d59941b2ae915b200534fc66c9e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGNjMzQ1ZmVkNTA1ZjZmOTA0YjQ0ZmNkMzYxYWY5NzljYTk2ZjA3ZmU1MWZkMjIxNzA2MDQ3OGZjNzIyOTUxNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDJkNDdkZGY2MGVmZjY5Y2MzMThhNDY1YzY3NjA1ZjA0NjJiODRmMWI4YTQyOGMzNjFmZGIwODJmYzdkZWZkMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2IxYzYwODFkNmQ5ZDM1NmY3NDVjMzA4MjhhMWU0Y2JmNmJmZWM0YTY5Zjg0NWZiZmUxYTM3MDg2ZTRkN2U2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmM1YjJhYjcyODA5ZmYxMjY0NTE0N2JhYTUwMzNkZDRiN2NhNmRiNzczNTk5OWZkODI1MGY0Mjk0MjQ1OWEwNiJ9"
+        },
+        {
+          "resource": "repo://cli.mjs#L210-L245",
+          "version": "repo-lines-v1:sha256:f85e4559fb8ec290098c42346efce01b0050d85b9ceb77430e8999b07a2f223b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlN2RjMGRjYzZmM2RlNDFlYmMwYTlmYzY3NjE2ZTdlMDY4ZTBmOTIyZjIyOTRjOGMwNWI4Y2NjMDc1NGYxYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4ZDYzMDE2OTI1MTAxODdmYWFlNjkzYzQzYjEzYzYxOWY1MWU0YzU4NWRkZjkzMTFjNzI3ODAxZjg5OWIzMDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1YzFiNmRmMDc4ZTFjYmY5Nzc1OTEwZmRiY2YyNjAzMWVhMTFkMWFkMTY3MDk4ZWZhZjQ2NzkzY2FkOTliMzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5MzFmN2IzNmFjYWMyMTEwMjY3MDUwODNhNGVhNDFiZjBkNDUxNDMzMGQ5YjRkNTUwMzZkYjUwNWY1MDFlNTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f7ebe239d38f4e239edeb4d906a269b5",
+      "statement": "When the provider returns nothing, a run on a question set with a fallback writes a deterministic-fallback ledger row (model deterministic-fallback, act false, cost 0, endpoint_used fallback, confidence null per answer) carrying the set's fallback string and exits 4; without a configured fallback the same failure exits 3 and records nothing.",
+      "evidence": [
+        {
+          "resource": "repo://cli.mjs#L186-L209",
+          "version": "repo-lines-v1:sha256:3ebe04ec84073dcd581f892a24621ee7a1bdcd8573d9de5d6ad0c427146970d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3ZTNkZmY1MmMzMmVhNmFiYWU1ZmFkOWIzNzc5YjY1NWI1MTU5MWE2ZGJjMzE4ODE5YjgzYWIxMjA5NmNlYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3ZmU3OGU2YzNmYzNiMGZhZTJkYzMwM2I0ZGYwYzEzYzQzMWE2NDhlOWVjMTdhOWUyMmRlYzFiNzU2MGYxMjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyYWIxNWRjNjQwMzFiMzAwZGE5NTkxNDhlYzVhZjg5NmNkOTk5YzdjZDI3OGI0ZGVmZjEyMTI4OGEyNjdlNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwNjA0ZWNhZTNiZTBlYjM1NDQ0YTEyNzY2ZDcxZWJhYWYwNTMwNzY5NTllZGM4OGRlZjIxNTg1OWExYzY5ODUifQ"
+        },
+        {
+          "resource": "repo://src/store.mjs#L160-L176",
+          "version": "repo-lines-v1:sha256:7c1b87de33c2e236b66ec7e3051d7493f7c2b12a7c91e0f9ed2b6d06a256520e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMzNiMjA1MjM0MzA0ZjlhOTBiOTQzMjJlODI2MGE1YmFhODUzNjdjNWQxYmQxZmEyODEzZDhjNDM0NDhkMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0Y2NlMTVhMzdhYjVlNDUzMWU4NDRiODhiZTY0NzlkNGJmMjQ1ZjljMDEyMzY5ZGMzNGUxODg4NWI2NjI0OWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyYWM0NTQzY2QzMzI0MjI5NGRhYTMwMTJlNWYzNmFkNjVjYzFlMTg2YzJhYTY5OTg4MDcxZTRkOTQ0MDg1NWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_53ae350cec7746b9a32a30d909fcf01a",
+      "statement": "Every evaluated or fallen-back decision is appended immutably to <vault>/.events/decisions.jsonl as a decision_made record with a random UUID and ISO timestamp, requiring decision_id, model and act, and read back by decision log through the native PluginStateStore.",
+      "evidence": [
+        {
+          "resource": "repo://src/store.mjs#L103-L150",
+          "version": "repo-lines-v1:sha256:eee83252b7b1d00b9ec692d02b848ffe7fc90bcbead6711e57ac392bb62789e0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMThiYjRhYjgwMjhhMjRhMjdmMDc3ZGZjZDUwMzQzYzI4NjYwNmQ5YmVhOTM0NGRmMDFkYjUyYWZlYTRiN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVlMGIzMTM4YzAzN2Q2NmRiYzI5ODMyNzUwMzBmM2JkOWVlOTJlZjI4ZDE1YWFmZjQ0OTU5ODYwZGYzZTRhMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiMWQ1NGEwZWRiZGM3NWVmNGYwMWVmMDdiNjkwMzZlNmMwY2Q4MTE0MzI2M2Y5MDNhYjgwNjg2YTc1ZjYyOGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a1bcbafa68e54411b3597c861733e366",
+      "statement": "Recorded decision events carry the SHA-256 hash of the state with object keys sorted at every level rather than the raw state, tying a decision to the state that produced it without persisting the content by default.",
+      "evidence": [
+        {
+          "resource": "repo://src/store.mjs#L152-L176",
+          "version": "repo-lines-v1:sha256:44344540fcc2bb84ac3fbc15a1702bb5dc671607191e51cfc04209a56e257c28:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZmIxYjY1ZGNlNTE0NTgxNDY0ZmUzMjY1NTk1NzQ4ODczNTI5MTI0NDZkYjNiZWZkYzg4YTliMzVhNzY2NDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMzNiMjA1MjM0MzA0ZjlhOTBiOTQzMjJlODI2MGE1YmFhODUzNjdjNWQxYmQxZmEyODEzZDhjNDM0NDhkMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5YTcxMWNkZTMzMzFmNTQyMjVkZTBkNmJhN2Y0NjQ2NmFiMTdjZDllMTc5NjE3NDdjMTQ1MGY5MjNlMGUxY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyYWM0NTQzY2QzMzI0MjI5NGRhYTMwMTJlNWYzNmFkNjVjYzFlMTg2YzJhYTY5OTg4MDcxZTRkOTQ0MDg1NWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6d52977d192d43a4a364d8e64cb33e31",
+      "statement": "Only two providers are supported, openai (OpenAI Decisions API at https://api.openai.com/v1/decisions) and openrouter (default); other providers such as Anthropic or Google are rejected, and an explicit DECISION_MODEL or --model is required for a run.",
+      "evidence": [
+        {
+          "resource": "repo://cli.mjs#L20-L45",
+          "version": "repo-lines-v1:sha256:ff7ae1ff6b384e3c450dd9a31d41f049010207a35a72dd172cac13958e574edf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYTkyMDBjMDQ1YmQ2ZjZmMDYwYzI1ZmE5M2IwMzU0MTEyYTY2ZGQxNmI5MWNiYzk2MTc3NzE2YjUxNDcyZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhOWU3OWRjODUyMzkzMjEwNDFlMjhjY2M0MmM1ZTEzMzc4Y2VlZWM4NDk1YjEyNDgwN2M2YmM1ZTlhOWViYjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1NTc3OTZjOTc3YzNiNWY3MDVlN2ViN2RhNjBiODY2MDZhYzk1YmM5MzMzYmYyNDUwOTNhMjRkMjhjZjc0MTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4ZGM0NDkzNTllMjRjZmIzYjU4ZDQxNjZlMzljYjUxMjUxNDNiMGNjNjAyYjJmYjgzYzVlMmMzOGUwZjQ4NTQifQ"
+        },
+        {
+          "resource": "repo://plugin.json#L34-L48",
+          "version": "repo-lines-v1:sha256:2c36743d2a5791dda18becdd790fe4684ab8a64906c6c342bf7e40c7a7704f3e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkNGZhM2M0YjNkYTVmNjBiZWZjMjZiYTE4ODM3NDEzOTRiMGQxMTBkNTNlMWQ5NjU4Y2M4YzYyMDIyOWFjYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyZDRkMzc2NmNhZTdmYWM3NzVlNWU0MjVkNTliOGY1MmFmMzIwMTZiZDM3ZDMzY2JiZTMyN2QyNjJlY2U5OTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhZTczNzcxMzZjNjdhZjYzZDAxY2Y5NWI4YWViZmZlZWU3NjQ1MTRiZGFjN2UwNjM1ZjBjOGQ2YTA5YzViMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiYjk3YzM0NTAzZjBjYTBjMjY2YTRhMmNjNGE5YjczZGMxZTBiYzUyZTlkZWFkMGYwZWQ4NThkZWIzN2ZhMjcifQ"
+        },
+        {
+          "resource": "repo://src/client.mjs#L235-L250",
+          "version": "repo-lines-v1:sha256:236aeefbd050f71ef175472138be03bdbe97dc27ae6e60780f2b395dad19c343:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkOGVlOTA2MTI1ZTdjMzI5ZGM2MjdhZDlkMWM0YTE3MmRkMmQxMGU0NDgyODU0ODVlZTFiNGVkZTMwZTUxOWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyM2NiNGMxM2Q2Nzc1OWQ1NGY3NjcxZDQ0MDM0OTcyZDA5MDNhMzlkMDhhZmFlNzNiYjk4MWViOWFiMGRjZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiYmVmYmMyODg0MWYxOTFkZGEzMWIzYTk0YTI2YTRhOTA5MDliYzliM2JmNTU4N2I5ZTE3NGQzODIyNjlkZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyNTVhYzMwODk0MWRiYzE5MTcyY2ViOWI4OGFiMjZmMDEzMmRiNDkyM2FiZDViYjMwOGIzMjIxZmE1N2JkYzgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cd58e49e317a4eafae777994763423a8",
+      "statement": "Endpoints must be HTTPS URLs without credentials, query or fragment; an openrouter endpoint override is refused unless it matches the configured DECISION_ENDPOINT or the documented same-origin fallback, and the OpenAI provider refuses --endpoint overrides entirely.",
+      "evidence": [
+        {
+          "resource": "repo://cli.mjs#L30-L44",
+          "version": "repo-lines-v1:sha256:e600b915d493ef97ac8d63d6d57a30802358c17bc021a854a3bf527829c04a67:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyMGUwNTUzYzkwNmU3MTA3ODc0NjMwZTI0MGZjN2E5ZGRkZjE0MTdmZjVmMGEwZjE5MzNkNWRlMTljNzUxNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzMmQ5YmJkMWEzMDRiMzM3MDU5M2ExYmNmYzE4NTIzZmU5NTc4YTYwNTQ4Yjc4YjhmMzAyZjMwODU1MTQ4NDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmZWY1YWZhZmFjZWQ0ZjI2YzhlODU0MWY3YmMzNjJmMDU2MWI1YmQ2OTY5Nzk5NTlmZDI5N2MyOTFhNTgzZDMifQ"
+        },
+        {
+          "resource": "repo://src/client.mjs#L18-L27",
+          "version": "repo-lines-v1:sha256:6db74e9ab83d3c738546eeb4790dd6de903d7a07e629599037c148101017a8b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1M2NmZmQ0NjUwOWNmYTEyYWIyMTIxZDBmZGNmZTY5YzUxMjVjZTA5N2ExMjVmMTUzMjQ3MjY4N2FiMWU4ZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiMzQxZTU2NzA5Y2UxZGZhMTMwMmJhYjhmMWVjZjg0YzVjMTlmYjUzYzFlNTc3ODI2ODU4MjRlYTVjOTg1NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1OTM3NGQxNDJjNjI2ZjQ1MDQ3MmRkNDE0NWNmMzNmZDE4ODFjMzI1NWE2YzM5YWI2MTIyMDJmYTM4OTAzMGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f196cdbefb4d45b18cb2794c84fd5e1d",
+      "statement": "The plugin's own question format is normalized per provider because the raw API shapes differ: OpenRouter requests send model, state and questions with instructions plus type-shaped criteria, while OpenAI requests send predicate, choice-with-choices and score-with-levels definitions.",
+      "evidence": [
+        {
+          "resource": "repo://src/client.mjs#L139-L180",
+          "version": "repo-lines-v1:sha256:2131903faa0fd9e56bbf70ea71f27fc407cf678081ee1672bf68bf48714410e1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhNmJhODU0YTQ2OWY4ZTU0NDBkOTk2ZWM1YmUwYWIyZjJjYWNjZjk5ZmVhNWE5YWMwYzRiNGNiNjA0NzZiNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4YWNhMGRjMjc5MGI1NGJhNWM5NGQxZThhY2QzOTIwNmM2MWY5NzdlYTUxMDliNjNjMTJiZjkzMTU2NDQ4OWMifQ"
+        },
+        {
+          "resource": "repo://src/client.mjs#L250-L275",
+          "version": "repo-lines-v1:sha256:273b5fd4e21777d6cb801a5f1b97baeca539ae2c2611cb88cb7d9d5b7315979a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyM2NiNGMxM2Q2Nzc1OWQ1NGY3NjcxZDQ0MDM0OTcyZDA5MDNhMzlkMDhhZmFlNzNiYjk4MWViOWFiMGRjZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyYzIyNmE5MTRlZWY3MzE4YzJlNWQxMmY3NzkwYTNiMGVhYzMwYWM3YTU0M2JkNmZiOWRmNGE5MjVmOTliNWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3MzU3MjNkNDM4ZTA0ZjdlNzQyYTg1ZWI2YmY0NjM1YmFjMjkzOTc2NjA2MjUzOTM0ZDkyZWJkMzIwNTJkMDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwODM2OGMwMTM2YWYyZTM2Yjg0ZGEzZjNmOTE4N2YxMGU0MWMxZTY2MmM0ZWJmMzI4YTkwODFhNGQ1MDUwYmYifQ"
+        },
+        {
+          "resource": "repo://src/client.mjs#L63-L80",
+          "version": "repo-lines-v1:sha256:031cb54e1a1246621f436e20cb1e903a2c75f9536b5efea2119f94addff422a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzMDBjNThkMmIxNjFkMjlhZDE1M2ExMDhjOTVhMzljY2I3YzFmMmJkZjJiY2FhYWI4ZDZlMWI1YWVjMzM0OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxOTM3OGU4M2Q4NGUyY2M0OTk3YWRiY2NmYmViMjdhMmYxZWJjZGY3ZmZlNWJlNjcwMmVmOTA5NDA0YWY3MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhNzk3ZDZjZjE5ZWNjNGUyNTBlNzU4MmY2ZTY5ZDFlYjhlM2JlMDAzMjViNjhkNDRkNDVhMTZkZDBlM2RmMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5NmQ2N2M4NjY1NTZhZTgwMTVkMmVkZDNlOTU5MDk2ZmI4YzgyMTkzZTQwNGEyZGM2MmQwZmM1YzA2ZjIwYzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_24c8881a7b9f410bb340e62119f5fbb6",
+      "statement": "Provider responses are interpreted strictly by expected question type: an answer is accepted only with a numeric noul probability, numeric score, or an offered choice string, so a refusal, missing key, prose, truncated body or unexpected type yields no answer and drives the fallback path instead of a confident default.",
+      "evidence": [
+        {
+          "resource": "repo://src/client.mjs#L183-L230",
+          "version": "repo-lines-v1:sha256:b58ad013e6bbe9e9c124f811d2f50bdc3c5554fa9e564a1cfb98f3ee9838a4f8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNmVhMzI0YTg0YzkyNTdkZjBlZGFiNWE4NWNkOTc2MDFhNTUxOGQ5NjdmYmU3OGY0ZGQ5ZmY5MGI5OWY1OWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxNmZmZDFjMzBkOGEzYmNkYmUzNjI0MzY5OGZkOGViYmQ5NDc1NzBmYTE4NmIxZjY4MmNkMTc1MTU3Mzk3NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmMzRjMWU3ZDA4YTgzZGM4Zjk4OGVkMmU3NzNhYmM2M2M2MjY1ZjI5NGQ2ZDM5MzZmNzVlYTMzZjUzYTE1ZTcifQ"
+        },
+        {
+          "resource": "repo://src/client.mjs#L296-L320",
+          "version": "repo-lines-v1:sha256:24ee7df1c2d756f2b15bab377ac6aea4436c566ce492881836c32b1d3064e239:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzOGZkNTRjODc4YzFhNzMyZDY2YmYxNjNmZjM1ZDg2ZmRmOGJiZjczY2M0NDJmNDdlNmMzZWQ3MDMyMWE3NDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmYzViYjM5MmRhNGMxMDZjMDkwYzU4Njk3MzI3ODZkMmY3NmE4NTQ1NDRlODAyZTdkZWY1NTQyZGNmMTc1MTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3Yzc0YTA3NWUwYzMyZmNjZmVkZGM4MDJhNWYwMzY2ZGU5MTZjZmVkYzY0ZWU4M2NlOWU0YmNkZDQyMGJjOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3NDU3OTczZDk3NzkyZGYzNmE0NDdkYWU5NjdlODZmZGE5MDE4ZTE0ODZmM2M5MGRkODQ4ZjZhNmY1ZjZiNTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4b6c58b84f5d4cc1a0aa8f1183b6c52f",
+      "statement": "The native connections runtime module reports provider connection status by reading only the decision ledger's newest qualifying receipt: a provider-answered row is connected, a deterministic-fallback row is failed with request-failed, and no qualifying row is unknown; it never calls the provider or reads a credential.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L18-L22",
+          "version": "repo-lines-v1:sha256:63bff1838d33aeb3315798d16be677d8c8499ca4ade72753771cbdfedf874ccc:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDRlODcwYTBkNzc0MWIyMWE3OTRhZmJkNjU4MGFhMjNlY2Y4NmEzOGE0OTQ0ZmQ2MzAzOGNjNjUyNTJhOTMwNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWMyMjk0YTg2MGQ3NDA4YzRlYTk1M2I2YjI1N2Q0OGVmMzM4NDkzOWRjNTU1OWQ3NjJhZTdhODg2Yjg3NDM4NSJ9"
+        },
+        {
+          "resource": "repo://src/connections.mjs#L1-L58",
+          "version": "repo-lines-v1:sha256:913c331542224980bba768a0ef31feefaf24c1f47d9bcd5149813163d5160bd6:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYTM3ZWQ4MDNmYzIzNTkxODI4Mjk5NWY2MzI2Y2VmMmY2NjUwZGI3NDJhNzdhZDgzOTkzZmE1MDlhNzAxYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_95d30677513a4dc58d6fafc7ac378fd2",
+      "statement": "Vault resolution is deterministic and configurable: DECISION_VAULT wins, then ./vault, then .agent/skills/total-recall/memory-vault, and question sets load from <vault>/decisions/<id>.md before the other candidate paths.",
+      "evidence": [
+        {
+          "resource": "repo://cli.mjs#L97-L131",
+          "version": "repo-lines-v1:sha256:f8accb7600a46f6e60a3353b9ee3cf21b3112b13d0788b16ced54b8398effe3d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5MmU0Y2JlZmRmNWM3Y2JkMzFiNmU3YmFiMGQ0ODBkMzEyYmUyNWExNzE5MWYxZmQ5Yjc0YzkwZDEzMGRlNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3MzE4OGJiMTc2OWQ0YTQ0YzM5ODY4NzgxMTRkZWJkMGRhNjg5ZDkzNDNhYTNiOWRhMzQ0YjZjYTFjZmYzMjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7b1dc76b7ad74b53adf8b4ab9f223e50",
+      "statement": "The manifest declares configuration fields for provider, model, credentialSource and credential, optional Auth secrets DECISION_MODEL_API_KEY and OPENAI_API_KEY, SSSS decision-records and decision-choices schemas, a deploy target set (ssss-app, nextjs, react, flask) requiring SSSS >=0.9.3, and auth backed by the auth plugin with passkey or google-oauth2 session verification.",
+      "evidence": [
+        {
+          "resource": "repo://plugin.json#L142-L200",
+          "version": "repo-lines-v1:sha256:0e2e24e35245529db04dfb22913f112f56991d9b81a09868e1d6b05c2e970012:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDI0NDU4MmI2ZmIwM2QyM2I4NDE1YWJlY2QzNDZiMGM5ZjQ2NmI2Zjc1MmIwNjgxODljZTdlOWEyZGMzNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3OWIzNDBkNDEzZDkxZDZkYjM4Njg2MDJjNzBlNDU2MDc5YmVmNDM4Nzg4Yzc5NGQ0MzA5OTczYjc4MzMxMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2YTA2MTFlMDgwMmMzZDFhMGNlZTRhOTUzMjM4YTUzMjk4OTdlZTZhNGQ5NWFlZTg0NGRmOWIzYmNhMzQyOTQifQ"
+        },
+        {
+          "resource": "repo://plugin.json#L20-L69",
+          "version": "repo-lines-v1:sha256:25f736d553690a9dc65bde9eee29b631d109c50d73be463792fd5916d4879bce:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyNTYyNWM2MWE1YzI4OGRmMWY3NTc2NzUyMGUxZDczMmM4ZDcwODJhMzJhZTdmMjE0MTI3YTE5NGM1Mzk3YTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyN2FhZWM4MDk4ZjZjZDY3MjYzNTg1MjExZDNiYTMyMDZiMmY0NjYxZTBkN2Q3YWQzMGJlMmIwZTYwMWRkNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlNjk2NWEwNDljYTc3OGEzYTBiNzkxNjZlY2IwMWZhNmZlNTIzMGVhOTc0YWYxMTkzMDU1NzZmNzVkZjcyMWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5c4a6070b7154563a70ffb74fcf97b17",
+      "statement": "The plugin owns no raw commands and reuses total-recall auth secret; its storage binding locates the host's plugin-state-store via TR_PACKAGE_ROOT, an installed total-recall-brain package, or sibling checkout paths, throwing at import time rather than binding an unrelated package.",
+      "evidence": [
+        {
+          "resource": "repo://plugin.json#L6-L14",
+          "version": "repo-lines-v1:sha256:f1482390bae8803675e20cf00e4ebf32b11a057e3ffc486979cd01c0116770ad:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzc2ZWEzMzY0Y2I2ZTM4ZDRjZGQzYTQxNDkwZDBmNGYzZTk5ZDk3MmRmZjk2ODUwYWI2MzI5YjUyZmI1ZWVmOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjE0MmE1ZGViYzhmMjgyZjlhNWI5ZmEwM2ZiZGM4Mjc0MGUxYmZiYmEwYmIyN2UwYjY1OTliZTI1MWIwMGQxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTM3ZDQ0YThlNjFmNzEyMGVmNGNkYmMyMjY5ZjdkYzViNmQxNzY0M2U5YWE2MWJhNmZlY2I0Y2FhNTZlNTI0OSJ9"
+        },
+        {
+          "resource": "repo://src/ssss-store.mjs#L12-L44",
+          "version": "repo-lines-v1:sha256:0589d48443203e5b17539df1c64f4ae3982eaaa5073489d2363285a022dbb2fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlYzFlZDY4Mjk0NzE2Nzc5NjcyOGMzNWIwNDA2Y2E4MjMwNWIyMmE2Y2IzYjJjNGI5YWU2MjRjMTZiYTQ1ZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzMjk1ZWU0MTU1NjM3OTRlOGZmMmMwNjA3NWE4OTk2OTg1MDM3MmJiMDU3MDU5NDE5Zjc0M2EyZmNkMWU2MTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3ZmU4NDQ3NmViNjcwY2FiOWU4NzYwZWI1MzY2ZmM0ZjhlMmUwNjhiZjhmMzIyMGNmZTA4ODJlNmQ2NGM2YTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b521b8807a004dac9ad7b4e3dbdba1b9",
+      "statement": "decision compose uses Jev to publish SSSS blocks for a plugin Home through the host dashboard API (POST /api/ui-chunks/compose), and publishes a named saved page when --page, --title and an explicit --brain are all supplied, returning the dashboard path.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L20-L24",
+          "version": "repo-lines-v1:sha256:ad722885154295eb0ca7ecd87ddec9578c585244c28bdf4bd9b1e969628ae8ec:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWE3MDNkNTQzNmI3NDNkNmQ1YjVjMzNjNmEyZDg2YjQ3MTZlNTI3MjJkOWFhNTMwZTQ1MWQ1NDI3ZWQyNDM4OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmM1YjJhYjcyODA5ZmYxMjY0NTE0N2JhYTUwMzNkZDRiN2NhNmRiNzczNTk5OWZkODI1MGY0Mjk0MjQ1OWEwNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTRiNjUyNjAwMTlkNTQzZGY4YzU4YzIyOWMxMmFhMmZkNTJiMWE5YzQ1NTA1NWIzNTFjMjc4M2MwZGEyZGI5ZCJ9"
+        },
+        {
+          "resource": "repo://cli.mjs#L134-L163",
+          "version": "repo-lines-v1:sha256:5f51fdaf1cae18046773399cd1c0c8028f53ab04a7bb81c94f2fba7ff2f29d77:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxMjMwNGMzYWEyM2ZjYmEzZWYyNjkyY2U2NjNjNjc5MDM4ZDcwMTczYTgzZDE4OGVlMDQ1ZThkYmVkY2U3YTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4YWFiZjkwOTJiZTM3MGM3MmEzYmZiNWU2ZTU0ZDlhNGUzZjUxYmI5Y2FmMzRiZjI3YzcwY2UwYjk3ZjQ3Y2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b0846ec3243746658e75cdd9a2754de5",
+      "statement": "The Decision result container exposes per-type accessors (choice, score, noul, probability) and defaults confidence to 1.0 when an answer carries none, reconstructing a noul probability from the boolean and its confidence when the provider omitted one.",
+      "evidence": [
+        {
+          "resource": "repo://src/decision.mjs#L1-L72",
+          "version": "repo-lines-v1:sha256:13cc9ecc714f16cbcc13400a8224bf4a7b760573c9f82a101d326bf4f01b496d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b0f049badd694c2e9bee90103bfcc1ff",
+      "statement": "The plugin ships one native Home UI element, tr-decision-home from ui/home.js, described by the DESIGN.md token set and presenting readiness, question sets with gates, the decision log, smoke test and compose actions.",
+      "evidence": [
+        {
+          "resource": "repo://DESIGN.md#L1-L12",
+          "version": "repo-lines-v1:sha256:de61c583d6a977ec15d12347f3f31c0268b28181c0f8f6560d306e59f1cf8c5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MmQ3MTExMDNkNTBhNDM3ODMwYzZmYmNkMDRmYjRiYWI0OWEwZjgyZjZkMjZkMWM3OTFjNmU4NDg4ZGQwOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2NzQ0OTk3NGEyNzRkNWQwMjJiY2E5MDE1ZWI3YTgwZTU1MGVmZDJmZDBlZGQ2OTVkYmMyMDA2NmU3MDI4NTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxN2UyMzQ3NDM5MDUwZDk4MTAxNGIyZTU3YjUyOGQ1NTBiNDRjMjQyMWRjNDFjNThkNGUzNDM1YmFmMjE2YmUifQ"
+        },
+        {
+          "resource": "repo://plugin.json#L168-L185",
+          "version": "repo-lines-v1:sha256:51756fea99c025b964456386ef004d8fbf7b5496b3aa0f2258045c84451e5665:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNDg5MjUzYzM2YWNiY2QyNWViM2Y1ODM4Y2Q0MDMyMzlhODlkMmViMWRmNDUzMGFhYjY2MGQxODE2Y2NmNDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NzhlMjUwM2I4Y2YzN2EwNmY3ZDZmMGEzYTZiNmZlMzU2OTFmYmNhYjUwYjg3NzVjYWI2ZmFiYzcxYzU5MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1YTBiNzVmNWRjNzM0MjZlNjEzMTE2ZTNhNDY3M2IwMjIwYjkxNWFkMGU4MGNkYmI2Yjc1YjAwMDFmNmY1OGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3MmYxYTgyNmNhYzg4NDgxNDUxYjljNDE1MzdkMTYxMjliNzM0MTZiYmFiMmNiOGZhMGQ2ZWYzMzdjY2Y4Y2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ddae9a5770084d1aaaf67554b8bb7b8f",
+      "statement": "The credential value is never passed on the command line: run and test read it from the Auth secret store via the auth plugin, and --credential only names an ^[A-Z][A-Z0-9_]*$ key for the openai provider.",
+      "evidence": [
+        {
+          "resource": "repo://cli.mjs#L20-L45",
+          "version": "repo-lines-v1:sha256:ff7ae1ff6b384e3c450dd9a31d41f049010207a35a72dd172cac13958e574edf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYTkyMDBjMDQ1YmQ2ZjZmMDYwYzI1ZmE5M2IwMzU0MTEyYTY2ZGQxNmI5MWNiYzk2MTc3NzE2YjUxNDcyZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhOWU3OWRjODUyMzkzMjEwNDFlMjhjY2M0MmM1ZTEzMzc4Y2VlZWM4NDk1YjEyNDgwN2M2YmM1ZTlhOWViYjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1NTc3OTZjOTc3YzNiNWY3MDVlN2ViN2RhNjBiODY2MDZhYzk1YmM5MzMzYmYyNDUwOTNhMjRkMjhjZjc0MTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4ZGM0NDkzNTllMjRjZmIzYjU4ZDQxNjZlMzljYjUxMjUxNDNiMGNjNjAyYjJmYjgzYzVlMmMzOGUwZjQ4NTQifQ"
+        },
+        {
+          "resource": "repo://cli.mjs#L46-L65",
+          "version": "repo-lines-v1:sha256:15982f78980093c1d2bde43d23fd1ae7d0bdd02cccac9ab33d2042f35aef9ea9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzM2I2NDBmMzYwMTZhZTMwYTBhZDBmZTcyZWQyNmYwNjQ5OTc4NDEzZWJhMDliYTBmY2RmMTM1YTk5ZTZiYWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzNjBkMzBiYTBjN2E5NzYyYmNhM2Q0OGEwZjA5MjExZjlhZjIxMDEyZjYzM2E4ZDJkMjgxMjVjYzRmMjVmMWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5MzZkOWQ1M2ZlMGI4ZGQwNzczNzAwNmZiNmUzNjcxYTYxYTc3OTc1MzZhYTM2MmI5MDZhYzlmYzUxYzJiOTIifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-12T21:01:02.511Z"
+    "at": "2026-11-13T04:00:51.841Z"
   }
 }

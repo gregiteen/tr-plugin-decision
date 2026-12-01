@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:490154ca259b513fc72a492678ca2ff64d36479a7e3d4f745e10b80f43ed3b53",
+  "pageVersion": "sha256:136768842f1543823d42c488610ac69d427d54625c287f644bc22c7a86501bc9",
   "claims": [
     {
       "id": "claim_e111b36ef6ea4c97bcc8e17e3ff2b102",
@@ -18,7 +18,7 @@
       "evidence": [
         {
           "resource": "repo://src/client.mjs",
-          "version": "repo-file-v1:sha256:2784aa6e7bb37350426ac471fa1e1a8ec39b3e4e51edec2e52098b3597b6f73d"
+          "version": "repo-file-v1:sha256:2f80f5fbd0cc3550d120c51358d69143d96e39454b252d42f71375f12f4bf399"
         }
       ]
     },
@@ -32,7 +32,7 @@
         },
         {
           "resource": "repo://src/client.mjs",
-          "version": "repo-file-v1:sha256:2784aa6e7bb37350426ac471fa1e1a8ec39b3e4e51edec2e52098b3597b6f73d"
+          "version": "repo-file-v1:sha256:2f80f5fbd0cc3550d120c51358d69143d96e39454b252d42f71375f12f4bf399"
         }
       ]
     },
@@ -46,7 +46,7 @@
         },
         {
           "resource": "repo://src/client.mjs",
-          "version": "repo-file-v1:sha256:2784aa6e7bb37350426ac471fa1e1a8ec39b3e4e51edec2e52098b3597b6f73d"
+          "version": "repo-file-v1:sha256:2f80f5fbd0cc3550d120c51358d69143d96e39454b252d42f71375f12f4bf399"
         }
       ]
     },
@@ -66,7 +66,7 @@
       "evidence": [
         {
           "resource": "repo://src/client.mjs",
-          "version": "repo-file-v1:sha256:2784aa6e7bb37350426ac471fa1e1a8ec39b3e4e51edec2e52098b3597b6f73d"
+          "version": "repo-file-v1:sha256:2f80f5fbd0cc3550d120c51358d69143d96e39454b252d42f71375f12f4bf399"
         }
       ]
     },
@@ -80,13 +80,13 @@
         },
         {
           "resource": "repo://src/client.mjs",
-          "version": "repo-file-v1:sha256:2784aa6e7bb37350426ac471fa1e1a8ec39b3e4e51edec2e52098b3597b6f73d"
+          "version": "repo-file-v1:sha256:2f80f5fbd0cc3550d120c51358d69143d96e39454b252d42f71375f12f4bf399"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-12T21:01:02.511Z"
+    "at": "2026-11-13T04:00:51.841Z"
   }
 }

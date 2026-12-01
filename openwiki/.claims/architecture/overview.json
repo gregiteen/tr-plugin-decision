@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:993fb7691c6ede974ea6941881fdf2e5282dcbd1fa38e868ae6a2b58219e77c5",
+  "pageVersion": "sha256:dfefcd6528ad85a0f6f6866d48223ee629d366a403df7b860e5044607e8e8ed9",
   "claims": [
     {
       "id": "claim_a831e65e0ce34fef93a4f5c3feb49891",
@@ -8,15 +8,15 @@
       "evidence": [
         {
           "resource": "repo://src/client.mjs",
-          "version": "repo-file-v1:sha256:2784aa6e7bb37350426ac471fa1e1a8ec39b3e4e51edec2e52098b3597b6f73d"
+          "version": "repo-file-v1:sha256:2f80f5fbd0cc3550d120c51358d69143d96e39454b252d42f71375f12f4bf399"
         },
         {
           "resource": "repo://src/decision.mjs",
-          "version": "repo-file-v1:sha256:8777133a3f2821203c1776d1e8ee8867e202212c4dacec8a17a1afb235f27f85"
+          "version": "repo-file-v1:sha256:13cc9ecc714f16cbcc13400a8224bf4a7b760573c9f82a101d326bf4f01b496d"
         },
         {
           "resource": "repo://src/store.mjs",
-          "version": "repo-file-v1:sha256:167b809dc9170a66f5ccf1d24d4b4cba9df2411b700d483aaea95065f3b8c41a"
+          "version": "repo-file-v1:sha256:d16b3e61c8cf5d02b38013663a57fa9cf41c9aba9e15a776af06c6e9d7be186e"
         }
       ]
     },
@@ -25,8 +25,8 @@
       "statement": "The Client API handles HTTP interactions, timeout and retry logic, request validation, and response transformation.",
       "evidence": [
         {
-          "resource": "repo://src/client.mjs#L1-L100",
-          "version": "repo-lines-v1:sha256:3c7c6f795e983588e04149f6ecab557abf121395b1eb2ed2d8530cdd291e08f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNzk3ZTM0MTVmZTYxM2Y4ZjE2OTNlMWMyYjkxZmY0MTI0NjNkNGE3OGUyZGRkMjljMjY2ZGVjMWRmNDU4OGFkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMmRiYmI5MmZiYzdmYmViYWM2NzJmNjYwMDVmYTE1NjAzZDdiZjNlMTA4Mjg1MDY2MzVkZmFkMmNhOThmZWY5In0"
+          "resource": "repo://src/client.mjs#L1-L105",
+          "version": "repo-lines-v1:sha256:dd5e287e24e0eff8eee52172b63c6da64593f6099045398c1eac93cb8c20b651:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNzk3ZTM0MTVmZTYxM2Y4ZjE2OTNlMWMyYjkxZmY0MTI0NjNkNGE3OGUyZGRkMjljMjY2ZGVjMWRmNDU4OGFkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMmRiYmI5MmZiYzdmYmViYWM2NzJmNjYwMDVmYTE1NjAzZDdiZjNlMTA4Mjg1MDY2MzVkZmFkMmNhOThmZWY5In0"
         }
       ]
     },
@@ -35,8 +35,8 @@
       "statement": "The Decision Processor manages question state processing, confidence scoring, and result access for different question types.",
       "evidence": [
         {
-          "resource": "repo://src/decision.mjs#L1-L60",
-          "version": "repo-lines-v1:sha256:8777133a3f2821203c1776d1e8ee8867e202212c4dacec8a17a1afb235f27f85:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/decision.mjs#L1-L72",
+          "version": "repo-lines-v1:sha256:13cc9ecc714f16cbcc13400a8224bf4a7b760573c9f82a101d326bf4f01b496d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -55,22 +55,226 @@
       "statement": "The Client API submits requests to the Decision Processor, which interfaces with the Store for persistence, creating a clear separation of concerns.",
       "evidence": [
         {
-          "resource": "repo://src/client.mjs#L1-L100",
-          "version": "repo-lines-v1:sha256:3c7c6f795e983588e04149f6ecab557abf121395b1eb2ed2d8530cdd291e08f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNzk3ZTM0MTVmZTYxM2Y4ZjE2OTNlMWMyYjkxZmY0MTI0NjNkNGE3OGUyZGRkMjljMjY2ZGVjMWRmNDU4OGFkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMmRiYmI5MmZiYzdmYmViYWM2NzJmNjYwMDVmYTE1NjAzZDdiZjNlMTA4Mjg1MDY2MzVkZmFkMmNhOThmZWY5In0"
+          "resource": "repo://src/client.mjs#L1-L105",
+          "version": "repo-lines-v1:sha256:dd5e287e24e0eff8eee52172b63c6da64593f6099045398c1eac93cb8c20b651:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNzk3ZTM0MTVmZTYxM2Y4ZjE2OTNlMWMyYjkxZmY0MTI0NjNkNGE3OGUyZGRkMjljMjY2ZGVjMWRmNDU4OGFkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMmRiYmI5MmZiYzdmYmViYWM2NzJmNjYwMDVmYTE1NjAzZDdiZjNlMTA4Mjg1MDY2MzVkZmFkMmNhOThmZWY5In0"
         },
         {
-          "resource": "repo://src/decision.mjs#L1-L60",
-          "version": "repo-lines-v1:sha256:8777133a3f2821203c1776d1e8ee8867e202212c4dacec8a17a1afb235f27f85:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://src/decision.mjs#L1-L72",
+          "version": "repo-lines-v1:sha256:13cc9ecc714f16cbcc13400a8224bf4a7b760573c9f82a101d326bf4f01b496d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://src/store.mjs#L1-L100",
           "version": "repo-lines-v1:sha256:d9b6eb891b32104e46c001a671655aa6edbaac3af89be0200360bcf98b304a3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmZDBjYmMzNDk5NzgzZjIyYjNkOWJiOWEwZGQ5YzYwM2U3M2NmODA5MWZkYjc1YTI4M2Q5ZWVmOGMwMTc5MjBmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1ZWQ5NzhiNjNhMWEzZTM0ODYxMTM3MjgxMDU5MGNkZDllMzdlMmY4Yjc4YTZmOWU1YzdlNjVhM2VkYzFhYWQ0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2YTVmMzc3M2E5Y2U5ZGQyNjA4M2Q1MmRiYTZiOGViODFiOGM4Y2NkNmVhMGM4OGZjOWM2NWI4NGQyYmNhNjExIn0"
         }
       ]
+    },
+    {
+      "id": "claim_af847b46adc64c2f9d2ce45d63edcabc",
+      "statement": "The Decision result container in src/decision.mjs is not a processor: it holds a parsed answers payload and exposes typed accessors (choice, score, noul, probability, confidence) plus run metadata (modelVersion, latencyMs, cost, endpointUsed, inputTokens), with confidence defaulting to 1.0 and probability preferring a provider-reported value over one reconstructed from the boolean and its confidence.",
+      "evidence": [
+        {
+          "resource": "repo://src/decision.mjs#L1-L72",
+          "version": "repo-lines-v1:sha256:13cc9ecc714f16cbcc13400a8224bf4a7b760573c9f82a101d326bf4f01b496d:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_22d2a714157e4c7e85c64740e5c9ae8c",
+      "statement": "src/client.mjs dispatches decisions to one of exactly two providers (openrouter by default, or openai via requestOpenAiDecision) and rejects any other provider name, so decisions never run on Anthropic or Google; the OpenAI path maps plugin questions onto OpenAI predicate/choice/score shapes through toOpenAiQuestions.",
+      "evidence": [
+        {
+          "resource": "repo://src/client.mjs#L196-L240",
+          "version": "repo-lines-v1:sha256:3bb005df670bde63ee54503c079bb063c2d3017c9c04d035e0f641046f8b7173:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3MmE0MjkzODJiMmUxNDcxOGUwZTM3YjA1NzBhOGExNzAyOTkxZmNkODQ5OGNkODQwNjBhOGJmNGYwNTAxN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNTFlYWY1YTYzMGYwM2YzYmE3ZGI4NTA5ODhjMDcyMjZhZDE0ZDdkNzgwZDU5MGIyNTk0YjdlZWRiNTNiOTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkZmY0YjhmM2ExMGYxNGI2OWY4ZDJjMGJlNzFhMGJmYjhiNDUwMGVjYmZjZmQ3YTUyN2JmNWQ1MTgwNTU1YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmODQ0ZDBmMmUwNTBjZTEyNmEzZGU3YjIyMWU1ZjQyMmUyNjQ0ODYxNTViZjdmNjIxZmQzNjdiZTlmMmUwNzMifQ"
+        },
+        {
+          "resource": "repo://src/client.mjs#L28-L60",
+          "version": "repo-lines-v1:sha256:fcac8fd91474584fa6e3b5c857b14d6fc5a2ff207196741d178924fb6028bae9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiZmQyZWE3YjlmZWRlYzk5ODc0NWFhMTQ2Y2Q1YzNmMmJjYjYyZGRiNmJjMjIwZjdlZjdjYmIwMGI2ODdiZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5MzBlM2I5NDQxNTFhMTdjZTc2NzhhOTZiYTRlMDE0MjZjYmIzNzRhM2QzMjI1NmE4MzMwOGQ0NDk0MTBhZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljNmY4MjQwYjI3MTZmMmQ0YzE0YzFlYTM5YWFjMzE4MTg5YzQ5NzFiZjViODNjNjE1YWJlYTA3OWI2OTAxMmIifQ"
+        },
+        {
+          "resource": "repo://src/client.mjs#L285-L320",
+          "version": "repo-lines-v1:sha256:18671700d6b80e010ebb000de1ae1f15a037ba4f4b46d57b634e2e47b26cd58d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzZDQ3YWI5MjIxMmRjMGJlYjdlODU2NDVjM2NjM2UzZmIxZTRkYmQzMDZkYWExNjFmM2I2NTI4OTQ3ODI2M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmYzViYjM5MmRhNGMxMDZjMDkwYzU4Njk3MzI3ODZkMmY3NmE4NTQ1NDRlODAyZTdkZWY1NTQyZGNmMTc1MTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwODkwNmEyZmU4NTE3NzY1MGE5MzAxODQxNjllNTQxMDlhMThlNDAxNDBhMWMzZTQyODJlNTZlOTZiNWM2M2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3NDU3OTczZDk3NzkyZGYzNmE0NDdkYWU5NjdlODZmZGE5MDE4ZTE0ODZmM2M5MGRkODQ4ZjZhNmY1ZjZiNTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a88455efe6d649f5af5b87c96ec0f25b",
+      "statement": "Provider response translation is strict: extractAnswers and fromOpenAiAnswers discard unrecognised answer types, missing keys, malformed bodies and choices never offered by the caller, yielding no answer for that question instead of a confident default, which is what allows the deterministic fallback to run.",
+      "evidence": [
+        {
+          "resource": "repo://src/client.mjs#L160-L200",
+          "version": "repo-lines-v1:sha256:c25a60509949c9f08da2e78b8c43e2cc83ff039c2883d9d1dbd86579f7b04240:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxNDcwMGY4N2E5NmZlZGMwYjk3Mzg2NTI0M2NlMjE5OTI4MGM5ODdkMDBkMTQ5OTZiMjQwNTdlZGQwZmI5MzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3MTVjZTBjNzdkZGIzODM0NDUxMDIyZTQ0MjE4MjA0ZWM0NDZiOGVmYzY4ZjVlYjc1YmM0N2RlNzczMzhiNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2MDU5MWFkNWQ0YmU4ZmI1MWMzZmU5YTMwMGU4NDdmMzczOTRiNTBmYTBmOGIxYWIwMzkzZjZkZGM0MTAzY2YifQ"
+        },
+        {
+          "resource": "repo://src/client.mjs#L242-L285",
+          "version": "repo-lines-v1:sha256:dcedf4c8c264ce3be26bacf72aea4a78111369c4212e5075a8adb0cc180f08f2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyM2NiNGMxM2Q2Nzc1OWQ1NGY3NjcxZDQ0MDM0OTcyZDA5MDNhMzlkMDhhZmFlNzNiYjk4MWViOWFiMGRjZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzZDQ3YWI5MjIxMmRjMGJlYjdlODU2NDVjM2NjM2UzZmIxZTRkYmQzMDZkYWExNjFmM2I2NTI4OTQ3ODI2M2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjMDQ2MTI3Y2Y5NTE5YzBjNjBmZWE3ZTE3MGY4MWU1NmEyMWE5ZDcwMGZmNjUyY2IzYzIyOWQ5NTJkOTVmZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyYjM3ZmU1NTg4M2RkZDM4ZTY3ODczMDBhZDEzMTQ3ZGZmYTUyM2Y1M2QzMmJkYTMxNTI1Mjg1NDQ3YmVkY2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b46ad976a6cb4bddb0d7d6f2bd892933",
+      "statement": "Transport behaviour of the client: each attempt uses an AbortController with timeoutMs (default 30000 ms) and redirect: 'error', and if the primary OpenRouter attempt fails with a bad body or status 404/405/410/502 while the fallback endpoint shares the origin, exactly one retry goes to FALLBACK_ENDPOINT (https://openrouter.ai/api/v1/systemone).",
+      "evidence": [
+        {
+          "resource": "repo://src/client.mjs#L147-L152",
+          "version": "repo-lines-v1:sha256:8cdb02e255a63a65cef353cdb46c679ff7ad848d797d2e90f22c2f2771a2e61c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFmMjJjZjA3MzI1OTJjMjQ3MTQxY2JlNjFlZmExMTAxMjYxMmY1YTMxMjJiOWFmOWJiYWY1MmY1NzI0ZDE5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDIwMjU3NmJhNDBhZWQ5NzVhOTFhM2VmMjM1OGE2NWEwNTUzZmY0YjQzZjg1NDMxNTM5YTkwMzcxMzVhOTY1OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGRlNWMxMTZjN2JiMDIzMDg4YTE1NDY3YzUxMTZmYjc0Y2UzMzA5ZjFkOThlZTUwMWU3ODBlMjIwYzQ4YWQ2NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTYwNWRmYTYzMjM3MmI5YWQ5ZTVhYjhhZTA2ZjllMjYwNWViMmExOGYxMjcwY2ZkNTkxZDEwM2I1ZDljZTZlMyJ9"
+        },
+        {
+          "resource": "repo://src/client.mjs#L62-L145",
+          "version": "repo-lines-v1:sha256:dae1ef4696d3c2fa6495b9f809aa176db39b3a52fa47578f1fcc36380a430b85:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkYWE1NmEwMzlkZTk1YjQxYTQ2YjE1ZDhkZDQ4N2Q2MzNjZjYwYTE4M2JlY2VjOGNmZDMwMjAxODdmMzVhNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ODdjYWNiNzM4OGM1Zjc4NWY5ODk1MzI1M2QwMmI0OTEzOGU0MjUwOGU3NjY4YjhkZTk0MzhiZDRmZjkyZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzZGUyYmY1ZjllZjczNmUwMDcwMmUxN2E5YzU5NjQ1MTY2NjljMjg2NzM0MjFhZjhlMGIzNjUyMzQ2ZGIwNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5OTE5YjFhNmQ4Mjc2N2Y2MmZmZjI4ZDEwOTBmZmVmNWU5MDNiOWFmYjJjMDVmNzgxZTdmODg0ODljZGUyMGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_31d2c59cce964a50a7b6b7ff6e5a7814",
+      "statement": "applyGates in src/gates.mjs compares each answered question's confidence against its threshold (gates[key], else the gates['*'] default of 0.7) and returns act: true only when every answered question passes, so a single miss makes the run abstain; each evaluation records value, confidence, threshold and its own act flag.",
+      "evidence": [
+        {
+          "resource": "repo://src/gates.mjs#L1-L36",
+          "version": "repo-lines-v1:sha256:22c6cd4e2ccdd210d901b2c7cf18404e8d97ac8267e084a065f02991f19729e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6aa2b9d8b8ba4303b9fe58c372ecaad0",
+      "statement": "validateQuestionSet enforces the decision_questions contract: required type/id/questions/gates/fallback/owner, an id matching ^[a-z0-9_-]+$, questions typed choice/noul/score with a string criteria, choice questions with at least two distinct non-empty options, gate thresholds within [0,1], and optional record_state (boolean) and questions_sha256 (string); parseQuestionSet and serializeQuestionSet round-trip these as SSSS Markdown with strict YAML frontmatter.",
+      "evidence": [
+        {
+          "resource": "repo://src/store.mjs#L1-L105",
+          "version": "repo-lines-v1:sha256:b374807f70abe55dc525c615a83c19b8bff19215f8062e24a178e4205fb04f89:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmZDBjYmMzNDk5NzgzZjIyYjNkOWJiOWEwZGQ5YzYwM2U3M2NmODA5MWZkYjc1YTI4M2Q5ZWVmOGMwMTc5MjBmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwNWVmOWFmNTBiNTA0ZTEzZTgzZGEwMmNmODUxYWVmNjc5NzBlODU5NzhiOGNiNmQ0NjA1NjZjN2M0NjYwNDRiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5YzJlM2E0NjhkZGVjM2E2OGQzZDQ4ZDUzZDk0Yjk3NzE1NzQwY2JiOWQ0M2RlY2MxNGY4ZTQwMTA5ZWJkZDMxIn0"
+        },
+        {
+          "resource": "repo://src/store.mjs#L107-L134",
+          "version": "repo-lines-v1:sha256:3f94087837c76a3255bb996c8a567e74784b7db7ccaffd13cd64e917bc6da965:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2OTA3YzNkNjRmMjM4NGNlNTY2NGMyYWRhZTgxMTJmNzcwOGYxMjc4OTQxY2YwNTI0NGJlZTg3MTQ2NmVjYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1MDYyNGQ5MWY0Y2E5NjI5ZDAwMmU3Y2ZiOWUzZThjMDg1YWI2OWMxZDdhZTJjYzk3MWY2NzUzNDg1YzczMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1NWQwY2E2NzdiODBlNTBmZjVlYmI3YzE4Nzk4N2I2NjQ2MzNmOGMyMDViYTQ0MWQ3ZGZjM2UwYWQ3NWU1NzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7443d799005d444dbfd36e2758882edf",
+      "statement": "Persistence binds only to the native Total Recall host storage contract: src/ssss-store.mjs locates total-recall-brain's src/core/plugin-state-store.mjs via TR_PACKAGE_ROOT, an installed dependency, a checkout, or the cwd, and refuses to bind a package whose name is not total-recall-brain, throwing an explicit error when no host is found.",
+      "evidence": [
+        {
+          "resource": "repo://src/ssss-store.mjs#L1-L44",
+          "version": "repo-lines-v1:sha256:5d42dbd5abc77dd8fc10ef4c578edc909e7b96f9b0ca07966dac41129a70beb0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwZTQyNTc5M2Y5ZmZlYjc0MDYyMTEzMWI3NTc1NmNlODdmYzI3YjU2NGM5NzI1M2NmNmI5ZGMzMGNkNmQ5OTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzMjk1ZWU0MTU1NjM3OTRlOGZmMmMwNjA3NWE4OTk2OTg1MDM3MmJiMDU3MDU5NDE5Zjc0M2EyZmNkMWU2MTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8ac9f8d70e36414395ee244c829c0d91",
+      "statement": "recordDecisionEvent appends a decision_made record (with generated event_id and timestamp, rejecting records missing decision_id, model or act) to <vault>/.events/decisions.jsonl, and readDecisionEvents reads it back with set, since and limit filters.",
+      "evidence": [
+        {
+          "resource": "repo://src/store.mjs#L136-L190",
+          "version": "repo-lines-v1:sha256:154278dab464e932ee488fb754962274027c79c19e2b60af762ebac3d62cdd37:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2MzM2ZDVjZGQzYWI5ZDNmODk2Yzg1MDExMmRhMzVlYzBmOGEyYTQ5MTg1MTM3NmQ0MjE3ODZhZGY1MzZhYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e88f612a7691435eb640e82ef9206169",
+      "statement": "The ledger has two row shapes: providerDecisionEvent records the real model, endpoint_used, cost, latency, tokens, state_hash and gate evaluations (the connected receipt the host connection report relies on), while fallbackDecisionEvent is marked model 'deterministic-fallback', endpoint_used 'fallback', act false, with zero cost and latency.",
+      "evidence": [
+        {
+          "resource": "repo://src/store.mjs#L161-L174",
+          "version": "repo-lines-v1:sha256:b3aad9b6f91d3e5944ee08e4c2590a6908c4e36d08527cf6d50225b74ccc1b26:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhZjIyY2YwNzMyNTkyYzI0NzE0MWNiZTYxZWZhMTEwMTI2MTJmNWEzMTIyYjlhZjliYmFmNTJmNTcyNGQxOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmOGUzMzE0OTAxM2IyNDJkY2FlNWNmYjExNWRhMmU1MDNkNTlkNTMxNTQzZmFjOWJkNmYyZTliY2Q5OWRhYTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwYjY2YjJjODRhNjk3ZDE3ZWY5NWQ4NDI2ZDgzZDZjNGZmZmRkMWYyNWM0MDRhZDg3OGRmNzY2Zjk3OTBkMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5N2MxMTkzZDdkZDgyYTM4YmZiNjQ4ZmExY2JlZjdhZmE5YjRmM2U3ODI2MzBkZmExZTkxZWIzNGE1Mjc0NzMifQ"
+        },
+        {
+          "resource": "repo://src/store.mjs#L176-L190",
+          "version": "repo-lines-v1:sha256:82455c756294a9361fa5095274bceff4b5bf65a340073265bbaf1ddac98e54a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMzNiMjA1MjM0MzA0ZjlhOTBiOTQzMjJlODI2MGE1YmFhODUzNjdjNWQxYmQxZmEyODEzZDhjNDM0NDhkMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxMWJlMGY1ZGJkMGQyYTg2YWU3YWVmYTJjNWZhZjEzNmYyNWMyNTFkZjVmMmQzZTljMWVlZjMyY2JkZWMwNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d6728a9ba41848b29e551cc885e03997",
+      "statement": "hashState produces a recursive, key-sorted SHA-256 digest of the state object so the ledger can record which state produced a decision without storing raw content.",
+      "evidence": [
+        {
+          "resource": "repo://src/store.mjs#L156-L162",
+          "version": "repo-lines-v1:sha256:4f43d60b9365b9c0e910477e1b91011b6461ba38901bae03b14975ee1bcd1e89:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmE2Njc2ZTE1NjFiZWFkM2VhZmYwYjA3NWQxZTZmOWM1N2YyN2JiMTNlMzkwZWYzZjU1MTRhMGQzZDk2MmZhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzYzY2VlNjg0OGRkMmUzOTUxMTU1YmVjNTBkMGRjMWU1OWRhZDZjMTIwOTU4MjE2NWZhNDcwN2I1ZmM4MWQ2OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTJlMzUwZmE5MDEzYTY0MzZkMjIzMDkxM2NlNGYwODA1ZTczMDE2MDRkZjM2MmM2NTQzODQyMDY4YzMxN2U4MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3e06d5097b5e4d12bf240efcacf98bc3",
+      "statement": "cli.mjs is the composition root: it resolves configuration and credentials, loads a question set or inline questions, calls requestDecision, runs applyGates, and appends the resulting ledger row through the store, so the store never calls the provider and the client never touches the filesystem.",
+      "evidence": [
+        {
+          "resource": "repo://cli.mjs#L14-L20",
+          "version": "repo-lines-v1:sha256:8ebed434e22aedf54ef58e04cbc6b38ff7d5c2cbfe14da8671a8e1634873b4b6:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzNkYTE0MDA5YjRjZDAwMzM5Nzg5OWQ5ZjA0ZGRkMGIxNmVjYjdjZGVmNGY2MWMwYmU0MTg4NWZjODRmNzc1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmFhOTIwMGMwNDViZDZmNmYwNjBjMjVmYTkzYjAzNTQxMTJhNjZkZDE2YjkxY2JjOTYxNzc3MTZiNTE0NzJmYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTRkNTg5MDc3YzRmZDdiMWFhZTAwNGMzNWIyZDViNTk1MGI1Yzg5ZjIzNmY3MzIyMGFiNTNlOTdhMzRmYzk1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTBlNmVjNjIzY2M4ZGVjNDIxYjZmOTUwYTkxZGViZGY2MWM3NDA4MjE4MzhmN2NkOTA5MmI4NmZmMmNkNGI3YyJ9"
+        },
+        {
+          "resource": "repo://cli.mjs#L143-L200",
+          "version": "repo-lines-v1:sha256:536199623a2a1c8c9439dc7bf61701a17b547b4b4f57f9dd0c0ca10c1f28e9c2:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmMTJiOGRjZTlmMzVjZjQyOThjOGEzMThmZGE5YjhkNzNmNTA5NjdiYjRjNTE2YTM0YWUxNjU1NTQ2NTRhZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmZmY4ZGZjMzljMjYwZGFmNTU3NGE1ODI3OGUxMjc4NTVkM2VhOTcyNGM1MGM4NmNmM2U4ZjU5YzFiYmM2ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhMmVjOTc3YWM2MWNkNzMzYzBhYjZiNGMxNDNkMDFjZjJmNWI5ZDYwYWY1MTFiYmZlYzZlMjU2ZTgzYjk5MmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzNWZjNmU4ZTNjZTMyMzY4ZjQzMTY4MTc2NTAyYTliMjA5ZWI1NTY5YTgxZjQ3N2ExZmNkYTIwYzI4ZjAwMzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_64aefd98b4e0438692e6d9d9ca0f9fcd",
+      "statement": "Exit codes are part of the CLI contract: 0 success, 1 usage error, 2 not configured (missing model or credential), 3 provider failure without a configured fallback, and 4 abstained or deterministic fallback applied, with results exposing act and outcome for callers to inspect.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L14-L20",
+          "version": "repo-lines-v1:sha256:b939937889d8b5dbfd26946086e728a334739956e01d9bf1a251da8460cda808:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGEwMGQ0MTNkMDI3Y2UyYzc3MGM0YWVjMjQ5MzU0MjE2MDlmOTYwZDQ3ZDBiYmE1MTJmOTNlMjFlYjU5MWY4OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWNjZTQ4NmMwYjk4M2MxMTcyNWM1ZjVkMGRkYTQ0NmU0NDMwZDczOWZiODM5ZWQ2MmUyMmMyNjhlNjkzNGQ3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWVkZjFkNTZmZTUzNWM1M2RlM2Q4NjY4MTZhZTY5YWM3YzViZTYzZjlmZGNlYjQ5MDYzZjBiZTI4YWU5NTdmMyJ9"
+        },
+        {
+          "resource": "repo://cli.mjs#L1-L10",
+          "version": "repo-lines-v1:sha256:92f11c23ee32b966a26b015bb0694461522891e5ce20418cc06d1b52aa0c6d0d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1OWM0Nzg3MmI3MWYxMjU4OTk0Mjg5MjQ2NGU3NjRjMGRiMzUwYzIwYjcyMjI4NjQ1NjE1Y2MzNmUwYTA3MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2ODAzMzI5ZTc5ZWQ1ZTBlZWViNTA5ZjE3ODVkZTY4ZDNlYjVlNDhlMWYxZmM0NzE1Mjg5N2VhODA2ZTdjMDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0ZDU4OTA3N2M0ZmQ3YjFhYWUwMDRjMzViMmQ1YjU5NTBiNWM4OWYyMzZmNzMyMjBhYjUzZTk3YTM0ZmM5NTMifQ"
+        },
+        {
+          "resource": "repo://cli.mjs#L165-L200",
+          "version": "repo-lines-v1:sha256:c86b196f8f6a23aa56b45d3e531f3f324664a54fca7e8730644d52cc41377c98:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0M2I2NTNjOTg3ZWU4NzQzNTMwMGZmNTdhODBiNjY5N2Y4MTE1MGEyY2I5YjhhMTJhMjYyMjVmZDVmNDI1M2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmZmY4ZGZjMzljMjYwZGFmNTU3NGE1ODI3OGUxMjc4NTVkM2VhOTcyNGM1MGM4NmNmM2U4ZjU5YzFiYmM2ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5N2VhYzA4NDVkYTE3MjQwNTA1NjlmYjFkYjFlMjQ2OTZhZTJlOGJiOWYxYjlhOWYwNzRhM2VjZDBjZWVhMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzNWZjNmU4ZTNjZTMyMzY4ZjQzMTY4MTc2NTAyYTliMjA5ZWI1NTY5YTgxZjQ3N2ExZmNkYTIwYzI4ZjAwMzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d5c69f3a400241339b53ce42538260c9",
+      "statement": "Configuration and credential resolution: OpenRouter uses DECISION_MODEL_API_KEY (or OPENROUTER_API_KEY when the saved credential source is openrouter), the OpenAI provider uses a caller-named Auth key defaulting to OPENAI_API_KEY, and endpoint overrides are constrained — an OpenRouter override must stay inside the configured provider and the OpenAI provider refuses --endpoint entirely.",
+      "evidence": [
+        {
+          "resource": "repo://cli.mjs#L18-L53",
+          "version": "repo-lines-v1:sha256:0540c0bcb67163866d7623b57944fe60cf68293ee1b7099b695e7272d700c716:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxZDJjMmRhYmQ0ODBmOTE0YmVjYTQ3ZGU4ZWEwMmI4ZmNkZWM2ZTQ2NzMzOWM3ZDNmMDRkNmIxODg4MTg3M2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjMTQwMzAxYTkwZjIzN2Q5NTM3MTYwYjllMGZmM2UzNjVhZjdiNjNiYzU5NTZhNmE5YmUzMjk5ZDUwOTRlMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MzZlNGE4NTE0ODc3NmJiNWE4YmE3OTY2MDZiNjk0ZTg2MDFmNDBiZjE0NmJiMjgyNDE2ZmQ0ZWFkOTljYjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhNDhhMmJiM2M2M2MxZWJjZTQ4NTc4OGRjZThhMmI1ZTY2MTdmNThlMGI1YWQ5MmFhNjRmMzVmNjE2OWE0MDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ed6e8ee5a52c407090c42301e3f455f2",
+      "statement": "Provider selection, model, timeout, provider, credential and vault location are configured through DECISION_MODEL, DECISION_PROVIDER, DECISION_ENDPOINT, DECISION_TIMEOUT, DECISION_VAULT and the host-injected TR_PLUGIN_CONFIG, while secrets are read from the host Auth owner rather than configuration files.",
+      "evidence": [
+        {
+          "resource": "repo://cli.mjs#L24-L53",
+          "version": "repo-lines-v1:sha256:1e50dccd50f18b5711a98141609c3fac079e00604481134bb2a534909698f68d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4YTUxMmY4ZWRlZTdlNDExOWUwMWVjNmIzODYwNTYxNjRhMTkwZTE3M2Y0NmEzYmI1N2VmN2NjZGRmODk2MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjMTQwMzAxYTkwZjIzN2Q5NTM3MTYwYjllMGZmM2UzNjVhZjdiNjNiYzU5NTZhNmE5YmUzMjk5ZDUwOTRlMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwZTZlYzYyM2NjOGRlYzQyMWI2Zjk1MGE5MWRlYmRmNjFjNzQwODIxODM4ZjdjZDkwOTJiODZmZjJjZDRiN2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhNDhhMmJiM2M2M2MxZWJjZTQ4NTc4OGRjZThhMmI1ZTY2MTdmNThlMGI1YWQ5MmFhNjRmMzVmNjE2OWE0MDEifQ"
+        },
+        {
+          "resource": "repo://cli.mjs#L55-L64",
+          "version": "repo-lines-v1:sha256:126f8bf03e0a2b66d36e59428a0cee292a309f3c29699d91ff594ff45a012bdd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5ZDViYTgxM2UwZmI5ODc1ODVjOTgyNmRiOTUxN2YwMmQ1MWI0NmJlMjVjZDhhYWE4Yjg1NDFmNDYxYzJjYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MzE5OGVjYjQ4ZWI4MjNlNmE4NDdmZDg1NmJjMWFlMWRmM2Y4YTg0YTJmN2YyMTI4MThiOGZkMTM1OWUxZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0ZjIwZDc4OWY5OTJiYjE3ZjJhYjM1NDdhODliMGM4ZjBiOTFlMDFiMWNlZmM2ZjI5MzllN2UzZjJmN2QxY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlN2IzNWIzNGI3NGU1NGMxMGUzNzE1Y2Q5ZjBiYTMwODljMGU1Y2QzOGNiYzBjYjY5Y2U0YWNkZGUzNGY1NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1023b700a51c4d3a9ec00d2cdf35c2b1",
+      "statement": "Question sets are discovered from vault/decisions/<set-id>.md, with loadQuestionSet falling back to the cwd and vault/decisions; listQuestionSets, sets show and sets validate read and validate those documents so new sets require no code change.",
+      "evidence": [
+        {
+          "resource": "repo://cli.mjs#L203-L260",
+          "version": "repo-lines-v1:sha256:6358c320344b48a1bcab93df0dc0c0e8abf076904789ec6f48a459b280c2a205:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzOWYzYWE3ZDU5MzI0YmY3MWY1ZmI1NzRjZmNlYWFhZWI5ZjA5YmNmNzlhNGVmZjljN2UzMDA2ZTE3YTQxYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1Yjg0NGM5ZjE3MTQxY2VmNGI5MmUxNWZjMjM5MTViOWNhMTY1NjUxNTQzZTEzNDhlZmZiYWE3NjE5NDJiYWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhNzVlMmQwNTAzNTkzYzQ1ZDFjODM4Yzk3MDE3Zjk5MDhiYzdkZWVkMDM3ZGNkYjhmZTliODlmODIxMzVmMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwM2FlNmNmNWNiOGFhZjc5Zjc0M2RiMjNmZDQxOTljMGNjMzZiNGNhYTI0MWNkNGZlNDg1ZjJlYWFmZGQ5OTAifQ"
+        },
+        {
+          "resource": "repo://cli.mjs#L74-L106",
+          "version": "repo-lines-v1:sha256:0ca07fa46e818318c2e234f5c980d85520827c926e4f2ba4542054a0c19d8f09:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjOTY1YjdhNTgxZjdhM2RmYWNkNTk3MGJkZmIxZmU1NWZjOWVlZDMwNmFmMmFlMDlkZGQxOWRlYTI0MWVjNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzZDg4NjljYmEyMjJlMDAwM2IwZjI1YmExODMxM2I1Nzc3YTU1MDkxZDdmZjE4NjA5OTZkODg3NzY1OTI0ODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzNjI4MzgyZWMzODQwNjA3MDg5M2I4NzdiNTkxZmM5MGRhMTBmM2VhMDdkMjIzZTYwNDQwNjJhMWY4YWY4OWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFhNjFkZmNhZDM0MDEyODgzMmI0MzA4OTg0MWY1OWVhMDUzZjhhOGVjYmIzYjkzNTI2ZTMxNDI5YmRhZDY0ZjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_76d17e5f52154ca48bd52ee6ecf7b9d2",
+      "statement": "The compose command is a thin proxy into the Total Recall host dashboard API rather than a local component: it requires TR_PACKAGE_ROOT, POSTs to /api/ui-chunks/compose, exits 3 on host failure, and requires --page, --title and --brain together to publish a saved page.",
+      "evidence": [
+        {
+          "resource": "repo://cli.mjs#L115-L141",
+          "version": "repo-lines-v1:sha256:bc2d91b75a60632b144251b18f0c3825c3cae59a3e69790114e725df7435673f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlZWYzNDIzM2ZhMzEzOWFjYWNjYTQ4MTE4ZTUxOGMwMWM0OTczZDM4NWMyMTVkODk2YzRjZGExMDBlNzFmYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNWQ3MzAyMGRkMjNjZjY4ZTE0MDA0ZmU2Yzg1MzM2NTU3MjlhNDc4YjQzN2Q2ZjNjNmMwYzA5Y2IzMDM4MjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmNzc5ZTg5NmM0ZjBhYWNlMDJlMzY1MDM1YWY1MmZmZWY1MGM5YTk3ZGNjY2EwY2UzMjkyOTZkOTZkM2I2NTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyMmI1NzdjZjZjMjg3NGZkM2I1NjJlNTA5NTcwZGE3OTdmM2RmZDJjOTdlZmQyYTAyMzIzZDhhZjg5NGU2YTMifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-12T21:01:02.511Z"
+    "at": "2026-11-13T04:00:51.841Z"
   }
 }

@@ -1,3 +1,3 @@
 # Files
 
-- [Decision Model](decision-model.md) - A plugin for making typed decisions (choices, yes/no, scores) with confidence gates, fallbacks, and SSSS decision records.
+- [Decision Model](decision-model.md) - How the decision plugin turns typed questions (choice, noul, score) into gated decisions, records them in an SSSS ledger, and reports provider connection state.
