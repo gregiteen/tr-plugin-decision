@@ -114,3 +114,9 @@ An agent can pass `--brain <id>` to publish into one registered workspace. The d
 Agents can supply `--page <id>` and `--title <title>` together with an explicit `--brain <id>` to save a Jev composition as a named page. The command returns the host's saved-page link. Existing plugin Home callers retain their current destination and response.
 
 PW-30. Prove an agent can author an additional relevant SSSS block, make it eligible to Jev through the brain pool, and verify a published named page with it.
+
+## Default typed decisions
+
+- D-DEFAULT-1. Resolve the AI Models `decision/default` primary model and provider only when a caller, saved configuration and `DECISION_MODEL` supplied no model. An absent profile must exit 2 for inference and print its creation command.
+- D-DEFAULT-2. Use the selected explicit Auth reference or a configured dedicated source, preserve existing dedicated OpenRouter keys and use the shared `OPENROUTER_API_KEY` by default. Keep explicit client callers working.
+- D-DEFAULT-3. Prove one live smoke and one paired yes/no and choice decision, recording the actual endpoint, returned model, latency, confidence and reported cost. Verify the Git consumer separately.

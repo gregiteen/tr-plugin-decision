@@ -19,8 +19,11 @@ const require = createRequire(import.meta.url);
 function resolveStateStoreSource() {
   const candidates = [];
   if (process.env.TR_PACKAGE_ROOT) candidates.push(path.resolve(process.env.TR_PACKAGE_ROOT));
-  // An installed host package, when present.
-  try { candidates.push(path.resolve(path.dirname(require.resolve('total-recall-brain/package.json')))); } catch { /* not a dependency */ }
+  // Locate the installed host through its exported storage module.
+  try {
+    const file = require.resolve('total-recall-brain/src/core/plugin-state-store.mjs');
+    candidates.push(path.resolve(path.dirname(file), '../..'));
+  } catch { /* not a dependency */ }
   // A Total Recall checkout that owns this plugin, and a sibling checkout.
   candidates.push(path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..', '..', 'total-recall'));
   candidates.push(path.resolve(process.cwd(), '..', 'total-recall'));

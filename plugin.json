@@ -2,13 +2,14 @@
   "$schema": "https://github.com/gregiteen/total-recall/blob/main/metadata.plugin.schema.json",
   "id": "decision",
   "name": "Decisions",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Typed decisions (choice, yes/no, score) on the OpenAI Decisions API or OpenRouter, with confidence gates, fallbacks and SSSS decision records.",
   "author": "Total Recall contributors",
   "license": "MIT",
   "reuse": {
     "commands": [
-      "total-recall auth secret"
+      "total-recall auth secret",
+      "total-recall ai-models profile"
     ],
     "owned": "Evaluates typed decisions, applies confidence gates, records outcomes, and composes dashboard pages."
   },
@@ -20,8 +21,13 @@
   },
   "secrets": [
     {
+      "key": "OPENROUTER_API_KEY",
+      "description": "Shared OpenRouter key for official Decisions and System One endpoints",
+      "required": false
+    },
+    {
       "key": "DECISION_MODEL_API_KEY",
-      "description": "API key for remote decision model inference (OpenRouter provider)",
+      "description": "Optional dedicated OpenRouter key; takes precedence over the shared key when present unless the shared source is selected",
       "required": false
     },
     {
@@ -45,22 +51,21 @@
       {
         "name": "model",
         "type": "string",
-        "label": "Decision model"
+        "label": "Model override from AI Models (leave blank to use decision/default)"
       },
       {
         "name": "credentialSource",
         "type": "string",
-        "label": "Credential source",
+        "label": "OpenRouter credential source (leave blank to use a dedicated key when present, then the shared key)",
         "options": [
           "dedicated",
           "openrouter"
-        ],
-        "default": "dedicated"
+        ]
       },
       {
         "name": "credential",
         "type": "string",
-        "label": "OpenAI credential name"
+        "label": "Explicit Auth credential name for the selected provider"
       }
     ]
   },

@@ -2,42 +2,26 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "title": "Decision Plugin Configuration",
-  "description": "Configuration contract for typed model decisions through OpenRouter Decisions / System One API.",
-  "required": ["model"],
+  "description": "Saved Decision plugin settings. The default model and provider come from the AI Models decision/default profile.",
   "properties": {
+    "provider": {
+      "type": "string",
+      "enum": ["openai", "openrouter"],
+      "description": "Provider for an explicit model override."
+    },
     "model": {
       "type": "string",
-      "description": "OpenRouter model identifier for typed decisions (e.g., deepseek/deepseek-v4.1-flash or typesafe/jev-1.13)."
+      "description": "Optional model override selected through AI Models."
     },
-    "endpoint": {
+    "credentialSource": {
       "type": "string",
-      "format": "uri",
-      "default": "https://openrouter.ai/api/alpha/decisions",
-      "description": "Primary Decisions API endpoint URL."
+      "enum": ["dedicated", "openrouter"],
+      "description": "Select DECISION_MODEL_API_KEY or OPENROUTER_API_KEY for OpenRouter. If omitted, try the dedicated key when present, followed by OPENROUTER_API_KEY on official endpoints."
     },
-    "fallback_endpoint": {
+    "credential": {
       "type": "string",
-      "format": "uri",
-      "default": "https://openrouter.ai/api/v1/systemone",
-      "description": "Fallback System One API endpoint URL."
-    },
-    "timeout_ms": {
-      "type": "integer",
-      "minimum": 1000,
-      "maximum": 60000,
-      "default": 10000,
-      "description": "Request timeout in milliseconds."
-    },
-    "cost_ceiling_usd": {
-      "type": "number",
-      "minimum": 0,
-      "default": 0.01,
-      "description": "Maximum allowed cost per decision invocation in USD."
-    },
-    "key_ref": {
-      "type": "string",
-      "default": "DEVELOPER_OPENROUTER_API_KEY",
-      "description": "Reference key identifier within Total Recall secrets store."
+      "pattern": "^([A-Z][A-Z0-9_]*)?$",
+      "description": "Optional explicit Auth key name for either provider. OpenAI defaults to OPENAI_API_KEY."
     }
   }
 }

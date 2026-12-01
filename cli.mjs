@@ -9,6 +9,7 @@ import { hasAuthSecret, readAuthSecret } from './auth-client.mjs';
 import { requestDecision, decisionEndpoint, DEFAULT_ENDPOINT, FALLBACK_ENDPOINT, DEFAULT_TIMEOUT_MS, DECISION_PROVIDERS, OPENAI_DECISIONS_ENDPOINT } from './src/client.mjs';
 import { applyGates } from './src/gates.mjs';
 import { validateQuestionSet, parseQuestionSet, recordDecisionEvent, readDecisionEvents, hashState, providerDecisionEvent, fallbackDecisionEvent } from './src/store.mjs';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -17,32 +18,72 @@ import { parseArgs } from 'node:util';
 const CREDENTIAL = 'DECISION_MODEL_API_KEY';
 const OPENROUTER_CREDENTIAL = 'OPENROUTER_API_KEY';
 const OPENAI_CREDENTIAL = 'OPENAI_API_KEY';
+const DEFAULT_PROFILE = 'decision/default';
+const PROFILE_SETUP = 'total-recall ai-models profile set --app decision --use default --provider openrouter --model <model-id>';
 const VERSION = JSON.parse(fs.readFileSync(new URL('./plugin.json', import.meta.url), 'utf8')).version;
+
+class ConfigurationError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+}
+
+function defaultTarget() {
+  const binary = process.env.TOTAL_RECALL_BIN || 'total-recall';
+  const command = ['ai-models', 'profile', 'get', '--app', 'decision', '--use', 'default', '--json'];
+  const script = binary.endsWith('.mjs');
+  const result = spawnSync(script ? process.execPath : binary, script ? [binary, ...command] : command, {
+    encoding: 'utf8', timeout: 10000, maxBuffer: 1024 * 1024,
+  });
+  let body;
+  try { body = JSON.parse(result.stdout); } catch { /* Diagnose from the safe contract below. */ }
+  const target = body?.profile?.primary;
+  if (!result.error && result.status === 0 && body?.ok === true && typeof target?.model === 'string'
+      && target.model.trim() && DECISION_PROVIDERS.includes(target.provider)) return target;
+  if (!result.error && body?.ok === false && body.error?.code === 'not_found') {
+    throw new ConfigurationError('profile_missing', `No model configured. Create the ${DEFAULT_PROFILE} profile with: ${PROFILE_SETUP}`);
+  }
+  if (body?.ok === true) {
+    throw new ConfigurationError('profile_invalid', `The ${DEFAULT_PROFILE} profile must have an OpenAI or OpenRouter primary model. Update it with: ${PROFILE_SETUP}`);
+  }
+  throw new ConfigurationError('profile_unavailable', `Could not read the ${DEFAULT_PROFILE} profile. Check: total-recall ai-models profile get --app decision --use default`);
+}
+
+function credentialName(name) {
+  const credential = name.trim();
+  if (!/^[A-Z][A-Z0-9_]*$/.test(credential)) throw new ConfigurationError('credential_invalid', 'Invalid credential name');
+  return credential;
+}
 
 function resolveConfig(options) {
   const saved = JSON.parse(process.env.TR_PLUGIN_CONFIG || '{}');
-  const model = (options.model || saved.model || process.env.DECISION_MODEL || '').trim();
-  const provider = (options.provider || saved.provider || process.env.DECISION_PROVIDER || 'openrouter').trim();
-  if (!DECISION_PROVIDERS.includes(provider)) throw new Error(`Decision provider must be ${DECISION_PROVIDERS.join(' or ')}`);
+  const explicitModel = (options.model || saved.model || process.env.DECISION_MODEL || '').trim();
+  const target = explicitModel ? null : defaultTarget();
+  const model = explicitModel || target.model;
+  const provider = target?.provider || (options.provider || saved.provider || process.env.DECISION_PROVIDER || 'openrouter').trim();
+  if (!DECISION_PROVIDERS.includes(provider)) throw new ConfigurationError('provider_invalid', 'Decision provider must be openai or openrouter');
   const timeoutMs = Number(options.timeout || process.env.DECISION_TIMEOUT || DEFAULT_TIMEOUT_MS);
   if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 300_000) throw new Error('Invalid decision timeout');
+  const explicitCredential = options.credential || saved.credential || target?.credential;
+  const config = { provider, model, timeoutMs, profile: target ? DEFAULT_PROFILE : null };
   if (provider === 'openai') {
     if (options.endpoint) throw new Error('The OpenAI provider uses its documented endpoint only');
-    // The caller names its own app credential (e.g. PORTFOLIO_OPENAI_API_KEY); never a value.
-    const credential = (options.credential || saved.credential || OPENAI_CREDENTIAL).trim();
-    if (!/^[A-Z][A-Z0-9_]*$/.test(credential)) throw new Error('Invalid credential name');
-    return { provider, model, endpoint: OPENAI_DECISIONS_ENDPOINT, timeoutMs, credential };
+    return { ...config, endpoint: OPENAI_DECISIONS_ENDPOINT, credentials: [credentialName(explicitCredential || OPENAI_CREDENTIAL)] };
   }
   const approved = decisionEndpoint(process.env.DECISION_ENDPOINT || DEFAULT_ENDPOINT).href;
   const endpoint = decisionEndpoint(options.endpoint || approved).href;
   if (endpoint !== approved && !(approved === DEFAULT_ENDPOINT && endpoint === FALLBACK_ENDPOINT)) {
     throw new Error('Decision endpoint override is outside the configured provider');
   }
-  const credential = saved.credentialSource === 'openrouter' ? OPENROUTER_CREDENTIAL : CREDENTIAL;
-  if (credential === OPENROUTER_CREDENTIAL && endpoint !== DEFAULT_ENDPOINT && endpoint !== FALLBACK_ENDPOINT) {
-    throw new Error('The OpenRouter credential is only available to the official Decisions endpoint');
+  const official = endpoint === DEFAULT_ENDPOINT || endpoint === FALLBACK_ENDPOINT;
+  const credentials = explicitCredential ? [credentialName(explicitCredential)]
+    : saved.credentialSource === 'openrouter' ? [OPENROUTER_CREDENTIAL]
+      : saved.credentialSource === 'dedicated' || !official ? [CREDENTIAL] : [CREDENTIAL, OPENROUTER_CREDENTIAL];
+  if (!official && credentials.includes(OPENROUTER_CREDENTIAL)) {
+    throw new ConfigurationError('credential_endpoint', 'The OpenRouter credential is only available to the official Decisions endpoint');
   }
-  return { provider, model, endpoint, timeoutMs, credential };
+  return { ...config, endpoint, credentials };
 }
 
 async function authCredential(key, presenceOnly = false) {
@@ -54,6 +95,24 @@ async function authCredential(key, presenceOnly = false) {
   if (presenceOnly) return (await listSecretsMeta(brain)).some(row => row.key === key && row.set === true);
   const result = await getSecret(brain, key, { actor: 'decision', action: 'use' });
   return result.found ? result.value : '';
+}
+
+async function configuredCredential(config, presenceOnly = false) {
+  try {
+    for (const name of config.credentials) {
+      const value = await authCredential(name, presenceOnly);
+      if (value) return value;
+    }
+  } catch {
+    throw new ConfigurationError('auth_unavailable', 'Could not read the configured Decision credential from Auth');
+  }
+  return presenceOnly ? false : '';
+}
+
+async function requireCredential(config) {
+  const value = await configuredCredential(config);
+  if (!value) throw new ConfigurationError('credential_missing', `No ${config.credentials.join(' or ')} found in Auth`);
+  return value;
 }
 
 function resolveVaultDir() {
@@ -106,8 +165,8 @@ function parseJsonArg(raw) {
   return null;
 }
 
-function fail(msg, json, code) {
-  if (json) console.log(JSON.stringify({ ok: false, error: msg }));
+function fail(msg, json, code, errorCode) {
+  if (json) console.log(JSON.stringify({ ok: false, error: msg, ...(errorCode ? { error_code: errorCode } : {}) }));
   else console.error('Error: ' + msg);
   process.exitCode = code || 1;
 }
@@ -148,12 +207,13 @@ CMD.status = async (subArgs, opts) => {
   const vaultDir = resolveVaultDir();
   const sets = listQuestionSets();
   let hasKey = null;
-  try { hasKey = await authCredential(config.credential, true); } catch { /* unavailable metadata is distinct from a missing key */ }
+  try { hasKey = await configuredCredential(config, true); } catch { /* unavailable metadata is distinct from a missing key */ }
   const keySrc = hasKey ? 'auth' : null;
-  const out = { plugin: 'decision', version: VERSION, configured: !!config.model, model: config.model || null, endpoint: config.endpoint, vault_dir: vaultDir, has_key: hasKey, key_source: keySrc, question_sets: sets.length, implemented_commands: Object.keys(CMD) };
+  const out = { plugin: 'decision', version: VERSION, configured: true, model: config.model, provider: config.provider, profile: config.profile, endpoint: config.endpoint, vault_dir: vaultDir, has_key: hasKey, key_source: keySrc, question_sets: sets.length, implemented_commands: Object.keys(CMD) };
   if (opts.json) return console.log(JSON.stringify(out));
   console.log('Decision Plugin Status\n───────────────────────');
-  console.log('  Model:       ' + (out.model || '(not configured)'));
+  console.log('  Model:       ' + out.model);
+  if (out.profile) console.log('  Profile:     ' + out.profile);
   console.log('  Endpoint:    ' + out.endpoint);
   console.log('  API Key:     ' + (hasKey ? 'listed in auth' : hasKey === false ? 'not found' : 'metadata unavailable'));
   console.log('  Vault:       ' + vaultDir);
@@ -162,7 +222,6 @@ CMD.status = async (subArgs, opts) => {
 };
 
 CMD.run = async (subArgs, opts) => {
-  const config = resolveConfig(opts);
   const sidx = subArgs.indexOf('--state');
   const qidx = subArgs.indexOf('--questions');
   const setIdx = subArgs.indexOf('--set');
@@ -185,9 +244,8 @@ CMD.run = async (subArgs, opts) => {
   }
   if (!questions || typeof questions !== 'object' || Array.isArray(questions) || !Object.keys(questions).length || Object.values(questions).some(question => !question || !['choice', 'noul', 'score'].includes(question.type))) return fail('Supply a non-empty map of typed questions with --questions or --set', opts.json, 1);
   if (typeof state !== 'object' || Array.isArray(state)) return fail('State must be a JSON object', opts.json, 1);
-  if (!config.model) return fail('No model configured. Set DECISION_MODEL or pass --model.', opts.json, 2);
-  const apiKey = await authCredential(config.credential);
-  if (!apiKey) return fail(`No ${config.credential} found in Auth`, opts.json, 2);
+  const config = resolveConfig(opts);
+  const apiKey = await requireCredential(config);
   const decision = await requestDecision({ provider: config.provider, apiKey, model: config.model, state, questions, endpoint: config.endpoint, timeoutMs: config.timeoutMs });
   if (!decision) {
     if (set && set.fallback) {
@@ -221,7 +279,7 @@ CMD.run = async (subArgs, opts) => {
       }
       return;
     }
-    return fail('Decision request failed or timed out', opts.json, 3);
+    return fail('Decision request failed or timed out', opts.json, 3, 'provider_failed');
   }
   const gates = set ? set.gates : {};
   const gated = applyGates(decision, gates);
@@ -325,18 +383,17 @@ CMD.log = async (subArgs, opts) => {
 CMD.test = async (subArgs, opts) => {
   const json = opts.json;
   const config = resolveConfig(opts);
-  if (!config.model) return fail('No model configured. Set DECISION_MODEL or pass --model.', json, 2);
-  const apiKey = await authCredential(config.credential);
-  if (!apiKey) return fail(`No ${config.credential} found in Auth`, json, 2);
+  const apiKey = await requireCredential(config);
   const decision = await requestDecision({
+    provider: config.provider,
     apiKey,
     model: config.model,
     endpoint: config.endpoint,
     timeoutMs: config.timeoutMs,
-    state: { purpose: 'Smoke test decision probe' },
-    questions: { system_ready: { type: 'noul', instructions: 'Is this system operational and ready to process requests?' } },
+    state: { readiness: 'The service passed all health checks and is ready to process requests.' },
+    questions: { system_ready: { type: 'noul', instructions: 'Does the health report say the service is ready to process requests?' } },
   });
-  if (!decision) return fail('Decision request failed or timed out', json, 3);
+  if (!decision) return fail('Decision request failed or timed out', json, 3, 'provider_failed');
   const gated = applyGates(decision, { system_ready: 0.70 });
   const ready = gated.act && decision.noul('system_ready');
   const out = { ok: ready, ready, confidence: decision.confidence('system_ready'), act: gated.act, model: decision.modelVersion, endpoint: decision.endpointUsed, latency_ms: decision.latencyMs, cost_usd: decision.cost };
@@ -363,11 +420,11 @@ Subcommands:
 
 Options:
   --json                   Output structured JSON results
-  --model <id>             Model identifier (defaults to DECISION_MODEL)
+  --model <id>             Override the model from saved configuration, DECISION_MODEL or AI Models decision/default
   --endpoint <url>         Decision endpoint override
   --timeout <ms>           Decision timeout in milliseconds
   --provider <id>          openai (OpenAI Decisions API) or openrouter (default); never Anthropic or Google
-  --credential <NAME>      Auth key name for the openai provider (default OPENAI_API_KEY)
+  --credential <NAME>      Override the Auth key name for the selected provider
 `);
 };
 
@@ -393,7 +450,7 @@ export async function run(argv) {
   }
   if (!Object.hasOwn(CMD, sub)) return fail(`Unknown decision operation: ${sub}`, json, 2);
   try { await CMD[sub](subArgs, opts); }
-  catch (error) { return fail(error.message, json, 2); }
+  catch (error) { return fail(error.message, json, 2, error instanceof ConfigurationError ? error.code : undefined); }
 }
 
 export default run;

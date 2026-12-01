@@ -78,3 +78,11 @@ Declare and forward the optional argument. Keep the omitted argument behavior an
 3. Verify the request contract for Home and saved-page calls and reject incomplete named destinations before contacting the host. Run the owner suite and installed chunk coverage on the Mac mini.
 
 4. PW-30. Author a targeted workflow audit block, verify its installed owner contract, add it to Global Brain, and verify live Decision publication and exact revision readback.
+
+## Default typed decisions
+
+1. Implement the AI Models profile lookup and Auth credential selection at the Decision CLI entry point. Keep explicit model and provider handling and cover the missing-profile message and exit code.
+2. Align manifest, schema, README and owner skill. Inspect the actual OpenRouter response and prove both live call shapes using the shared Auth key.
+3. Run the full owner gate and white-label and manifest checks, verify the Git proposal together with the Git owner, then bump, tag, push and refresh the shared install.
+
+Run the staged source in an isolated directory with `npm ci` so test imports prove they can bind the pinned host without a neighboring checkout.

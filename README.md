@@ -68,7 +68,18 @@ The plugin writes decision events through the native SSSS state service and vali
 
 ## Install in Total Recall
 
-Install with `total-recall plugin install <git URL of this repository>`. Set an explicit `DECISION_MODEL` or pass `--model`. Store `DECISION_MODEL_API_KEY` through the host Auth owner. Configure `DECISION_ENDPOINT` for a compatible HTTPS endpoint. `decision run` may call that provider and writes a native decision event. `decision test` makes a live provider call. The plugin manifest declares a Total Recall integration.
+Install with `total-recall plugin install <git URL of this repository>`. Select the current Jev Decisions model from [OpenRouter's Jev guide](https://openrouter.ai/docs/guides/community/jev) and save it in AI Models. Read the model and key availability with `total-recall decision status`.
+
+```sh
+total-recall ai-models profile set --app decision --use default --provider openrouter --model <model-id>
+total-recall decision test --json
+```
+
+Decision uses `--model`, the saved model, or `DECISION_MODEL` before reading the primary target of `decision/default`. The profile supplies both model and provider. A missing required profile exits 2 with the setup command.
+
+Credentials are Auth key names. `--credential`, a saved `credential`, or the selected profile's credential takes precedence. For OpenRouter, an existing `DECISION_MODEL_API_KEY` is used before the default `OPENROUTER_API_KEY`. Saved `credentialSource` can select `dedicated` or `openrouter` explicitly. The shared key is restricted to official OpenRouter endpoints. OpenAI defaults to `OPENAI_API_KEY`.
+
+Use the dashboard's plugin settings or `total-recall api plugins configuration-put decision --data '{"values":{"credentialSource":"openrouter"}}'` to save settings. This replaces the saved values. Use `configuration-get` to read the current settings before replacing them. `decision run` writes a native decision event, and `decision test` makes a live provider call.
 
 The [Decision project tracker](docs/projects/in-progress/DECISION_PLUGIN/DECISION_PLUGIN_PROJECT_TRACKER.md) tracks native SSSS persistence, manifest effects, abstention behavior, and remaining client and composer scope.
 

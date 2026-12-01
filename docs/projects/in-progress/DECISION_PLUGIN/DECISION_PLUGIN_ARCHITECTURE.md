@@ -122,3 +122,11 @@ Decision forwards the selector to the authenticated host as `brainId`. The host 
 The existing CLI handler accepts the named destination as two optional string flags and requires both with an explicit brain. It forwards them as `pageId` and `pageTitle` in the existing authenticated compose request. The host owns ID and title validation, persistence, authorization and link construction.
 
 PW-30. Retain the contextual Decision path and reuse the authorized workspace pool and saved page store. The Creator may place explicitly ordered blocks through the host when the operator specifies an exact layout.
+
+## Default typed decisions
+
+The installed host resolves the plugin, reads `system/plugins/decision.md` through `readPluginRecord()`, and serializes the `configuration` field into `TR_PLUGIN_CONFIG` in `src/core/plugin-runner.mjs`. Dashboard Settings and the existing `total-recall api plugins configuration-put decision --data '{"values":{...}}'` command use the authenticated host route. The route validates manifest field types and options, persists through `patchPluginRecord()` and emits a settings event. This existing CLI writer avoids a second store or Decision command.
+
+The Decision CLI calls the AI Models `profile get` command for the primary target only when the explicit model chain is empty. Profile storage belongs to the global AI Models plugin. The profile provider travels with its model. Credential selection uses explicit Auth names first, then the source selection or a compatible legacy key, then the provider default. Keep OpenRouter's shared credential restricted to official OpenRouter endpoints. The exported request client keeps its explicit caller contract.
+
+When the standalone adapter discovers an installed host, resolve its exported native storage module to find the package root. Keep the package-name and file checks before binding.

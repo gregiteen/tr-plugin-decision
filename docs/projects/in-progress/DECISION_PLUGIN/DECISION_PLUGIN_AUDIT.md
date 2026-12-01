@@ -6,6 +6,14 @@ timestamp: 2026-09-30T00:00:00Z
 tags: [project-management, audit, total-recall, plugins, decision, jev]
 ---
 
+
+## Default typed decisions (2026-12-01)
+
+On the Mac mini, Decision 0.4.0 showed no model and no key. The live smoke command failed during configuration. Auth listed `OPENROUTER_API_KEY`, with no `DECISION_MODEL_API_KEY`, and AI Models reported `not_found` for `decision/default`. The standard OpenRouter catalog search for Jev returned `typesafe/jev-router`. OpenRouter describes that product as a chat router and documents `typesafe/jev-1.14` for typed Decisions. The Decision baseline passed 64 tests. Jobs resolves its own `portfolio-site/screening` target and calls the exported client with explicit provider, model and Auth-resolved key. [Decisions API](https://openrouter.ai/docs/guides/features/decisions) · [Jev guide](https://openrouter.ai/docs/guides/community/jev) · [Jev Router](https://openrouter.ai/typesafe/jev-router)
+
+The release white-label scan found one pre-existing repository-specific example in the shipped registry description. Generalize the example without changing the registry contract.
+
+An isolated copy of the staged release failed 10 tests before assertions. The storage adapter asks Node to resolve the host’s unexported `package.json`. The ordinary Mac mini checkout passed by finding a sibling host checkout. The pinned host exports the storage module itself.
 # DECISION_PLUGIN — Audit
 
 > **Project Prefix**: `DECISION_PLUGIN`

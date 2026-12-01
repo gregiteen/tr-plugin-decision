@@ -254,7 +254,7 @@ test('CLI status --json returns valid JSON', async () => {
   const origLog = console.log;
   console.log = (msg) => { output += msg; };
   try {
-    await run(['node', 'cli.mjs', 'decision', 'status', '--json']);
+    await run(['node', 'cli.mjs', 'decision', 'status', '--model', 'fixture-model', '--json']);
     const parsed = JSON.parse(output);
     assert.equal(parsed.plugin, 'decision');
     assert.ok(Array.isArray(parsed.implemented_commands));
