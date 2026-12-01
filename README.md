@@ -4,6 +4,26 @@ White-label Total Recall decision plugin: typed decisions (choice, yes/no, score
 
 Status: source tests cover canonical question parsing, recursive state hashing and native SSSS decision records. Provider and consumer acceptance is tracked in `docs/projects/`.
 
+## Quick start
+
+Run these commands with the installed Total Recall CLI. Prepare a typed question set for a configured provider.
+
+### First workflow
+
+```sh
+total-recall decision sets validate docs/projects/in-progress/DECISION_QUICKSTART/decision-example.md --json
+```
+
+Read the validity result for a synthetic decision question set. `ok: true` confirms the local question-set validation. [Synthetic question set](docs/projects/in-progress/DECISION_QUICKSTART/decision-example.md).
+
+[Local CLI screenshot](docs/projects/in-progress/DECISION_QUICKSTART/quickstart.png) · [Project tracker](docs/projects/in-progress/DECISION_QUICKSTART/DECISION_QUICKSTART_PROJECT_TRACKER.md)
+
+### Practical workflow
+
+After validating the example, install only your reviewed question set through your normal SSSS authoring workflow. When a provider and model are authorized, run `total-recall decision run --set SET_ID --state '{"message":"Example task"}' --json` with your registered set ID. Inspect `act` and `outcome`. An exit of 4 represents abstention or deterministic fallback. A provider failure with no fallback exits 3.
+
+Validation reads the specified file and uses neither provider nor credentials. `run` can transmit its inputs to the selected provider and write a native decision record. An accepted schema does not establish provider readiness.
+
 ## CLI Commands
 
 ```bash
