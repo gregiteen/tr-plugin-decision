@@ -3,7 +3,7 @@ const setup = 'total-recall ai-models profile set --app decision --use default -
 // Stable failure codes emitted by decision run. Git resolves these to fixed text.
 const messages = {
   profile_missing: `No model configured. Create the decision/default profile with: ${setup}`,
-  profile_invalid: `The decision/default profile must have an OpenAI or OpenRouter primary model. Update it with: ${setup}`,
+  profile_invalid: `The decision/default profile must have an OpenAI or OpenRouter model. Update it with: ${setup}`,
   profile_unavailable: 'Could not read the decision/default profile. Check: total-recall ai-models profile get --app decision --use default',
   config_invalid: 'Invalid saved Decision configuration',
   credential_missing: 'No configured Decision credential found in Auth',

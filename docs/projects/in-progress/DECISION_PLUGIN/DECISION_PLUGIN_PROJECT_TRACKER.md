@@ -149,6 +149,9 @@ Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD 
 - [x] Extend the Decision compose CLI and SSSS block for a named page in an explicit brain.
 - [x] Verify the named and legacy CLI requests plus owner test and chunk coverage.
 
+- [x] D-DEFAULT-6. Implement and test the ordered Decision profile chain.
+- [ ] D-DEFAULT-7. Release and verify on the Mac mini and cloud node.
+
 ### Action Log
 
 | Timestamp (UTC) | Agent | Action | Outcome | Evidence |
@@ -165,6 +168,9 @@ Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD 
 - [x] Declare a `connections` runtime module that reports status, authentication method and last checked time from the decision ledger only.
 - [x] Verify real ledger receipts through the host validator, with no network, credential read or write.
 
+- [x] D-DEFAULT-6. Implement and test the ordered Decision profile chain.
+- [ ] D-DEFAULT-7. Release and verify on the Mac mini and cloud node.
+
 ### Action Log
 
 | Timestamp (UTC) | Agent | Action | Outcome | Evidence |
@@ -177,6 +183,11 @@ Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD 
 - [x] D-DEFAULT-1. Reproduce the failure and confirm the host configuration path.
 - [x] D-DEFAULT-2. Implement AI Models and Auth resolution with explicit caller coverage.
 - [x] D-DEFAULT-3. Verify live Jev, the full tests and gates, and the released install.
+- [x] D-DEFAULT-4. Share default configuration with the exported client and verify explicit callers.
+- [x] D-DEFAULT-5. Provide safe Decision run diagnostics and verify Decision 0.4.2 after installation.
+
+- [x] D-DEFAULT-6. Implement and test the ordered Decision profile chain.
+- [ ] D-DEFAULT-7. Release and verify on the Mac mini and cloud node.
 
 ### Action Log
 
@@ -190,3 +201,6 @@ Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD 
 | 2026-12-01T08:50Z | Codex | Verified Decision 0.4.1 from GitHub in the Mac mini shared plugin folder | Origin’s `main` and annotated `v0.4.1` tag resolve to `2b23b2efac997259c99c2da30b662847c76c00a1`. Installed code hashes match. Status listed the `decision/default` model and Auth key. OpenRouter served `typesafe/jev-1.14-20261014` through the alpha Decisions endpoint. Smoke confidence 0.98, 318 ms, USD 0.000012558. Paired call yes probability 0.82, billing confidence 1.00, 356 ms, USD 0.00001491. An isolated absent-profile run exited 2 and named the setup command. | `total-recall git ls-remote`, `total-recall plugin info decision`, `decision status`, `decision test --json`, `decision run --json` |
 | 2026-12-01T08:56Z | Codex | Audited the exported client and CLI failure paths | D-DEFAULT-4 and D-DEFAULT-5 started. The installed model-less client returned null with no fetch. Invalid timeout exited 2 without an owner code. Shared configuration, fixed failure codes, explicit caller tests and installed proof are planned in the five project files. | `src/client.mjs`, `cli.mjs`, installed client and CLI |
 | 2026-12-01T09:02Z | Codex | Validated the staged Decision 0.4.2 release | The clean source passed all 75 tests, its configured full gate, plugin-check, SSSS conformance, the white-label scan, package contents, and an isolated manifest install. OpenRouter answered a direct exported call with no model or key options using `typesafe/jev-1.14-20261014` at 0.99 confidence in 469 ms. Both owners agree on all 23 fixed failure codes. | `npm test`, `total-recall code-quality run --tier full`, `total-recall plugin install`, direct client probe |
+| 2026-12-01T09:05Z | Codex | Verified shared Decision 0.4.2 after release | Origin main and v0.4.2 both resolve to `6ccccb5a9ae0b740e2f8b80b9b7b6ed8bea0a6a9`. The shared Git install matches the commit. Status showed `decision/default` and the Auth key. The CLI smoke returned confidence 0.98 in 296 ms at USD 0.000012558. The host-loaded exported client used no model or key arguments and returned yes at 0.79 probability and billing at 1.00 confidence in 304 ms at USD 0.00001449, on `typesafe/jev-1.14-20261014` via the OpenRouter alpha Decisions endpoint. A controlled explicit OpenAI call used the supplied model, provider and fixture key. | `total-recall decision status`, `decision test --json`, installed runtime client, `total-recall git ls-remote` |
+| 2026-12-01T18:51Z | Codex | Audited and planned ordered Decision targets | The default resolver reads only the primary model. Recorded the SDK and CLI contract, cross-provider Auth handling, and two-node release checks. Reviewed the existing tracker update and matched Total Recall Brain 3.52.14 pin. | Five-file project, `src/config.mjs`, provider docs |
+| 2026-12-01T18:55Z | Codex | Verified Decision 0.4.3 on the Mac mini | The full gate passed all three checks with zero findings. All 82 tests passed, including CLI and SDK profile fallback, target-specific Auth and endpoints, chain exhaustion, and status. SSSS passed 17/17 CLI smoke checks and both 24/24 transports. A temporary isolated plugin install reported a valid 0.4.3 manifest. | Mac mini code-quality report and isolated plugin info |

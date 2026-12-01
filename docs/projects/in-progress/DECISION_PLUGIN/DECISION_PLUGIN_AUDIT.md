@@ -171,3 +171,7 @@ PW-30 installed follow-up. The existing six owner blocks bind all six operations
 ## Exported Decision defaults and safe failure follow-up
 
 The released CLI resolves the default, but importing `runtime.modules.client` and omitting `model` returned `null` without a provider attempt. The exported explicit-target path is used by an existing screening consumer and takes its own provider, model, and Auth-resolved key. The CLI also reports some configuration and request failures without a code, including the reproduced `Invalid decision timeout` error. The OpenRouter Decisions and Jev documentation still describe the existing transport. [Decisions API](https://openrouter.ai/docs/guides/features/decisions) · [Jev](https://openrouter.ai/docs/guides/community/jev)
+
+## Decision profile fallback chain
+
+`src/config.mjs` selects only the primary AI Models target. The cloud host answered with its root profile and Auth store, while the Jobs service user had neither and made no provider request. The installed 0.4.2 baseline recorded 75 passing tests. The current tree also carries a matched Total Recall Brain dependency and lockfile bump to 3.52.14. The provider request and response contracts remain covered by the existing adapters. [OpenRouter Jev](https://openrouter.ai/docs/guides/community/jev) · [OpenAI Decisions](https://developers.openai.com/api/docs/guides/decisions)

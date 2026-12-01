@@ -30,7 +30,7 @@ export function decisionEndpoint(value) {
 }
 
 /**
- * Request typed decisions. An omitted model uses the CLI's model and Auth resolution.
+ * Request typed decisions. An omitted model uses the CLI's ordered model and Auth resolution.
  * An explicit model uses the caller's transport, provider and key.
  * Returns a Decision instance or null on failure.
  */
@@ -39,16 +39,43 @@ export async function requestDecision(options = {}) {
     if (!options.questions) return null;
     // Callers using the host's credentials may disable fallback or use the official fallback.
     if (options.fallbackEndpoint != null && options.fallbackEndpoint !== FALLBACK_ENDPOINT) return null;
-    const { resolveConfig, requireCredential } = await import('./config.mjs');
+    let decision;
     try {
-      const { provider, model, endpoint, timeoutMs, credentials } = resolveConfig({ ...options, timeout: options.timeoutMs });
-      const apiKey = await requireCredential({ credentials });
-      options = { ...options, provider, model, endpoint, timeoutMs, apiKey };
+      decision = await requestConfiguredDecision({ ...options, timeout: options.timeoutMs });
     } catch (error) {
-      if (error instanceof DecisionFailure) return null;
-      throw error;
+      if (!(error instanceof DecisionFailure)) throw error;
+      options.onFailure?.(error);
+      return null;
     }
+    if (!decision) options.onFailure?.(new DecisionFailure('provider_failed'));
+    return decision;
   }
+  return requestTarget(options);
+}
+
+export async function requestConfiguredDecision(options) {
+  const { resolveConfigs, requireCredential } = await import('./config.mjs');
+  let setupFailure;
+  let attempted = false;
+  for (const { config, error } of resolveConfigs(options)) {
+    let apiKey;
+    try {
+      if (error) throw error;
+      apiKey = await requireCredential(config);
+    } catch (failure) {
+      if (!(failure instanceof DecisionFailure)) throw failure;
+      setupFailure ??= failure;
+      continue;
+    }
+    attempted = true;
+    const decision = await requestTarget({ ...options, ...config, apiKey });
+    if (decision) return decision;
+  }
+  if (!attempted && setupFailure) throw setupFailure;
+  return null;
+}
+
+async function requestTarget(options) {
   const {
     apiKey,
     model,

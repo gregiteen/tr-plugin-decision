@@ -134,3 +134,7 @@ When the standalone adapter discovers an installed host, resolve its exported na
 ## Exported Decision defaults and safe failure follow-up
 
 Share configuration and Auth resolution between the CLI and the model-less client invocation. Keep the explicit transport dependency-free and load runtime configuration only for the default path. A caller without a model uses the selected Auth key. Constrain its fallback to the plugin-owned System One endpoint or no fallback. Use a fixed Decision-owned failure catalog for configuration, input, provider and ledger failures, keeping unexpected exceptions out of `decision run` diagnostics.
+
+## Decision profile fallback chain
+
+Share ordered model resolution and execution between the SDK and CLI. Resolve each target's endpoint and Auth credential before attempting it. If no request reaches a provider, report the first target's setup failure. If a credentialed request yields no answer and no later target answers, retain the provider failure and existing question-set fallback behavior. The SDK continues returning null for those failures and can report a safe reason to its caller.

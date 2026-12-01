@@ -21,7 +21,8 @@ appendFileSync(process.env.FIXTURE_CALLS, JSON.stringify(args) + '\\n');
 const keys = JSON.parse(process.env.FIXTURE_KEYS);
 if (args[0] === 'ai-models') {
   const primary = JSON.parse(process.env.FIXTURE_TARGET);
-  console.log(JSON.stringify(primary ? { ok: true, profile: { primary } }
+  const fallbacks = JSON.parse(process.env.FIXTURE_FALLBACKS);
+  console.log(JSON.stringify(primary ? { ok: true, profile: { primary, fallbacks } }
     : { ok: false, error: { code: 'not_found', message: 'no such profile' } }));
   process.exitCode = primary ? 0 : 1;
 } else if (args[2] === 'list') {
@@ -40,6 +41,8 @@ import { appendFileSync } from 'node:fs';
 globalThis.fetch = async (endpoint, { headers, body }) => {
   const { model } = JSON.parse(body);
   appendFileSync(process.env.FIXTURE_CALLS, JSON.stringify({ endpoint, model, auth: headers.Authorization }) + '\\n');
+  const status = JSON.parse(process.env.FIXTURE_STATUS)[model];
+  if (status) return { ok: false, status };
   const answers = endpoint === ${JSON.stringify(openai)}
     ? [{ name: 'system_ready', type: 'predicate', probability: 0.99 }]
     : { system_ready: { type: 'noul', noul: 0.99 } };
@@ -47,19 +50,22 @@ globalThis.fetch = async (endpoint, { headers, body }) => {
 };
 if (process.env.FIXTURE_CLIENT) {
   const { requestDecision } = await import(${JSON.stringify(client)});
+  let failure;
   const decision = await requestDecision({
     state: { ready: true },
     questions: { system_ready: { type: 'noul', instructions: 'Is the service ready?' } },
+    onFailure: error => { failure = error.code; },
     ...JSON.parse(process.env.FIXTURE_CLIENT),
   });
   console.log(JSON.stringify(decision && { model: decision.modelVersion, ready: decision.noul('system_ready') }));
+  if (failure) appendFileSync(process.env.FIXTURE_CALLS, JSON.stringify({ failure }) + '\\n');
 } else {
   await (await import(${JSON.stringify(cli)})).run(['node', 'total-recall', 'decision', ...process.argv.slice(1)]);
 }
 `;
   return ({
     args = ['test'], target = { provider: 'openrouter', model: 'profile-model' },
-    keys = ['OPENROUTER_API_KEY'], saved = {}, overrides = {}, clientOptions,
+    fallbacks = [], statuses = {}, keys = ['OPENROUTER_API_KEY'], saved = {}, overrides = {}, clientOptions,
   } = {}) => {
     fs.writeFileSync(calls, '');
     const env = {
@@ -68,6 +74,8 @@ if (process.env.FIXTURE_CLIENT) {
       TOTAL_RECALL_BIN: binary,
       TR_PLUGIN_CONFIG: JSON.stringify(saved),
       FIXTURE_TARGET: JSON.stringify(target),
+      FIXTURE_FALLBACKS: JSON.stringify(fallbacks),
+      FIXTURE_STATUS: JSON.stringify(statuses),
       FIXTURE_KEYS: JSON.stringify(keys),
       FIXTURE_CALLS: calls,
       ...(clientOptions ? { FIXTURE_CLIENT: JSON.stringify(clientOptions) } : {}),
@@ -150,7 +158,7 @@ test('the shared OpenRouter credential is confined to official endpoints', t => 
 test('explicit caller model, provider and credential bypass the default profile', t => {
   const result = fixture(t)({
     args: ['test', '--provider', 'openai', '--model', 'caller-model', '--credential', 'CALLER_KEY'],
-    target: null, keys: ['CALLER_KEY'],
+    target: null, fallbacks: [{ provider: 'openai', model: 'unused-model' }], keys: ['CALLER_KEY'],
     saved: { provider: 'openrouter', model: 'saved-model', credential: 'SAVED_KEY' },
     overrides: { DECISION_MODEL: 'environment-model' },
   });
@@ -198,10 +206,66 @@ test('the model-less exported client fails closed for missing configuration or a
   const run = fixture(t);
   const missing = run({ clientOptions: {}, target: null });
   assert.equal(missing.out, null);
-  assert.deepEqual(missing.calls, [profileArgs]);
+  assert.deepEqual(missing.calls, [profileArgs, { failure: 'profile_missing' }]);
   const custom = run({ clientOptions: { fallbackEndpoint: 'https://openrouter.ai/unapproved' } });
   assert.equal(custom.out, null);
   assert.deepEqual(custom.calls, []);
+});
+
+const chain = [
+  { provider: 'unsupported', model: 'ignored' },
+  { provider: 'openai', model: 'fallback-model', credential: 'FALLBACK_KEY' },
+];
+const primaryRequest = { endpoint: router, model: 'profile-model', auth: 'Bearer fixture-OPENROUTER_API_KEY' };
+const fallbackRequest = { endpoint: openai, model: 'fallback-model', auth: 'Bearer fixture-FALLBACK_KEY' };
+const typedQuestion = '{"system_ready":{"type":"noul","instructions":"Is it ready?"}}';
+
+for (const invocation of [{ args: ['test'] }, { args: ['run', '--questions', typedQuestion] }, { clientOptions: { fallbackEndpoint: null } }]) {
+  const name = invocation.args?.[0] || 'SDK';
+  test(name + ' tries supported targets in profile order and stops at the first answer', t => {
+    const run = fixture(t);
+    for (const [lookup, requests] of [
+      [{ keys: ['OPENROUTER_API_KEY', 'FALLBACK_KEY'] }, [primaryRequest]],
+      [{ keys: ['FALLBACK_KEY'] }, [fallbackRequest]],
+      [{ keys: ['OPENROUTER_API_KEY', 'FALLBACK_KEY'], statuses: { 'profile-model': 500 } }, [primaryRequest, fallbackRequest]],
+      [{ keys: ['FALLBACK_KEY'], overrides: { DECISION_ENDPOINT: 'http://invalid.example' } }, [fallbackRequest]],
+    ]) {
+      const result = run({ ...invocation, fallbacks: chain, ...lookup });
+      assert.equal(result.exit, 0);
+      assert.equal(result.out.model, requests.at(-1).model);
+      assert.deepEqual(result.calls.filter(call => call.endpoint), requests);
+      assert.equal(result.calls.filter(call => Array.isArray(call) && call[0] === 'ai-models').length, 1);
+    }
+  });
+
+  test(name + ' fails with the correct reason when the profile chain is exhausted', t => {
+    const run = fixture(t);
+    for (const [lookup, requests, code, exit] of [
+      [{ keys: [] }, [], 'credential_missing', 2],
+      [{ keys: ['OPENROUTER_API_KEY', 'FALLBACK_KEY'], statuses: { 'profile-model': 500, 'fallback-model': 500 } },
+        [primaryRequest, fallbackRequest], 'provider_failed', 3],
+    ]) {
+      const result = run({ ...invocation, fallbacks: chain, ...lookup });
+      assert.deepEqual(result.calls.filter(call => call.endpoint), requests);
+      if (invocation.clientOptions) {
+        assert.equal(result.out, null);
+        assert.deepEqual(result.calls.at(-1), { failure: code });
+      } else {
+        assert.equal(result.exit, exit);
+        assert.equal(result.out.error_code, code);
+      }
+    }
+  });
+}
+
+test('status shows supported profile targets in order and reports a credential on the fallback', t => {
+  const result = fixture(t)({ args: ['status'], fallbacks: chain, keys: ['FALLBACK_KEY'] });
+  assert.equal(result.exit, 0);
+  assert.equal(result.out.has_key, true);
+  assert.deepEqual(result.out.profile_chain, [
+    { provider: 'openrouter', model: 'profile-model', endpoint: router, has_key: false },
+    { provider: 'openai', model: 'fallback-model', endpoint: openai, has_key: true },
+  ]);
 });
 
 test('run emits safe owner codes for bad timeouts, URLs, input and saved configuration', t => {

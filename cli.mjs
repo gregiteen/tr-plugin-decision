@@ -5,8 +5,8 @@
  * Subcommands: status, run, compose, sets (list|show|validate), log, test
  * Exit codes: 0 ok, 1 usage, 2 not configured, 3 API failure, 4 abstained
  */
-import { requestDecision } from './src/client.mjs';
-import { resolveConfig, configuredCredential, requireCredential } from './src/config.mjs';
+import { requestConfiguredDecision } from './src/client.mjs';
+import { resolveConfigs, configuredCredential } from './src/config.mjs';
 import { DecisionFailure } from './src/failures.mjs';
 import { applyGates } from './src/gates.mjs';
 import { validateQuestionSet, parseQuestionSet, recordDecisionEvent, readDecisionEvents, hashState, providerDecisionEvent, fallbackDecisionEvent } from './src/store.mjs';
@@ -115,17 +115,31 @@ CMD.compose = async (subArgs, opts) => {
 };
 
 CMD.status = async (subArgs, opts) => {
-  const config = resolveConfig(opts);
+  const targets = [...resolveConfigs(opts)];
+  const selected = targets.find(target => target.config);
+  if (!selected) throw targets[0].error;
+  const profileChain = await Promise.all(targets.map(async ({ config, error, provider, model }) => {
+    if (error) return { provider, model, error_code: error.code };
+    let hasKey = null;
+    try { hasKey = await configuredCredential(config, true); } catch { /* metadata unavailable */ }
+    return { provider, model, endpoint: config.endpoint, has_key: hasKey };
+  }));
+  const { config } = selected;
   const vaultDir = resolveVaultDir();
   const sets = listQuestionSets();
-  let hasKey = null;
-  try { hasKey = await configuredCredential(config, true); } catch { /* unavailable metadata is distinct from a missing key */ }
+  const hasKey = profileChain.some(target => target.has_key === true) ? true
+    : profileChain.some(target => target.has_key === null) ? null : false;
   const keySrc = hasKey ? 'auth' : null;
-  const out = { plugin: 'decision', version: VERSION, configured: true, model: config.model, provider: config.provider, profile: config.profile, endpoint: config.endpoint, vault_dir: vaultDir, has_key: hasKey, key_source: keySrc, question_sets: sets.length, implemented_commands: Object.keys(CMD) };
+  const out = { plugin: 'decision', version: VERSION, configured: true, model: config.model, provider: config.provider, profile: config.profile, profile_chain: config.profile ? profileChain : [], endpoint: config.endpoint, vault_dir: vaultDir, has_key: hasKey, key_source: keySrc, question_sets: sets.length, implemented_commands: Object.keys(CMD) };
   if (opts.json) return console.log(JSON.stringify(out));
   console.log('Decision Plugin Status\n───────────────────────');
   console.log('  Model:       ' + out.model);
-  if (out.profile) console.log('  Profile:     ' + out.profile);
+  if (out.profile) {
+    console.log('  Profile:     ' + out.profile);
+    for (const [index, target] of profileChain.entries()) {
+      console.log('    ' + (index + 1) + '. ' + target.provider + ':' + target.model + (target.error_code ? ' (' + target.error_code + ')' : ''));
+    }
+  }
   console.log('  Endpoint:    ' + out.endpoint);
   console.log('  API Key:     ' + (hasKey ? 'listed in auth' : hasKey === false ? 'not found' : 'metadata unavailable'));
   console.log('  Vault:       ' + vaultDir);
@@ -157,9 +171,7 @@ CMD.run = async (subArgs, opts) => {
   }
   if (!questions || typeof questions !== 'object' || Array.isArray(questions) || !Object.keys(questions).length || Object.values(questions).some(question => !question || !['choice', 'noul', 'score'].includes(question.type))) return failDecision('questions_invalid', opts.json, 1);
   if (typeof state !== 'object' || Array.isArray(state)) return failDecision('state_invalid', opts.json, 1);
-  const config = resolveConfig(opts);
-  const apiKey = await requireCredential(config);
-  const decision = await requestDecision({ provider: config.provider, apiKey, model: config.model, state, questions, endpoint: config.endpoint, timeoutMs: config.timeoutMs });
+  const decision = await requestConfiguredDecision({ ...opts, state, questions });
   if (!decision) {
     if (set && set.fallback) {
       const fallbackAnswers = Object.fromEntries(Object.keys(questions).map(k => [k, {
@@ -295,14 +307,8 @@ CMD.log = async (subArgs, opts) => {
 
 CMD.test = async (subArgs, opts) => {
   const json = opts.json;
-  const config = resolveConfig(opts);
-  const apiKey = await requireCredential(config);
-  const decision = await requestDecision({
-    provider: config.provider,
-    apiKey,
-    model: config.model,
-    endpoint: config.endpoint,
-    timeoutMs: config.timeoutMs,
+  const decision = await requestConfiguredDecision({
+    ...opts,
     state: { readiness: 'The service passed all health checks and is ready to process requests.' },
     questions: { system_ready: { type: 'noul', instructions: 'Does the health report say the service is ready to process requests?' } },
   });
@@ -322,13 +328,13 @@ Decision Plugin — Total Recall
 Usage: total-recall decision <subcommand> [options]
 
 Subcommands:
-  status                   Display configuration and health
+  status                   Display configuration, profile target order and health
   run [options]            Run a typed decision (--state <json>, --questions <json>, or --set <id>)
   compose --plugin <id> --intent <request> [--brain <id>]  Publish a plugin Home view
     Add --page <id> and --title <title> with --brain <id> to publish a saved page.
   sets <list|show|validate> Manage decision question sets
   log [options]            Inspect recorded decision events (--set, --since, --limit)
-  test [options]           Live smoke test against configured model (--model)
+  test [options]           Live smoke test against the configured target or profile chain
   help                     Show this help reference
 
 Options:
@@ -338,6 +344,9 @@ Options:
   --timeout <ms>           Decision timeout in milliseconds
   --provider <id>          openai (OpenAI Decisions API) or openrouter (default); never Anthropic or Google
   --credential <NAME>      Override the Auth key name for the selected provider
+
+Without target overrides, run and test try AI Models decision/default in order
+until a provider answers. Each target uses its own provider, endpoint and Auth key.
 `);
 };
 

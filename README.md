@@ -71,15 +71,15 @@ The plugin writes decision events through the native SSSS state service and vali
 Install with `total-recall plugin install <git URL of this repository>`. Select the current Jev Decisions model from [OpenRouter's Jev guide](https://openrouter.ai/docs/guides/community/jev) and save it in AI Models. Read the model and key availability with `total-recall decision status`.
 
 ```sh
-total-recall ai-models profile set --app decision --use default --provider openrouter --model <model-id>
+total-recall ai-models profile set --app decision --use default --provider openrouter --model <model-id> --fallback openai:<model-id>
 total-recall decision test --json
 ```
 
-Decision uses `--model`, the saved model, or `DECISION_MODEL` before reading the primary target of `decision/default`. The profile supplies both model and provider. A missing required profile exits 2 with the setup command.
+Decision uses `--model`, the saved model, or `DECISION_MODEL` before reading `decision/default`. The default path tries the primary and then supported fallback targets in profile order. Each target supplies its model and provider and resolves its endpoint and Auth credential. Unavailable targets are skipped, and the first typed answer wins. `decision status --json` lists the ordered `profile_chain`. A missing required profile exits 2 with the setup command.
 
-The exported `requestDecision({ state, questions })` uses the same default resolution and Auth credential. A caller can instead supply its own `model`, `provider`, and `apiKey`. Both forms return `null` if a decision is unavailable.
+Apps call `requestDecision({ state, questions })` to use the plugin-owned profile. The explicit SDK form accepts a caller-supplied `model`, `provider`, and `apiKey` for existing integrations. Both forms return `null` when a decision is unavailable. The model-less form can report a final configuration or provider failure through `onFailure(error)` with its Decision error code.
 
-Credentials are Auth key names. `--credential`, a saved `credential`, or the selected profile's credential takes precedence. For OpenRouter, an existing `DECISION_MODEL_API_KEY` is used before the default `OPENROUTER_API_KEY`. Saved `credentialSource` can select `dedicated` or `openrouter` explicitly. The shared key is restricted to official OpenRouter endpoints. OpenAI defaults to `OPENAI_API_KEY`.
+Credentials are Auth key names. `--credential` or a saved `credential` takes precedence for the selected target. Each fallback uses its declared credential or the provider's key resolution. For OpenRouter, an existing `DECISION_MODEL_API_KEY` is used before the default `OPENROUTER_API_KEY`. Saved `credentialSource` can select `dedicated` or `openrouter` explicitly. The shared key is restricted to official OpenRouter endpoints. OpenAI defaults to `OPENAI_API_KEY`.
 
 Use the dashboard's plugin settings or `total-recall api plugins configuration-put decision --data '{"values":{"credentialSource":"openrouter"}}'` to save settings. This replaces the saved values. Use `configuration-get` to read the current settings before replacing them. `decision run` writes a native decision event, and `decision test` makes a live provider call.
 

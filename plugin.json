@@ -2,7 +2,7 @@
   "$schema": "https://github.com/gregiteen/total-recall/blob/main/metadata.plugin.schema.json",
   "id": "decision",
   "name": "Decisions",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Typed decisions (choice, yes/no, score) on the OpenAI Decisions API or OpenRouter, with confidence gates, fallbacks and SSSS decision records.",
   "author": "Total Recall contributors",
   "license": "MIT",
@@ -82,12 +82,12 @@
     "subcommands": [
       {
         "name": "status",
-        "description": "Show plugin configuration and status",
+        "description": "Show plugin configuration, ordered profile targets and status",
         "effect": "read"
       },
       {
         "name": "run",
-        "description": "Run a decision with --state <json>, --questions <json|file>, or --set <set-id>; --provider openai|openrouter, --credential <NAME>",
+        "description": "Run a typed decision with --questions <json|file> or --set <set-id>; defaults to the decision/default profile chain",
         "effect": "write"
       },
       {
@@ -141,7 +141,7 @@
       },
       {
         "name": "test",
-        "description": "Live smoke test against the configured model",
+        "description": "Live smoke test against an explicit model or the configured profile chain",
         "effect": "write"
       }
     ]

@@ -124,3 +124,9 @@ PW-30. Prove an agent can author an additional relevant SSSS block, make it elig
 ## Exported Decision defaults and safe failure follow-up
 
 D-DEFAULT-4. An exported `requestDecision` call that omits the model resolves the same configuration, AI Models primary, and Auth credential as the CLI. Explicit model, provider, API key, and transport options retain their behavior. D-DEFAULT-5. Every recognized failure reachable through `decision run` gets a safe code and diagnostic. Unexpected run errors get a fixed message.
+
+## Decision profile fallback chain
+
+D-DEFAULT-6. Default SDK and CLI inference try supported `decision/default` targets in profile order and return the first typed answer. Status lists the chain. Explicit targeting, setup diagnostics, and CLI exit codes retain their existing behavior.
+
+D-DEFAULT-7. Release a matching manifest and package version, then install, configure, and verify the release on the Mac mini and cloud node.

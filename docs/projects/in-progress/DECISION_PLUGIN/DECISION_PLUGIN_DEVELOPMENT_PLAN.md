@@ -90,3 +90,9 @@ Run the staged source in an isolated directory with `npm ci` so test imports pro
 ## Exported Decision defaults and safe failure follow-up
 
 Move CLI configuration and Auth resolution into a shared module. Have a model-less exported client use it, retaining the existing null-on-unavailable client contract. Give the run path a closed list of safe failure codes. Cover shared defaults, explicit caller behavior, and coded errors, then run the full Mac mini gate and verify the installed runtime module and CLI.
+
+## Decision profile fallback chain
+
+1. Read the ordered supported AI Models targets and use one executor for default CLI and SDK inference.
+2. Exercise primary success, missing credentials, rejected configuration, HTTP failure, exhausted chains, and explicit targeting with the offline CLI fixture. Update the status, help, README, and shipped skill.
+3. Run the Mac mini gates, release the plugin, and verify the installed versions, ordered profiles, and live smoke results on both nodes.

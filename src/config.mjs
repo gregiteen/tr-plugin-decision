@@ -10,7 +10,7 @@ const OPENROUTER_CREDENTIAL = 'OPENROUTER_API_KEY';
 const OPENAI_CREDENTIAL = 'OPENAI_API_KEY';
 const DEFAULT_PROFILE = 'decision/default';
 
-function defaultTarget() {
+function defaultTargets() {
   const binary = process.env.TOTAL_RECALL_BIN || 'total-recall';
   const command = ['ai-models', 'profile', 'get', '--app', 'decision', '--use', 'default', '--json'];
   const script = binary.endsWith('.mjs');
@@ -19,9 +19,12 @@ function defaultTarget() {
   });
   let body;
   try { body = JSON.parse(result.stdout); } catch { /* Use a fixed diagnostic below. */ }
-  const target = body?.profile?.primary;
-  if (!result.error && result.status === 0 && body?.ok === true && typeof target?.model === 'string'
-      && target.model.trim() && DECISION_PROVIDERS.includes(target.provider)) return target;
+  if (!result.error && result.status === 0 && body?.ok === true) {
+    const { primary, fallbacks } = body.profile || {};
+    const targets = [primary, ...(Array.isArray(fallbacks) ? fallbacks : [])].filter(target =>
+      typeof target?.model === 'string' && target.model.trim() && DECISION_PROVIDERS.includes(target.provider));
+    if (targets.length) return targets;
+  }
   if (!result.error && body?.ok === false && body.error?.code === 'not_found') throw new DecisionFailure('profile_missing');
   if (body?.ok === true) throw new DecisionFailure('profile_invalid');
   throw new DecisionFailure('profile_unavailable');
@@ -51,20 +54,36 @@ function configuredEndpoint(value) {
   catch { throw new DecisionFailure('endpoint_invalid'); }
 }
 
-export function resolveConfig(options) {
+export function* resolveConfigs(options) {
   const saved = savedConfig();
   const explicitModel = (options.model || saved.model || process.env.DECISION_MODEL || '').trim();
-  const target = explicitModel ? null : defaultTarget();
-  const model = explicitModel || target.model;
-  const provider = target?.provider || (options.provider || saved.provider || process.env.DECISION_PROVIDER || 'openrouter').trim();
+  const targets = explicitModel ? [null] : defaultTargets();
+  const explicitTarget = options.provider || options.credential || options.endpoint;
+  for (const [index, target] of (explicitTarget ? targets.slice(0, 1) : targets).entries()) {
+    const provider = target?.provider || (options.provider || saved.provider || process.env.DECISION_PROVIDER || 'openrouter').trim();
+    const model = explicitModel || target.model;
+    const identity = { provider, model, profile: target ? DEFAULT_PROFILE : null };
+    const primary = index === 0;
+    try {
+      yield { ...identity, config: targetConfig(identity, options, {
+        credential: (primary && (options.credential || saved.credential)) || target?.credential,
+        credentialSource: saved.credentialSource,
+      }) };
+    } catch (error) {
+      if (!(error instanceof DecisionFailure)) throw error;
+      yield { ...identity, error };
+    }
+  }
+}
+
+function targetConfig(config, options, { credential, credentialSource }) {
+  const { provider } = config;
   if (!DECISION_PROVIDERS.includes(provider)) throw new DecisionFailure('provider_invalid');
   const timeoutMs = Number(options.timeout ?? (process.env.DECISION_TIMEOUT || DEFAULT_TIMEOUT_MS));
   if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 300_000) throw new DecisionFailure('timeout_invalid');
-  const explicitCredential = options.credential || saved.credential || target?.credential;
-  const config = { provider, model, timeoutMs, profile: target ? DEFAULT_PROFILE : null };
   if (provider === 'openai') {
     if (options.endpoint) throw new DecisionFailure('openai_endpoint_override');
-    return { ...config, endpoint: OPENAI_DECISIONS_ENDPOINT, credentials: [credentialName(explicitCredential || OPENAI_CREDENTIAL)] };
+    return { ...config, timeoutMs, endpoint: OPENAI_DECISIONS_ENDPOINT, credentials: [credentialName(credential || OPENAI_CREDENTIAL)] };
   }
   const approved = configuredEndpoint(process.env.DECISION_ENDPOINT || DEFAULT_ENDPOINT);
   const endpoint = configuredEndpoint(options.endpoint || approved);
@@ -72,11 +91,11 @@ export function resolveConfig(options) {
     throw new DecisionFailure('endpoint_override');
   }
   const official = endpoint === DEFAULT_ENDPOINT || endpoint === FALLBACK_ENDPOINT;
-  const credentials = explicitCredential ? [credentialName(explicitCredential)]
-    : saved.credentialSource === 'openrouter' ? [OPENROUTER_CREDENTIAL]
-      : saved.credentialSource === 'dedicated' || !official ? [CREDENTIAL] : [CREDENTIAL, OPENROUTER_CREDENTIAL];
+  const credentials = credential ? [credentialName(credential)]
+    : credentialSource === 'openrouter' ? [OPENROUTER_CREDENTIAL]
+      : credentialSource === 'dedicated' || !official ? [CREDENTIAL] : [CREDENTIAL, OPENROUTER_CREDENTIAL];
   if (!official && credentials.includes(OPENROUTER_CREDENTIAL)) throw new DecisionFailure('credential_endpoint');
-  return { ...config, endpoint, credentials };
+  return { ...config, timeoutMs, endpoint, credentials };
 }
 
 async function authCredential(key, presenceOnly) {
