@@ -23,6 +23,8 @@ Decisions run on one of two providers, and nowhere else: never Anthropic, never 
   (lowest first). A refused question gets no answer.
 - `openrouter` (default): the [Jev Decisions endpoint](https://openrouter.ai/docs/guides/community/jev) on OpenRouter. Store the model and provider in the AI Models `decision/default` profile.
 
+A provider or provider endpoint is added here, in this plugin, so every caller gets it through the same profile and Auth resolution. Changing only a host app's local decision code does not add one.
+
 Apps decide through the plugin, never with provider code of their own: load the client with
 `loadPluginModule('decision', 'client')` from `total-recall-brain/src/core/plugin-runtime.mjs`
 and call `requestDecision({ state, questions })` to use the same ordered profile and Auth resolution as the CLI. It returns the first available
