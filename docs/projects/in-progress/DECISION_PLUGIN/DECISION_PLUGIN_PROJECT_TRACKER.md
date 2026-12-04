@@ -214,6 +214,7 @@ Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD 
 ## AI Models integration AIM-13 Action Log
 
 - [x] Verify the shared credit callback for both provider response handlers and the selected Auth key.
-- [ ] Verify the installed client against a live rejection.
+- [x] Verify the installed client against a live rejection.
 - 2026-12-04T21:36Z | Codex | Decision preflight passed and response paths reviewed. | Documented missing alert handoff in the five project files. |
 - 2026-12-04T21:43Z | Codex | Both provider handlers now forward credit failures through AI Models. The configured client preserves the actual Auth key name when the preferred key is absent. The existing SDK still receives the credential string from its existing resolver. | All three Mac mini gates passed with zero findings in `d6635b14-a9cb-4d1f-b26b-c1803aad6d9d`. Tests covered 402, depleted OpenAI credit, unrelated rate limits and successful fallback after reporting. |
+- 2026-12-04T21:47Z | Codex | Released Decision v0.4.5 from `2521437` and verified the installed client against a live personal-organization rejection. | Clean main gates passed in `04d55467-b3d8-4b1b-8890-dd615e212ae9`. The provider returned HTTP 429 `credit_balance_exhausted`. AI Models received `OPENAI_API_KEY` and reused the existing incident without another notice. |
