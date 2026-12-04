@@ -8,6 +8,14 @@ const messages = {
   config_invalid: 'Invalid saved Decision configuration',
   credential_missing: 'No configured Decision credential found in Auth',
   auth_unavailable: 'Could not read the configured Decision credential from Auth',
+  auth_store_uninitialized: 'The Auth credential store has not been initialized',
+  auth_store_unreadable: 'Could not read the Auth credential store',
+  auth_store_locked: 'The Auth credential store could not be unlocked',
+  auth_carrier_unavailable: 'The Auth credential carrier could not be read',
+  auth_store_format_refused: 'Auth refused the credential store format',
+  auth_store_decrypt_failed: 'Auth could not decrypt the credential store',
+  auth_audit_busy: 'The Auth credential audit store is busy',
+  auth_audit_unavailable: 'Auth could not record a credential audit entry',
   credential_invalid: 'Invalid credential name',
   credential_endpoint: 'The OpenRouter credential is only available to the official Decisions endpoint',
   provider_invalid: 'Decision provider must be openai or openrouter',
@@ -28,8 +36,9 @@ const messages = {
 };
 
 export class DecisionFailure extends Error {
-  constructor(code, message = messages[code]) {
+  constructor(code, message = messages[code], diagnostic) {
     super(message);
     this.code = code;
+    if (diagnostic) this.diagnostic = { code, ...diagnostic };
   }
 }

@@ -67,15 +67,15 @@ function parseJsonArg(raw) {
   return null;
 }
 
-function fail(msg, json, code, errorCode) {
-  if (json) console.log(JSON.stringify({ ok: false, error: msg, ...(errorCode ? { error_code: errorCode } : {}) }));
+function fail(msg, json, code, errorCode, diagnostic) {
+  if (json) console.log(JSON.stringify({ ok: false, error: msg, ...(errorCode ? { error_code: errorCode } : {}), ...(diagnostic ? { diagnostic } : {}) }));
   else console.error('Error: ' + msg);
   process.exitCode = code || 1;
 }
 
 function failDecision(reason, json, exitCode) {
   const error = reason instanceof DecisionFailure ? reason : new DecisionFailure(reason);
-  return fail(error.message, json, exitCode, error.code);
+  return fail(error.message, json, exitCode, error.code, error.diagnostic);
 }
 
 function recordOutcome(event) {

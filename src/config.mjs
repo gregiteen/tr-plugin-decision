@@ -99,30 +99,47 @@ function targetConfig(config, options, { credential, credentialSource }) {
 }
 
 async function authCredential(key, presenceOnly) {
-  if (!process.env.TR_PACKAGE_ROOT) return presenceOnly ? hasAuthSecret(key) : readAuthSecret(key);
-  const { loadPluginModule } = await import(pathToFileURL(path.join(process.env.TR_PACKAGE_ROOT, 'src/core/plugin-runtime.mjs')).href);
-  const { hostSecretsBrainDir } = await loadPluginModule('auth', 'host-secrets-store', { activeRequired: true });
-  const { listSecretsMeta, getSecret } = await loadPluginModule('auth', 'secrets-store', { activeRequired: true });
-  const brain = hostSecretsBrainDir();
-  if (presenceOnly) return (await listSecretsMeta(brain)).some(row => row.key === key && row.set === true);
-  const result = await getSecret(brain, key, { actor: 'decision', action: 'use' });
-  return result.found ? result.value : '';
+  let stage = 'auth_runtime';
+  try {
+    if (!process.env.TR_PACKAGE_ROOT) {
+      stage = 'credential_lookup';
+      return presenceOnly ? hasAuthSecret(key) : readAuthSecret(key);
+    }
+    const { loadPluginModule } = await import(pathToFileURL(path.join(process.env.TR_PACKAGE_ROOT, 'src/core/plugin-runtime.mjs')).href);
+    const { hostSecretsBrainDir } = await loadPluginModule('auth', 'host-secrets-store', { activeRequired: true });
+    const { listSecretsMeta, getSecret } = await loadPluginModule('auth', 'secrets-store', { activeRequired: true });
+    const brain = hostSecretsBrainDir();
+    stage = 'credential_lookup';
+    if (presenceOnly) return (await listSecretsMeta(brain, { requireReady: true })).some(row => row.key === key && row.set === true);
+    const result = await getSecret(brain, key, { actor: 'decision', action: 'use', requireReady: true });
+    return result.found ? result.value : '';
+  } catch (error) {
+    const code = error?.name === 'AuthStoreError' && Object.hasOwn(authStages, error.code) ? error.code : 'auth_unavailable';
+    throw new DecisionFailure(code, undefined, { stage: authStages[code] || stage, providerAttempted: false });
+  }
 }
 
+const authStages = {
+  auth_store_uninitialized: 'store_read',
+  auth_store_unreadable: 'store_read',
+  auth_store_locked: 'store_unlock',
+  auth_carrier_unavailable: 'store_unlock',
+  auth_store_format_refused: 'store_read',
+  auth_store_decrypt_failed: 'store_decrypt',
+  auth_audit_busy: 'credential_audit',
+  auth_audit_unavailable: 'credential_audit',
+};
+
 export async function configuredCredential(config, presenceOnly = false) {
-  try {
-    for (const name of config.credentials) {
-      const value = await authCredential(name, presenceOnly);
-      if (value) return value;
-    }
-  } catch {
-    throw new DecisionFailure('auth_unavailable');
+  for (const name of config.credentials) {
+    const value = await authCredential(name, presenceOnly);
+    if (value) return value;
   }
   return presenceOnly ? false : '';
 }
 
 export async function requireCredential(config) {
   const value = await configuredCredential(config);
-  if (!value) throw new DecisionFailure('credential_missing', `No ${config.credentials.join(' or ')} found in Auth`);
+  if (!value) throw new DecisionFailure('credential_missing', undefined, { stage: 'credential_lookup', providerAttempted: false });
   return value;
 }
