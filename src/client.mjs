@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { Decision } from './decision.mjs';
 import { DecisionFailure } from './failures.mjs';
 
@@ -54,21 +56,21 @@ export async function requestDecision(options = {}) {
 }
 
 export async function requestConfiguredDecision(options) {
-  const { resolveConfigs, requireCredential } = await import('./config.mjs');
+  const { resolveConfigs, requireCredentialBinding } = await import('./config.mjs');
   let setupFailure;
   let attempted = false;
   for (const { config, error } of resolveConfigs(options)) {
-    let apiKey;
+    let resolved;
     try {
       if (error) throw error;
-      apiKey = await requireCredential(config);
+      resolved = await requireCredentialBinding(config);
     } catch (failure) {
       if (!(failure instanceof DecisionFailure)) throw failure;
       setupFailure ??= failure;
       continue;
     }
     attempted = true;
-    const decision = await requestTarget({ ...options, ...config, apiKey });
+    const decision = await requestTarget({ ...options, ...config, ...resolved });
     if (decision) return decision;
   }
   if (!attempted && setupFailure) throw setupFailure;
@@ -86,12 +88,14 @@ async function requestTarget(options) {
     timeoutMs = DEFAULT_TIMEOUT_MS,
     fetchFn = globalThis.fetch,
     provider = 'openrouter',
+    credential = options.credentials?.length === 1 ? options.credentials[0] : undefined,
+    reportCreditError,
   } = options;
 
   if (!DECISION_PROVIDERS.includes(provider)) {
     throw new Error(`Unsupported decision provider "${provider}": decisions run on ${DECISION_PROVIDERS.join(' or ')} only`);
   }
-  if (provider === 'openai') return requestOpenAiDecision({ apiKey, model, state, questions, timeoutMs, fetchFn });
+  if (provider === 'openai') return requestOpenAiDecision({ apiKey, model, state, questions, timeoutMs, fetchFn, credential, reportCreditError });
   if (!apiKey || !model || !questions || typeof fetchFn !== 'function') {
     return null;
   }
@@ -134,6 +138,7 @@ async function requestTarget(options) {
 
       const latencyMs = Date.now() - start;
       if (!res.ok) {
+        await reportProviderFailure(res, { provider, credential, reportCreditError });
         return { ok: false, status: res.status };
       }
 
@@ -178,6 +183,31 @@ async function requestTarget(options) {
   }
 
   return new Decision(result.data, result.meta);
+}
+
+async function reportHostCreditError(details) {
+  const root = process.env.TR_PACKAGE_ROOT;
+  if (!root) return;
+  const { loadPluginModule } = await import(pathToFileURL(path.join(root, 'src/core/plugin-runtime.mjs')).href);
+  const { reportProviderCreditError } = await loadPluginModule('ai-models', 'credit-alerts', { activeRequired: true });
+  const report = await reportProviderCreditError(details);
+  if (!report.ok) throw new Error('Operator Alerts did not confirm delivery');
+}
+
+async function reportProviderFailure(response, { provider, credential, reportCreditError = reportHostCreditError }) {
+  if (provider === 'openrouter' && response.status !== 402) return;
+  if (provider === 'openai' && !credential) return;
+  let code;
+  try { code = (await response.json())?.error?.code; } catch { /* A 402 alone is sufficient. */ }
+  if (provider === 'openai' && code !== 'credit_balance_exhausted') return;
+  try {
+    await reportCreditError({
+      provider, status: response.status, credential, app: 'decision', use: 'default',
+      code: typeof code === 'string' && /^[\w-]{1,80}$/.test(code) ? code : undefined,
+    });
+  } catch {
+    console.warn('Decision could not deliver the provider credit alert through AI Models.');
+  }
 }
 
 function targetShouldFallback(status, badBody) {
@@ -358,7 +388,8 @@ export function fromOpenAiAnswers(json, questions = {}) {
   return { answers, usage: json?.usage, model: json?.model, provider: 'openai', id: json?.id };
 }
 
-export async function requestOpenAiDecision({ apiKey, model, state, questions, timeoutMs = DEFAULT_TIMEOUT_MS, fetchFn = globalThis.fetch } = {}) {
+export async function requestOpenAiDecision({ apiKey, model, state, questions, timeoutMs = DEFAULT_TIMEOUT_MS,
+  fetchFn = globalThis.fetch, credential, reportCreditError } = {}) {
   if (!apiKey || !model || !questions || typeof fetchFn !== 'function') return null;
   const body = JSON.stringify({ model, input: JSON.stringify(state || {}), questions: toOpenAiQuestions(questions) });
   const controller = new AbortController();
@@ -372,7 +403,10 @@ export async function requestOpenAiDecision({ apiKey, model, state, questions, t
       signal: controller.signal,
       redirect: 'error',
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      await reportProviderFailure(res, { provider: 'openai', credential, reportCreditError });
+      return null;
+    }
     const json = await res.json();
     const parsed = fromOpenAiAnswers(json, questions);
     if (!parsed) return null;

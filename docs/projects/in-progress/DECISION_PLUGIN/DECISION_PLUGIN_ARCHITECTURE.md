@@ -138,3 +138,7 @@ Share configuration and Auth resolution between the CLI and the model-less clien
 ## Decision profile fallback chain
 
 Share ordered model resolution and execution between the SDK and CLI. Resolve each target's endpoint and Auth credential before attempting it. If no request reaches a provider, report the first target's setup failure. If a credentialed request yields no answer and no later target answers, retain the provider failure and existing question-set fallback behavior. The SDK continues returning null for those failures and can report a safe reason to its caller.
+
+## AI Models integration AIM-13
+
+Pass the Auth credential name with the provider target and call the registered AI Models module at the shared response boundary. Pass status and the structured error code. Preserve the original provider failure when alert delivery fails.

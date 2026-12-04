@@ -276,3 +276,23 @@ test('a failed OpenAI request returns null; Anthropic and Google are not decisio
     await assert.rejects(requestDecision({ provider, apiKey: 'k', model: 'm', questions: jobQuestions, fetchFn: async () => ({ ok: true }) }), /Unsupported decision provider/);
   }
 });
+test('Decision reports only provider credit failures and passes the Auth reference', async () => {
+  const effects = [];
+  const reportCreditError = async (details) => { effects.push(details); };
+  const options = {
+    model: 'fixture-model', apiKey: 'fixture-secret', credential: 'APP_MODEL_KEY',
+    questions: { ready: { type: 'noul' } }, reportCreditError,
+  };
+  const errorResponse = (status, code) => async () => Response.json({ error: { code } }, { status });
+  for (const [provider, status, code] of [
+    ['openai', 429, 'rate_limit_exceeded'],
+    ['openai', 429, 'credit_balance_exhausted'],
+    ['openrouter', 402, 402],
+  ]) {
+    assert.equal(await requestDecision({ ...options, provider, fetchFn: errorResponse(status, code) }), null);
+  }
+  assert.deepEqual(effects, [
+    { provider: 'openai', status: 429, code: 'credit_balance_exhausted', credential: 'APP_MODEL_KEY', app: 'decision', use: 'default' },
+    { provider: 'openrouter', status: 402, code: undefined, credential: 'APP_MODEL_KEY', app: 'decision', use: 'default' },
+  ]);
+});

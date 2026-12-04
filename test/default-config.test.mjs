@@ -55,6 +55,7 @@ if (process.env.FIXTURE_CLIENT) {
     state: { ready: true },
     questions: { system_ready: { type: 'noul', instructions: 'Is the service ready?' } },
     onFailure: error => { failure = error.code; },
+    reportCreditError: details => appendFileSync(process.env.FIXTURE_CALLS, JSON.stringify({ alert: details }) + '\\n'),
     ...JSON.parse(process.env.FIXTURE_CLIENT),
   });
   console.log(JSON.stringify(decision && { model: decision.modelVersion, ready: decision.noul('system_ready') }));
@@ -189,6 +190,19 @@ test('the exported client uses the same default profile, provider and Auth crede
   const otherOwner = run({ clientOptions: {}, saved: { model: 'foreign-model', credential: 'FOREIGN_KEY' },
     overrides: { TR_PLUGIN_ID: 'another-owner' } });
   assert.deepEqual(otherOwner.calls, cli.calls);
+});
+
+test('the configured client reports the actual OpenRouter Auth fallback and keeps the provider chain', t => {
+  const result = fixture(t)({
+    clientOptions: {},
+    statuses: { 'profile-model': 402 },
+    fallbacks: [{ provider: 'openai', model: 'fallback-model', credential: 'FALLBACK_KEY' }],
+    keys: ['OPENROUTER_API_KEY', 'FALLBACK_KEY'],
+  });
+  assert.equal(result.out.model, 'fallback-model');
+  assert.deepEqual(result.calls.find(call => call.alert)?.alert, {
+    provider: 'openrouter', status: 402, credential: 'OPENROUTER_API_KEY', app: 'decision', use: 'default',
+  });
 });
 
 test('the exported client leaves an explicit model, provider and caller key in control', t => {

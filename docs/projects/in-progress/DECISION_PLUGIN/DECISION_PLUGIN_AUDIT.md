@@ -175,3 +175,7 @@ The released CLI resolves the default, but importing `runtime.modules.client` an
 ## Decision profile fallback chain
 
 `src/config.mjs` selects only the primary AI Models target. The cloud host answered with its root profile and Auth store, while the Jobs service user had neither and made no provider request. The installed 0.4.2 baseline recorded 75 passing tests. The current tree also carries a matched Total Recall Brain dependency and lockfile bump to 3.52.14. The provider request and response contracts remain covered by the existing adapters. [OpenRouter Jev](https://openrouter.ai/docs/guides/community/jev) · [OpenAI Decisions](https://developers.openai.com/api/docs/guides/decisions)
+
+## AI Models integration AIM-13
+
+`src/client.mjs` drops non-2xx response details on both provider paths, and `src/config.mjs` returns the Auth value without its name. AI Models owns credit incidents and Operator Alerts owns delivery. Verified provider semantics are recorded in the AI Models AIM-13 audit.

@@ -210,3 +210,10 @@ Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD 
 | 2026-12-03T07:32Z | Codex | Planned the owner’s skill correction under D-DEFAULT-1 and D-DEFAULT-6 | Rewrite the existing provider and model guidance, align the skill and plugin at `0.4.4`, and run the Mac mini suite against the pinned host in this checkout. The harness owns the commit. | Provider audit, PRD, architecture and development plan |
 | 2026-12-03T07:35Z | Codex | Verified the rewritten skill and patch version in this checkout | `npm test` passed all 82 tests with the pinned Total Recall host. The full Mac mini gate passed SSSS conformance, plugin compliance and the test suite with zero findings. The checkout CLI returned the configured profile order and `0.4.4`. The skill, manifest, package and both lockfile version fields agree. | Gate receipt `d1c07440-43f7-4565-9740-fb9cdd2256ba`, checkout CLI status, version check |
 | 2026-12-03T07:35Z | Codex | Prepared the checkout for the harness | The diff contains the shipped skill, version metadata and this tracker. The harness owns the commit and push. | `total-recall git diff --check`, `total-recall git unmerged` |
+
+## AI Models integration AIM-13 Action Log
+
+- [x] Verify the shared credit callback for both provider response handlers and the selected Auth key.
+- [ ] Verify the installed client against a live rejection.
+- 2026-12-04T21:36Z | Codex | Decision preflight passed and response paths reviewed. | Documented missing alert handoff in the five project files. |
+- 2026-12-04T21:43Z | Codex | Both provider handlers now forward credit failures through AI Models. The configured client preserves the actual Auth key name when the preferred key is absent. The existing SDK still receives the credential string from its existing resolver. | All three Mac mini gates passed with zero findings in `d6635b14-a9cb-4d1f-b26b-c1803aad6d9d`. Tests covered 402, depleted OpenAI credit, unrelated rate limits and successful fallback after reporting. |

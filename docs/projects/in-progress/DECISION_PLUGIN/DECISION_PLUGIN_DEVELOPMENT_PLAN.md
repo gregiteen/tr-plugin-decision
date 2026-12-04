@@ -96,3 +96,7 @@ Move CLI configuration and Auth resolution into a shared module. Have a model-le
 1. Read the ordered supported AI Models targets and use one executor for default CLI and SDK inference.
 2. Exercise primary success, missing credentials, rejected configuration, HTTP failure, exhausted chains, and explicit targeting with the offline CLI fixture. Update the status, help, README, and shipped skill.
 3. Run the Mac mini gates, release the plugin, and verify the installed versions, ordered profiles, and live smoke results on both nodes.
+
+## AI Models integration AIM-13
+
+Preserve the resolved credential label, add the in-process reporter to both response paths, test filtering and fallback, and run the Decision gates and release verification on the Mac mini.

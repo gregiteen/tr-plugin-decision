@@ -130,16 +130,24 @@ const authStages = {
   auth_audit_unavailable: 'credential_audit',
 };
 
-export async function configuredCredential(config, presenceOnly = false) {
+async function findCredential(config, presenceOnly) {
   for (const name of config.credentials) {
     const value = await authCredential(name, presenceOnly);
-    if (value) return value;
+    if (value) return { credential: name, apiKey: value };
   }
-  return presenceOnly ? false : '';
+  return null;
+}
+
+export async function configuredCredential(config, presenceOnly = false) {
+  return (await findCredential(config, presenceOnly))?.apiKey ?? (presenceOnly ? false : '');
+}
+
+export async function requireCredentialBinding(config) {
+  const resolved = await findCredential(config, false);
+  if (!resolved) throw new DecisionFailure('credential_missing', undefined, { stage: 'credential_lookup', providerAttempted: false });
+  return resolved;
 }
 
 export async function requireCredential(config) {
-  const value = await configuredCredential(config);
-  if (!value) throw new DecisionFailure('credential_missing', undefined, { stage: 'credential_lookup', providerAttempted: false });
-  return value;
+  return (await requireCredentialBinding(config)).apiKey;
 }

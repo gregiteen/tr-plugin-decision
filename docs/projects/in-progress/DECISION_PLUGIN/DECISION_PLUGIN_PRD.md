@@ -130,3 +130,7 @@ D-DEFAULT-4. An exported `requestDecision` call that omits the model resolves th
 D-DEFAULT-6. Default SDK and CLI inference try supported `decision/default` targets in profile order and return the first typed answer. Status lists the chain. Explicit targeting, setup diagnostics, and CLI exit codes retain their existing behavior.
 
 D-DEFAULT-7. Release a matching manifest and package version, then install, configure, and verify the release on the Mac mini and cloud node.
+
+## AI Models integration AIM-13
+
+Report live OpenRouter HTTP 402 and OpenAI `credit_balance_exhausted` responses with the selected Auth key name. Retain typed decision results, fallback behavior and existing public signatures.
