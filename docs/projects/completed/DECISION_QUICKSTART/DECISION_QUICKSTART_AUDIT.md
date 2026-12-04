@@ -1,7 +1,7 @@
 # DECISION_QUICKSTART — Audit
 
 > **Project Prefix**: `DECISION_QUICKSTART`
-> **Kanban State**: 🏗️ In Progress
+> **Kanban State**: ✅ Completed
 > **Author**: Codex
 > **Date**: 2026-11-21
 > **Audit Status**: Complete
@@ -23,7 +23,7 @@ Owner README, plugin manifest, command dispatch, and the quick-start paths below
 
 ## 3. Runtime surface
 
-`total-recall decision --help` is installed help. `total-recall decision sets validate docs/projects/in-progress/DECISION_QUICKSTART/decision-example.md --json` is the checked first workflow. Background jobs and live adapters are outside this documentation change.
+`total-recall decision --help` is installed help. `total-recall decision sets validate docs/projects/completed/DECISION_QUICKSTART/decision-example.md --json` is the checked first workflow. Background jobs and live adapters are outside this documentation change.
 
 ## 4. Data and state
 
@@ -61,7 +61,7 @@ Prepare a typed question set for a configured provider.
 
 | ID | Severity | Finding | Evidence | Impact | Disposition |
 | --- | --- | --- | --- | --- | --- |
-| A-001 | P1-high | First workflow lacked a single entry point and an expected result | Existing README and installed help | Operator cannot easily distinguish discovery from execution | Add the README quick start and local evidence |
+| A-001 | P1-high | First workflow lacked a single entry point and an expected result | Existing README and installed help | Operator cannot easily distinguish discovery from execution | Resolved by the README quick start and verified CLI evidence |
 
 ## 13. Impact on the requested change
 

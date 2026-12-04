@@ -10,15 +10,19 @@ Run these commands with the installed Total Recall CLI. Prepare a typed question
 
 ### First workflow
 
+Run the validation command from the root of this repository.
+
 ```sh
-total-recall decision sets validate docs/projects/in-progress/DECISION_QUICKSTART/decision-example.md --json
+total-recall decision sets validate docs/projects/completed/DECISION_QUICKSTART/decision-example.md --json
 ```
 
-Read the validity result for a synthetic decision question set. `ok: true` confirms the local question-set validation. [Synthetic question set](docs/projects/in-progress/DECISION_QUICKSTART/decision-example.md).
+Read the validity result for a synthetic decision question set. `ok: true` confirms the local question-set validation. [Synthetic question set](docs/projects/completed/DECISION_QUICKSTART/decision-example.md).
 
-[Local CLI screenshot](docs/projects/in-progress/DECISION_QUICKSTART/quickstart.png) · [Project tracker](docs/projects/in-progress/DECISION_QUICKSTART/DECISION_QUICKSTART_PROJECT_TRACKER.md)
+[Local CLI screenshot](docs/projects/completed/DECISION_QUICKSTART/quickstart.png) · [Project tracker](docs/projects/completed/DECISION_QUICKSTART/DECISION_QUICKSTART_PROJECT_TRACKER.md)
 
 ### Practical workflow
+
+Configure the `decision/default` profile and its Auth credential using the [installation instructions](#install-in-total-recall).
 
 After validating the example, install only your reviewed question set through your normal SSSS authoring workflow. When a provider and model are authorized, run `total-recall decision run --set SET_ID --state '{"message":"Example task"}' --json` with your registered set ID. Inspect `act` and `outcome`. An exit of 4 represents abstention or deterministic fallback. A provider failure with no fallback exits 3.
 

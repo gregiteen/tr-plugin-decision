@@ -1,7 +1,7 @@
 # DECISION_QUICKSTART — PRD
 
 > **Project Prefix**: `DECISION_QUICKSTART`
-> **Kanban State**: 🏗️ In Progress
+> **Kanban State**: ✅ Completed
 > **Author**: Codex
 > **Date**: 2026-11-21
 > **Based on audit**: DECISION_QUICKSTART_AUDIT.md (Complete, eebb216)
@@ -10,7 +10,7 @@
 
 ## Requirement
 
-A new operator can tell what Decision does, run `total-recall decision sets validate docs/projects/in-progress/DECISION_QUICKSTART/decision-example.md --json`, and understand the observed result.
+A new operator can tell what Decision does, run `total-recall decision sets validate docs/projects/completed/DECISION_QUICKSTART/decision-example.md --json`, and understand the observed result.
 
 ## Acceptance
 
