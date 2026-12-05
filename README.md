@@ -11,12 +11,12 @@ Run these commands with the installed Total Recall CLI. Prepare a typed question
 ### First workflow
 
 ```sh
-total-recall decision sets validate docs/projects/in-progress/DECISION_QUICKSTART/decision-example.md --json
+total-recall decision sets validate docs/projects/archived/DECISION_QUICKSTART/decision-example.md --json
 ```
 
-Read the validity result for a synthetic decision question set. `ok: true` confirms the local question-set validation. [Synthetic question set](docs/projects/in-progress/DECISION_QUICKSTART/decision-example.md).
+Read the validity result for a synthetic decision question set. `ok: true` confirms the local question-set validation. [Synthetic question set](docs/projects/archived/DECISION_QUICKSTART/decision-example.md).
 
-[Local CLI screenshot](docs/projects/in-progress/DECISION_QUICKSTART/quickstart.png) · [Project tracker](docs/projects/in-progress/DECISION_QUICKSTART/DECISION_QUICKSTART_PROJECT_TRACKER.md)
+[Local CLI screenshot](docs/projects/archived/DECISION_QUICKSTART/quickstart.png) · [Project tracker](docs/projects/archived/DECISION_QUICKSTART/DECISION_QUICKSTART_PROJECT_TRACKER.md)
 
 ### Practical workflow
 

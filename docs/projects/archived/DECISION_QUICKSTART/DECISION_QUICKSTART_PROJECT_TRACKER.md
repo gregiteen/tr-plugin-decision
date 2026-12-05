@@ -24,7 +24,7 @@
 
 - 2026-11-21: node --test test/ui-home-chunks.test.mjs — blocked: local @gregiteen/ssss-cli module missing.
 - 2026-11-21: Re-ran the checked first workflow successfully; validated all new relative links and the five project files.
-- 2026-11-21: `total-recall decision sets validate docs/projects/in-progress/DECISION_QUICKSTART/decision-example.md --json` exited 0. [Local CLI screenshot](quickstart.png).
+- 2026-11-21: `total-recall decision sets validate docs/projects/archived/DECISION_QUICKSTART/decision-example.md --json` exited 0. [Local CLI screenshot](quickstart.png).
 
 ## Action Log
 
