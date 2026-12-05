@@ -1,7 +1,7 @@
 ---
 type: architecture
 title: Architecture Overview
-description: The high-level architecture of the OpenRouter Decisions system, including the client API, decision processing, and store components.
+description: The high-level architecture of the Decision plugin, including target resolution, the provider client, gates and the ledger store.
 tags: [architecture, API, decision-making]
 sources:
   - id: openwiki-source-6e6e0516c7e2cc93dd718b69
@@ -26,80 +26,74 @@ verified:
 
 ## Overview
 
-`tr-plugin-decision` is a white-label Total Recall plugin that returns *typed* answers — a choice, a yes/no (`noul`), or a numeric `score` — from a remote decision model, applies confidence gates, falls back deterministically when the provider cannot answer, and records every outcome as a native SSSS decision event.
+`tr-plugin-decision` (version `0.4.5`) is a white-label Total Recall plugin that returns *typed* answers (a choice, a yes/no `noul`, or a numeric `score`) from a decision model on the OpenAI Decisions API or OpenRouter, applies confidence gates, falls back deterministically when no provider target can answer, and records every outcome as a native SSSS decision event.
 
-The runtime is small and layered. `cli.mjs` is the only entrypoint; it composes four focused modules:
+`cli.mjs` is the only entrypoint; it composes these modules:
 
-1. **CLI handler** (`cli.mjs`) — argument parsing, configuration resolution, credential lookup, orchestration and exit codes.
-2. **Provider client** (`src/client.mjs`) — request shaping, HTTP transport with timeout, and response translation for the OpenRouter and OpenAI Decisions APIs.
-3. **Gate evaluator** (`src/gates.mjs`) — per-question confidence thresholds that decide whether to act or abstain.
-4. **Question-set store** (`src/store.mjs`, `src/ssss-store.mjs`) — validation, serialization and parsing of `decision_questions` documents plus the append-only decision ledger.
+1. **CLI handler** ([cli.mjs](../../cli.mjs)): argument parsing, vault resolution, question-set loading, orchestration, output and exit codes.
+2. **Target and credential resolution** ([src/config.mjs](../../src/config.mjs)): turns options, saved config and the AI Models `decision/default` profile into an ordered list of provider targets and looks credentials up in Auth. See [Client and target resolution](client.md).
+3. **Provider client** ([src/client.mjs](../../src/client.mjs)): request shaping, HTTP transport with timeout, response translation and credit-failure reporting.
+4. **Failure catalogue** ([src/failures.mjs](../../src/failures.mjs)): `DecisionFailure` with stable codes ([Failure Codes](../operations/failure-codes.md)).
+5. **Gate evaluator** ([src/gates.mjs](../../src/gates.mjs)): per-question confidence thresholds that decide whether to act or abstain.
+6. **Question-set store** ([src/store.mjs](../../src/store.mjs), [src/ssss-store.mjs](../../src/ssss-store.mjs)): validation, parsing and serialization of `decision_questions` documents plus the append-only ledger.
 
-`src/decision.mjs` is not a processor of its own: it holds the `Decision` result container that the client constructs and the CLI, gate evaluator and ledger all read. The layout/UI composition path (`decision compose`) is a thin proxy into the Total Recall host API rather than a local component.
+[src/decision.mjs](../../src/decision.mjs) holds the `Decision` result container the client builds and the CLI, gates and ledger read. [src/connections.mjs](../../src/connections.mjs) is a read-only runtime module for the host Settings page. `decision compose` is a thin proxy into the host API (`POST /api/ui-chunks/compose`), not a local component.
 
 ## Main Components
 
 ### Provider client (`src/client.mjs`)
 
-The client is pure and zero-dependency apart from `Decision`. `requestDecision(options)` is the single entrypoint and dispatches by provider:
-
-- `openrouter` (default) POSTs to `DEFAULT_ENDPOINT` (`https://openrouter.ai/api/alpha/decisions`) with the documented body shape — `{ model, state, questions }`, no `messages`/`temperature`/`max_tokens`. A malformed body is answered with HTTP 400, so the request shape matters.
-- `openai` delegates to `requestOpenAiDecision`, which POSTs `{ model, input, questions }` to `OPENAI_DECISIONS_ENDPOINT` (`https://api.openai.com/v1/decisions`) and maps the plugin's own question format onto OpenAI's `predicate`/`choice`/`score` shapes via `toOpenAiQuestions`.
-- Any other provider name is rejected outright; decisions never run on Anthropic or Google.
-
-Transport behaviour: each attempt uses an `AbortController` with `timeoutMs` (default `DEFAULT_TIMEOUT_MS` = 30000) and `redirect: 'error'`, and records latency, model, cost and token counts into the `Decision` meta. If the primary OpenRouter attempt fails with a bad body or status 404/405/410/502, and the fallback endpoint shares the origin, one retry goes to `FALLBACK_ENDPOINT` (`https://openrouter.ai/api/v1/systemone`).
-
-`normalizeQuestions` reshapes plugin question definitions into the documented criteria shapes (`noul` → object with exactly `true`/`false`; `choice` → option-name map; `score` → ordered array lowest-first) and accepts a plain `criteria` string as `instructions`. `extractAnswers`/`fromOpenAiAnswers` do the reverse translation and are deliberately strict: an unrecognised type, a missing key, prose, truncated JSON or a refusal yields *no* answer for that question rather than a confident default, which lets the deterministic fallback run. A choice that was never offered is discarded.
+- `requestConfiguredDecision` walks the ordered targets from `resolveConfigs` and returns the first `Decision` a provider answers. `requestDecision` is the programmatic wrapper (no `model` means the same chain).
+- `openrouter` POSTs `{ model, state, questions }` to `https://openrouter.ai/api/alpha/decisions`; on a bad body or status 404/405/410/502 it retries once on `https://openrouter.ai/api/v1/systemone` when that shares the origin.
+- `openai` POSTs `{ model, input, questions }` to `https://api.openai.com/v1/decisions`, mapping questions to `predicate`/`choice`/`score` shapes.
+- Any other provider is rejected; decisions never run on Anthropic or Google. Each attempt uses an `AbortController` with `timeoutMs` (default 30000) and `redirect: 'error'`.
+- `normalizeQuestions` and `toOpenAiQuestions` shape questions; `extractAnswers` and `fromOpenAiAnswers` are strict: an unrecognised type, missing key, refusal, prose or an option never offered yields *no* answer for that question.
+- Credit-exhaustion failures are reported through AI Models ([Credit Alerts](../operations/credit-alerts.md)).
 
 ### Decision container (`src/decision.mjs`)
 
-`Decision` wraps a parsed `{ answers, usage, model, ... }` payload and exposes typed accessors — `choice(key)`, `score(key)`, `noul(key)`, `probability(key)` and `confidence(key)` — each with a caller-supplied default. `confidence` defaults to `1.0` when absent, and `probability` prefers a provider-reported probability, otherwise reconstructing it from the boolean and its confidence. It also carries run metadata: `modelVersion`, `latencyMs`, `cost`, `endpointUsed`, `inputTokens`.
+`Decision` wraps `{ answers, usage, model, ... }` and exposes `choice(key)`, `score(key)`, `noul(key)`, `probability(key)` and `confidence(key)` (default `1.0` when absent), plus `modelVersion`, `latencyMs`, `cost`, `endpointUsed` and `inputTokens`.
 
 ### Gate evaluator (`src/gates.mjs`)
 
-`applyGates(decision, gates)` compares each answered question's confidence against its threshold and returns `{ ok, act, evaluations }`. The threshold for a question key is `gates[key]` when present, otherwise the `gates['*']` default (0.7). `act` is true only when *every* answered question passes; a single miss makes the run abstain. Each evaluation records the value, confidence, threshold and its own `act` flag.
+`applyGates(decision, gates)` compares each answered question's confidence with `gates[key]`, else `gates['*']`, else `0.7`, and returns `{ ok, act, evaluations }`. `act` is true only when every answered question passes.
 
 ### Question-set store (`src/store.mjs`, `src/ssss-store.mjs`)
 
-`validateQuestionSet` enforces the `decision_questions` contract: required `type`, `id`, `questions`, `gates`, `fallback`, `owner`; `id` matching `^[a-z0-9_-]+$`; each question typed `choice`/`noul`/`score` with a string `criteria`; `choice` questions carrying at least two distinct non-empty `options`; gate thresholds in `[0, 1]`; and optional `record_state` (boolean) and `questions_sha256` (string). `parseQuestionSet` and `serializeQuestionSet` round-trip those documents as SSSS Markdown with strict YAML frontmatter.
+`validateQuestionSet` enforces the `decision_questions` contract (see [Decision Model](../concepts/decision-model.md)). `recordDecisionEvent` appends a `decision_made` record with a generated `event_id` and timestamp to `<vault>/.events/decisions.jsonl`, rejecting rows missing `decision_id`, `model` or `act`; `readDecisionEvents` filters by `set`, `since` and `limit` (default 100). `providerDecisionEvent` and `fallbackDecisionEvent` build the two row shapes. `hashState` is a recursive, key-sorted SHA-256 of the state.
 
-Persistence goes through the native host contract: `src/ssss-store.mjs` resolves `total-recall-brain`'s `src/core/plugin-state-store.mjs` (via `TR_PACKAGE_ROOT`, an installed dependency, a checkout, or the cwd) and refuses to bind anything whose package name is not `total-recall-brain`. `recordDecisionEvent` appends a `decision_made` record with a generated `event_id` and timestamp to `<vault>/.events/decisions.jsonl`, rejecting records missing `decision_id`, `model` or `act`; `readDecisionEvents` reads them back with `--set`, `--since` and `limit` filters. `providerDecisionEvent` and `fallbackDecisionEvent` are the two ledger row shapes — a provider-answered row carries the real model and `endpoint_used` (which the host connection report uses as its connected receipt), while a fallback row is marked `model: 'deterministic-fallback'`, `endpoint_used: 'fallback'`, `act: false`, zero cost and latency. `hashState` produces a recursive, key-sorted SHA-256 of the state object so the ledger can record which state produced a decision without storing raw content.
+`src/ssss-store.mjs` binds the host's `PluginStateStore` from `src/core/plugin-state-store.mjs`. It tries, in order, `TR_PACKAGE_ROOT`, a resolvable `total-recall-brain` dependency, a sibling `total-recall` checkout and the working directory, accepts only a package named `total-recall-brain`, and throws at import when none is found.
 
 ## Component relationships
 
-The CLI is the composition root. It resolves configuration and credentials, loads a question set (or inline `--questions`), calls the provider client, feeds the returned `Decision` through the gate evaluator, and writes the resulting ledger row through the store. The store never calls the provider and the client never touches the filesystem.
-
-<!-- openwiki: mermaid parse failed and this diagram was converted to a text fence so it does not break rendering. Fix the diagram source and restore the mermaid fence. Parser error: Heuristic: an unescaped angle bracket inside a label breaks rendering; rephrase the label. -->
 ```text
-graph TD
-    CLI["cli.mjs"] -->|resolveConfig / auth| Auth["Auth secret store"]
-    CLI -->|requestDecision| Client["src/client.mjs"]
-    Client -->|Decision| Container["src/decision.mjs"]
-    CLI -->|applyGates| Gates["src/gates.mjs"]
-    CLI -->|loadQuestionSet / recordDecisionEvent| Store["src/store.mjs"]
-    Store --> Native["ssss-store.mjs -> host PluginStateStore"]
-    Native --> Ledger[".events/decisions.jsonl"]
-    CLI -->|compose| HostApi["Host dashboard API"]
+cli.mjs -> src/config.mjs (resolveConfigs, credentials) -> ai-models profile / Auth
+cli.mjs -> src/client.mjs (requestConfiguredDecision) -> provider -> src/decision.mjs
+cli.mjs -> src/gates.mjs (applyGates)
+cli.mjs -> src/store.mjs (loadQuestionSet, recordDecisionEvent) -> src/ssss-store.mjs -> .events/decisions.jsonl
+cli.mjs -> host dashboard API (compose)
 ```
+
+The store never calls a provider; the client never touches the vault.
 
 ## Decision flow
 
-1. The CLI resolves provider, model, endpoint and credential name; an invalid provider, endpoint or timeout is rejected before any request.
-2. Questions come from `--set <id>` (validated `decision_questions` frontmatter) or from `--questions` JSON/file; state comes from `--state` or defaults to `{}`.
-3. The client posts to the provider with a timeout and translates the response into a `Decision`. Anything unrecognised counts as no answer.
-4. `applyGates` evaluates per-question confidence; the run `act`s only if all gates pass.
-5. The outcome is appended to the decision ledger: a provider row on success, or the fallback row when the request failed and the set declares a `fallback`.
-6. Results are printed as JSON (`--json`) or text, and the exit code reports the outcome.
+1. `run` parses options. `--set <id>` loads and validates a question set; otherwise `--questions` supplies inline JSON or a file; `--state` defaults to `{}`. Bad input fails with `question_set_missing`, `questions_json_invalid`, `state_json_invalid`, `questions_invalid` or `state_invalid` (exit 1).
+2. `requestConfiguredDecision` resolves targets and credentials, then tries each target in order.
+3. If a `Decision` returns, `applyGates` evaluates it and a provider row is appended to the ledger.
+4. If no target answered and the set declares `fallback`, a fallback row is appended and the run reports `outcome: fallback` (exit 4). Without a fallback the run fails `provider_failed` (exit 3).
+5. A ledger write failure raises `ledger_write_failed`.
 
-Exit codes are part of the contract: `0` success, `1` usage error, `2` not configured (missing model or credential), `3` provider failure with no fallback, `4` abstained or deterministic fallback applied. Callers should inspect `act` and `outcome` rather than assume an answer exists.
+Exit codes: `0` success, `1` usage error, `2` not configured or any other thrown failure, `3` provider failure with no fallback, `4` abstained or fallback applied. Inspect `act` and `outcome`, not only the exit status.
 
 ## Extension points and configuration
 
-- **Provider** — `DECISION_PROVIDERS` is `['openai', 'openrouter']`; adding one means extending the dispatch in `requestDecision` plus question/answer translation.
-- **Question sets** — new sets are plain `decision_questions` SSSS documents under `vault/decisions/<set-id>.md`; no code change is needed, and `decision sets validate` checks them.
-- **Credentials** — the OpenRouter path reads `DECISION_MODEL_API_KEY` (or `OPENROUTER_API_KEY` when the saved credential source is `openrouter`); the OpenAI path reads a caller-named Auth key defaulting to `OPENAI_API_KEY`. Secrets come from the host Auth owner, never from configuration files.
-- **Configuration** — `DECISION_MODEL`, `DECISION_PROVIDER`, `DECISION_ENDPOINT`, `DECISION_TIMEOUT`, `DECISION_VAULT` and host-injected `TR_PLUGIN_CONFIG`/`TR_PACKAGE_ROOT`. Endpoint overrides are constrained: an OpenRouter override must stay inside the configured provider, and the OpenAI provider refuses `--endpoint` entirely.
+- **Provider.** `DECISION_PROVIDERS` is `['openai', 'openrouter']`; adding one means extending `requestTarget`, `targetConfig` and the question and answer translation.
+- **Question sets.** Plain `decision_questions` documents under `vault/decisions/<set-id>.md`; `decision sets validate` checks them.
+- **Model routing.** The ordered primary and fallback targets live in the AI Models `decision/default` profile, not in this plugin.
+- **Credentials.** Auth only; see [Client and target resolution](client.md).
+- **Environment.** `DECISION_MODEL`, `DECISION_PROVIDER`, `DECISION_ENDPOINT`, `DECISION_TIMEOUT`, `DECISION_VAULT`, `TOTAL_RECALL_BIN`, and host-injected `TR_PLUGIN_CONFIG`, `TR_PLUGIN_ID` and `TR_PACKAGE_ROOT`.
 
 ## Failure semantics
 
-The plugin is designed to fail toward abstention rather than toward a confident default. A missing model or credential exits `2` without a request. A provider error, timeout, or unparseable body produces no `Decision`; with a set-level `fallback` the CLI records the deterministic fallback row and exits `4`, otherwise it exits `3`. A valid response whose confidences miss the gates also exits `4` and is labelled `abstained`. In all these cases `act` is false, so a consumer that checks it will not act on a guess.
+The plugin fails toward abstention rather than a confident default. Setup failures (no profile, no credential, Auth unavailable, invalid config) exit `2` and, when no target was attempted, no provider request is made. A provider error, timeout or unparseable body from every target produces no `Decision`; with a set-level `fallback` the CLI records the fallback row and exits `4`, otherwise exits `3`. A valid response whose confidences miss the gates exits `4` and is labelled `abstained`.

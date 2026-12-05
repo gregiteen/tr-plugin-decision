@@ -1,7 +1,7 @@
 ---
-type: API Documentation
+type: reference
 title: API Operations
-description: Documents the API interactions, including endpoints, request/response formats, and error handling for the Decisions API.
+description: Documents the provider endpoints, request and response formats, and error handling for the OpenRouter and OpenAI Decisions APIs.
 tags: [api, decisions, client]
 sources:
   - id: openwiki-source-ce55a6868a4a3b6feb2f13e2
@@ -14,14 +14,17 @@ verified:
 
 ## API Operations
 
-The Decisions API provides a structured way to request typed decisions from OpenRouter. This document covers the endpoints, request/response formats, and error handling mechanisms.
+The plugin requests typed decisions from two providers, OpenRouter and OpenAI. Sources: [src/client.mjs](../../src/client.mjs), [src/config.mjs](../../src/config.mjs).
 
 ### Endpoints
 
-- **Primary Endpoint**: `https://openrouter.ai/api/alpha/decisions`
-- **Fallback Endpoint**: `https://openrouter.ai/api/v1/systemone` (for clients already using the TypeSafe System One SDK)
+- **OpenRouter primary**: `https://openrouter.ai/api/alpha/decisions` (override with `DECISION_ENDPOINT`).
+- **OpenRouter fallback**: `https://openrouter.ai/api/v1/systemone` (TypeSafe System One path, same contract), used only when the primary is the default endpoint or shares the fallback's origin.
+- **OpenAI**: `https://api.openai.com/v1/decisions`; no override and no fallback.
 
-Both endpoints require HTTPS and reject requests with credentials, query parameters, or fragments.
+Endpoints must be HTTPS and are rejected if they carry credentials, a query or a fragment. Requests use `redirect: 'error'`.
+
+## OpenRouter
 
 ### Request Format
 
@@ -113,55 +116,56 @@ A successful response includes:
 }
 ```
 
+
 ### Error Handling
 
-- **400 Bad Request**: Malformed request payload.
-- **404 Not Found**: Endpoint not found (triggers fallback).
-- **405 Method Not Allowed**: Incorrect HTTP method (e.g., GET instead of POST).
-- **410 Gone**: Endpoint deprecated (triggers fallback).
-- **502 Bad Gateway**: Temporary failure (triggers fallback).
+- **Non-2xx or unusable body on the primary**: 404, 405, 410, 502 or a body with no valid answers triggers one retry on the fallback endpoint (`targetShouldFallback`). Other statuses end the attempt.
+- **402**: reported as a provider credit failure, see [Credit Alerts](credit-alerts.md).
+- **Network error, timeout or abort**: treated as no answer.
+- No answer from a target moves the run to the next profile target; when none answers, the CLI applies the set fallback or fails with `provider_failed` ([Failure Codes](failure-codes.md)).
+
+## OpenAI
+
+Request: `POST` `{ "model", "input", "questions": [...] }` with `Authorization: Bearer <key>`. `input` is the JSON-encoded state. Questions map as follows (`toOpenAiQuestions`):
+
+| Plugin type | OpenAI type | Fields |
+| --- | --- | --- |
+| `noul` | `predicate` | `name`, `instructions` |
+| `choice` | `choice` | `name`, `instructions`, `choices: [{ value, description? }]` from `criteria` or `options` |
+| `score` | `score` | `name`, `instructions`, `levels: [{ label, description? }]` from the ordered `criteria` array |
+
+`instructions` is the question's `instructions`, else its string `criteria`, else its name. Answers arrive as a list matched by `name`: a `predicate` needs a finite `probability` (`value = probability >= 0.5`, confidence is the larger of the probability and its complement), a `score` needs a finite `score` (clamped to the number of levels minus one), and a `choice` needs a non-empty `choice` that is one of the allowed values; `confidence` defaults to 1. Refusals, missing answers and mismatched types yield no answer for that question. The `Decision` reports `cost` `0` and token counts from `usage.input_tokens` and `usage.output_tokens`.
 
 ### Client Behavior
 
-The client (`src/client.mjs`) handles:
-
-1. **Request Validation**: Ensures required fields (`apiKey`, `model`, `questions`) are present.
-2. **Endpoint Validation**: Rejects insecure or malformed URLs.
-3. **Fallback Logic**: Retries on fallback endpoint for specific HTTP statuses (404, 405, 410, 502).
-4. **Response Parsing**: Extracts answers and normalizes them into a `Decision` object.
+1. **Request validation**: a missing `apiKey`, `model` or `questions` returns no decision.
+2. **Provider check**: any provider other than `openai` or `openrouter` throws.
+3. **Fallback logic**: OpenRouter only, for the statuses above.
+4. **Response parsing**: answers are normalised into a `Decision`; OpenRouter metadata records latency, endpoint used, model, `usage.cost` and token counts (`prompt_tokens`, `completion_tokens`).
+5. **Target order**: through the CLI, `requestConfiguredDecision` tries each target of the `decision/default` profile in order ([Client and target resolution](../architecture/client.md)).
 
 ### Example Usage
 
 ```javascript
-import { requestDecision } from './client.mjs';
+import { requestDecision } from './src/client.mjs';
 
 const decision = await requestDecision({
   apiKey: 'your-api-key',
-  model: 'typesafe/jev-1.14-20261014',
+  model: 'your-model-id',
   questions: {
-    is_bug: {
-      type: 'noul',
-      instructions: 'Is this a bug?',
-    },
-    team: {
-      type: 'choice',
-      options: ['payments', 'frontend'],
-    },
+    is_bug: { type: 'noul', instructions: 'Is this a bug?' },
+    team: { type: 'choice', options: ['payments', 'frontend'] },
   },
 });
 
 if (decision) {
-  console.log(decision.noul('is_bug')); // true/false
-  console.log(decision.choice('team')); // 'payments' or 'frontend'
+  console.log(decision.noul('is_bug'));
+  console.log(decision.choice('team'));
 }
 ```
 
+With a `model`, the call goes to a single target using the caller's key and provider (default `openrouter`); without one it uses the CLI's profile and Auth resolution.
+
 ### Testing
 
-Tests (`test/client.test.mjs`) verify:
-
-- Endpoint validation and fallback behavior.
-- Request/response parsing and normalization.
-- Error handling and edge cases (e.g., missing answers, mismatched types).
-
-For detailed test cases, refer to the test file.
+`test/client.test.mjs` covers endpoint validation, fallback behaviour, request and response parsing, mismatched types and missing answers, and credit reporting. `test/default-config.test.mjs` covers profile-chain resolution.

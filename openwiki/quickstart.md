@@ -32,7 +32,7 @@ verified:
 
 # Quickstart
 
-`tr-plugin-decision` is a white-label Total Recall plugin (`id: decision`, version `0.4.0`) that turns typed questions into gated decisions: it asks a remote System One decision model for a `choice`, a `noul` (yes/no) or a `score`, checks each answer against a confidence gate, falls back deterministically when the provider cannot answer, and appends every outcome to a native SSSS decision ledger.
+`tr-plugin-decision` is a white-label Total Recall plugin (`id: decision`, version `0.4.5`, [plugin.json](../plugin.json)) that turns typed questions into gated decisions: it asks a decision model on the OpenAI Decisions API or OpenRouter for a `choice`, a `noul` (yes/no) or a `score`, checks each answer against a confidence gate, falls back deterministically when no provider can answer, and appends every outcome to a native SSSS decision ledger.
 
 This page is a routing map for the rest of the wiki plus the shortest path to a working install.
 
@@ -41,24 +41,23 @@ This page is a routing map for the rest of the wiki plus the shortest path to a 
 | Area | Page | What it covers |
 | --- | --- | --- |
 | Architecture | [Architecture](architecture.md) | Index of the architecture pages |
-<!-- openwiki: broken internal link [../architecture/overview.md] file "../architecture/overview.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-| Architecture | [Overview](../architecture/overview.md) | Layered runtime: `cli.mjs`, provider client, gates, store/ledger |
-<!-- openwiki: broken internal link [../architecture/client.md] file "../architecture/client.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-| Architecture | [Client](../architecture/client.md) | Provider request shaping, transport, response translation |
-<!-- openwiki: broken internal link [../concepts/decision-model.md] file "../concepts/decision-model.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-| Concepts | [Decision Model](../concepts/decision-model.md) | Question sets, run path, gates, ledger, connection reporting |
-<!-- openwiki: broken internal link [../operations/api.md] file "../operations/api.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-| Operations | [API Operations](../operations/api.md) | Endpoints, request/response formats, error handling |
+| Architecture | [Overview](architecture/overview.md) | Layered runtime: `cli.mjs`, target resolution, provider client, gates, store and ledger |
+| Architecture | [Client](architecture/client.md) | `src/client.mjs`, `src/config.mjs`, `src/failures.mjs` and `auth-client.mjs` |
+| Concepts | [Decision Model](concepts/decision-model.md) | Question sets, run path, gates, ledger, connection reporting |
+| Operations | [API Operations](operations/api.md) | Provider endpoints, request and response formats, error handling |
+| Operations | [Credit Alerts](operations/credit-alerts.md) | How exhausted provider credit is reported through AI Models |
+| Operations | [Failure Codes](operations/failure-codes.md) | Stable `error_code` values and exit codes |
+| Workflows | [Run a Decision](workflows/run-a-decision.md) | Validate a set, run it, read the result and the log |
 
 ## What the plugin owns
 
-- A CLI command `decision` (handler `./cli.mjs`) with subcommands `status`, `run`, `sets`, `compose`, `log` and `test`.
-- Typed evaluation: `choice`, `noul` and `score` questions evaluated with per-outcome confidence gates and a declarative fallback.
+- A CLI command `decision` (handler `./cli.mjs`) with subcommands `status`, `run`, `sets`, `compose`, `log` and `test`, plus `help` ([cli.mjs:86-351](../cli.mjs)).
+- Typed evaluation: `choice`, `noul` and `score` questions evaluated with per-question confidence gates and a declarative fallback.
 - Storage: `decision_questions` SSSS documents under `vault/decisions/<set-id>.md` and an append-only decision ledger at `<vault>/.events/decisions.jsonl`.
-- A native Home element `tr-decision-home` (`ui/home.js`) and six portable SSSS UI blocks under `ui/chunks/`.
-- Connection reporting through a `connections` runtime module (`src/connections.mjs`) that the host Settings page reads.
+- A native Home element `tr-decision-home` (`ui/home.js`) and six portable SSSS UI blocks under `ui/chunks/` (`compose`, `log`, `run`, `sets`, `status`, `test`).
+- Connection reporting through the `connections` runtime module ([src/connections.mjs](../src/connections.mjs)) that the host Settings page reads.
 
-It owns no raw commands and reuses `total-recall auth secret`.
+It owns no raw commands; `plugin.json` reuses `total-recall auth secret` and `total-recall ai-models profile`.
 
 ## Install and configure
 
@@ -66,28 +65,34 @@ It owns no raw commands and reuses `total-recall auth secret`.
 total-recall plugin install <git URL of this repository>
 ```
 
-Then set the model and credentials through the host, not through files:
+The model comes from the AI Models `decision/default` profile unless you name one explicitly:
 
-- `DECISION_MODEL` (or `--model`) selects the decision model — required, otherwise `run` exits `2`.
-- `DECISION_MODEL_API_KEY` supplies OpenRouter inference; `OPENAI_API_KEY` (or a caller-named credential via `--credential`) is used by the `openai` provider. Both are stored by the host Auth owner.
-- `DECISION_ENDPOINT` points the OpenRouter provider at a compatible HTTPS endpoint; `DECISION_TIMEOUT` (default 30000 ms) bounds each attempt.
-- `DECISION_VAULT` overrides the vault directory (otherwise `./vault`, then `.agent/skills/total-recall/memory-vault`).
+```bash
+total-recall ai-models profile set --app decision --use default --provider openrouter --model <model-id>
+```
 
-`plugin.json` also exposes the same choices as configuration fields `provider` (`openrouter` default, or `openai`), `model`, `credentialSource` and `credential`.
+- With no explicit model, `run`, `test` and `status` read `total-recall ai-models profile get --app decision --use default --json` and try the primary target, then each fallback, in order ([src/config.mjs](../src/config.mjs)). A missing, invalid or unreadable profile fails with `profile_missing`, `profile_invalid` or `profile_unavailable` ([Failure Codes](operations/failure-codes.md)).
+- An explicit model (`--model`, the saved `model` field, or `DECISION_MODEL`) bypasses the profile and uses a single target.
+- Credentials live in Auth. OpenRouter reads `DECISION_MODEL_API_KEY`, then `OPENROUTER_API_KEY`; OpenAI reads `OPENAI_API_KEY`. `--credential <NAME>` or the saved `credential` field names a different Auth key.
+- `DECISION_ENDPOINT` points the OpenRouter provider at an alternate HTTPS endpoint; `DECISION_TIMEOUT` (default 30000 ms, range 1 to 300000) bounds each attempt; `DECISION_PROVIDER` picks the provider when no profile target applies.
+- `DECISION_VAULT` overrides the vault directory (otherwise `./vault`, then `.agent/skills/total-recall/memory-vault`, else `./vault`) ([cli.mjs:20-27](../cli.mjs)).
+
+`plugin.json` also exposes these choices as configuration fields `provider` (`openrouter` default, or `openai`), `model`, `credentialSource` (`dedicated` or `openrouter`) and `credential`.
 
 ## Common commands
 
 ```bash
-npx total-recall decision status        # Show configuration and status
-npx total-recall decision run           # Run a decision with --state, --questions, or --set
-npx total-recall decision sets list     # List question sets in vault
-npx total-recall decision sets show <id> # Show details of a question set
-npx total-recall decision sets validate # Validate question set documents
-npx total-recall decision log           # View decision event log
-npx total-recall decision test          # Live smoke test
+total-recall decision status                 # Configuration, profile chain, key presence
+total-recall decision run --set <id> --state '{"k":"v"}'   # Run a decision (also --questions <json|file>)
+total-recall decision sets list              # List question sets in the vault
+total-recall decision sets show <id>         # Show one set
+total-recall decision sets validate [file|id] # Validate one set, or all sets in the vault
+total-recall decision log --set <id> --since <iso> --limit <n>   # Read the ledger
+total-recall decision test                   # Live smoke test
+total-recall decision help                   # Usage text
 ```
 
-Add `--json` for structured results. The write path is `decision run --set <id>` (or inline `--questions`); `decision compose --plugin decision --intent "..."` uses Jev to pick SSSS blocks for a dashboard page:
+Flags `--json`, `--model`, `--endpoint`, `--timeout`, `--provider` and `--credential` apply to every subcommand; each of the last five needs a value. `decision compose --plugin decision --intent "..."` uses Jev to pick SSSS blocks for a dashboard page:
 
 ```bash
 total-recall decision compose --plugin decision --intent "Summarize release verification" \
@@ -98,22 +103,20 @@ total-recall decision compose --plugin decision --intent "Summarize release veri
 
 Exit codes are part of the contract, and two distinct outcomes share one code:
 
-- `0` — the decision passed every gate (`act` is true).
-- `1` — usage error (bad arguments, unknown set, invalid question set).
-- `2` — not configured (no model, no credential, unknown subcommand).
-- `3` — the provider request failed and no fallback was configured.
-- `4` — a recorded abstention (a gate failed) or a deterministic fallback was applied.
+- `0` - the decision passed every gate (`act` is true).
+- `1` - usage error (bad arguments, unknown set, invalid question set, an option missing its value).
+- `2` - not configured or a setup failure (no profile, no credential, Auth unavailable, unknown subcommand, unexpected error).
+- `3` - the provider request failed and no fallback was configured.
+- `4` - a recorded abstention (a gate failed) or a deterministic fallback was applied.
 
-Always inspect `act` and `outcome` in the JSON result instead of trusting the exit status alone; a consumer that checks `act` will never act on a guess. `decision status` reports the model, endpoint, vault, set count and whether the credential is listed in Auth (unavailable Auth metadata is reported distinctly from a missing key), while `decision log` reads the ledger back with `--set`, `--since` and `--limit`.
+Always inspect `act` and `outcome` in the JSON result instead of trusting the exit status alone. With `--json`, a failure prints `{ ok: false, error, error_code, diagnostic? }` ([cli.mjs:70-79](../cli.mjs)). `decision status` reports the model, provider, profile chain, endpoint, vault, set count and whether a credential is listed in Auth (unavailable Auth metadata is reported distinctly from a missing key); `decision log` reads the ledger back with `--set`, `--since` and `--limit`.
 
 ## Development
 
 ```bash
-npm test              # Run all tests (node --test test/*.test.mjs)
+npm test              # Run all tests (see package.json)
 node cli.mjs          # Direct CLI invocation
 npm run validate      # ssss conformance check for the engine
 ```
 
-<!-- openwiki: broken internal link [../architecture/overview.md] file "../architecture/overview.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-<!-- openwiki: broken internal link [../concepts/decision-model.md] file "../concepts/decision-model.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-Source tests cover canonical question parsing, recursive state hashing and native SSSS decision records; provider and consumer acceptance is tracked under `docs/projects/`. See [Architecture Overview](../architecture/overview.md) for module responsibilities and [Decision Model](../concepts/decision-model.md) for the full run path.
+Source tests cover canonical question parsing, recursive state hashing and native SSSS decision records; provider and consumer acceptance is tracked under `docs/projects/`. See [Architecture Overview](architecture/overview.md) for module responsibilities and [Decision Model](concepts/decision-model.md) for the full run path.

@@ -1,5 +1,5 @@
 ---
-type: plugin
+type: concept
 title: Decision Model
 description: How the decision plugin turns typed questions (choice, noul, score) into gated decisions, records them in an SSSS ledger, and reports provider connection state.
 tags: [decision-making, plugins, confidence, gates, ssss]
@@ -68,17 +68,19 @@ is silently skipped when listing.
 
 ## The run path
 
-`total-recall decision run` is the write path that produces a decision. It accepts inline
-`--questions` JSON (or a file path), a `--questions` map, a `--set` id, and a `--state`
-JSON object; without a set or explicit questions it refuses with a usage error.
+`total-recall decision run` is the write path that produces a decision. It accepts a `--set`
+id (which wins when both are given), inline `--questions` JSON or a file path, and a `--state`
+JSON object or file path; without a set or valid questions it refuses with `questions_invalid`
+(exit 1). The run resolves an ordered list of provider targets (see
+[Client and target resolution](../architecture/client.md)) and tries each until one answers.
 
 ```mermaid
 flowchart TD
-  A["decision run --set/--questions --state"] --> B{"model configured?"}
-  B -- no --> C["exit 2: not configured"]
-  B -- yes --> D{"credential in Auth?"}
-  D -- no --> E["exit 2: not configured"]
-  D -- yes --> F["requestDecision (openai or openrouter)"]
+  A["decision run --set/--questions --state"] --> B{"model or decision/default profile?"}
+  B -- no --> C["exit 2: profile_missing / profile_invalid / profile_unavailable"]
+  B -- yes --> D{"credential in Auth for any target?"}
+  D -- no --> E["exit 2: credential_missing or an auth_* code"]
+  D -- yes --> F["requestConfiguredDecision: try targets in order"]
   F -- null --> G{"set has fallback?"}
   G -- yes --> H["record deterministic-fallback row, exit 4"]
   G -- no --> I["exit 3: provider failure"]
@@ -105,13 +107,13 @@ The CLI exit codes carry operational meaning and differ from a simple success fl
 | --- | --- |
 | 0 | ok; the decision passed every gate |
 | 1 | usage error (bad arguments, invalid question set, unknown set) |
-| 2 | not configured (no model, no credential, unknown subcommand) |
+| 2 | not configured or setup failure (no profile or model, no credential, Auth unavailable, unknown subcommand, unexpected error) |
 | 3 | provider request failed and no fallback was configured |
 | 4 | abstained (a gate failed) or a deterministic fallback was applied |
 
 Because both a recorded abstention and a fallback exit 4, callers must inspect `act` and
-`outcome` in the JSON result rather than relying on the exit status. When the provider
-returns nothing and the set declares a fallback, the run writes a fallback ledger row
+`outcome` in the JSON result rather than relying on the exit status. When no provider
+target answers and the set declares a fallback, the run writes a fallback ledger row
 (`model: deterministic-fallback`, `act: false`, `cost_usd: 0`, `endpoint_used: fallback`,
 the set's `fallback` string) and reports `outcome: fallback` with each answer's confidence as
 `null` — the confidence was never observed. Without a fallback, the same failure exits 3 and
@@ -125,10 +127,15 @@ Two providers are supported and others (Anthropic, Google) are rejected outright
   (`https://openrouter.ai/api/alpha/decisions`), with the TypeSafe System One path as a
   same-origin fallback. `DECISION_ENDPOINT` may override the primary endpoint, but the CLI
   refuses an override that is neither the configured endpoint nor the documented fallback,
-  and the OpenRouter credential is only usable against the official endpoints.
+  and `OPENROUTER_API_KEY` is only usable against the official endpoints.
 - `openai` posts to `https://api.openai.com/v1/decisions` and rejects `--endpoint` overrides
   entirely; the credential name defaults to `OPENAI_API_KEY` and may be replaced per app with
-  `--credential` (the value is never passed, only an `^[A-Z][A-Z0-9_]*$` name).
+  `--credential` (only an `^[A-Z][A-Z0-9_]*$` name, never a value).
+
+Without `--model`, saved `model` or `DECISION_MODEL`, the targets come from the AI Models
+`decision/default` profile: the primary target and then each fallback, each with its own
+provider, model and credential. A pinned `--provider`, `--credential` or `--endpoint` limits the
+run to the first target.
 
 `decisionEndpoint` requires an HTTPS URL with no embedded credentials, query or fragment.
 Timeouts default to 30 s and must be an integer between 1 and 300000 ms.
@@ -180,9 +187,10 @@ Rows that mix the shapes or lack `type: decision_made`, a parseable timestamp, a
 `plugin.json` declares:
 
 - `cli.command: decision` with handler `./cli.mjs` and subcommands `status`, `run`, `sets`,
-  `compose`, `log` and `test`;
+  `compose`, `log` and `test` (the CLI also answers `help`);
 - configuration fields `provider`, `model`, `credentialSource` and `credential`;
-- optional secrets `DECISION_MODEL_API_KEY` (OpenRouter inference) and `OPENAI_API_KEY`;
+- optional secrets `OPENROUTER_API_KEY` (shared OpenRouter key), `DECISION_MODEL_API_KEY` (dedicated OpenRouter key, preferred when present unless the shared source is selected) and `OPENAI_API_KEY`;
+- `reuse.commands` `total-recall auth secret` and `total-recall ai-models profile`;
 - `ssss_schemas` categories `decision-records` and `decision-choices` (memory nodes);
 - a `deploy` block targeting `ssss-app`, `nextjs`, `react` and `flask`, requiring SSSS
   `>=0.9.3`, with grants `auth:session:verify`, `ssss:vault:read`, `ssss:vault:write` and
@@ -207,16 +215,22 @@ exits 3, a missing host exits 2.
 
 ## Operating the plugin
 
-- `decision status` reports model, endpoint, vault, set count and whether the credential is
-  listed in Auth; unavailable Auth metadata is reported distinctly from a missing key.
-- `decision test` runs a live `system_ready` `noul` probe gated at 0.70 and exits 4 when
-  readiness is not established.
-- `DECISION_MODEL` (or `--model`) selects the model, `DECISION_PROVIDER` and
-  `DECISION_TIMEOUT` tune the request, and `TR_PLUGIN_CONFIG` supplies saved defaults.
+- `decision status` reports model, provider, profile, `profile_chain` (per target: provider,
+  model, endpoint, `has_key`, or an `error_code`), endpoint, vault, set count and whether a
+  credential is listed in Auth; unavailable Auth metadata (`has_key: null`) is reported distinctly
+  from a missing key.
+- `decision test` runs a live `system_ready` `noul` probe gated at 0.70 through the same
+  target chain and exits 4 when readiness is not established.
+- `DECISION_MODEL` (or `--model`) pins the model; `DECISION_PROVIDER` and `DECISION_TIMEOUT`
+  tune the request, and `TR_PLUGIN_CONFIG` supplies saved defaults.
+- Failures carry stable codes; see [Failure Codes](../operations/failure-codes.md). Exhausted
+  provider credit is reported as described in [Credit Alerts](../operations/credit-alerts.md).
 
 The repository's own tests cover canonical question parsing, recursive state hashing, and
 native SSSS decision records (`test/store.test.mjs`, `test/ssss-conformance.test.mjs`), request
 and response shaping for both providers (`test/client.test.mjs`), connection receipt
-classification (`test/connections.test.mjs`), CLI behaviour (`test/phase2.test.mjs`) and the
+classification (`test/connections.test.mjs`), CLI behaviour (`test/phase2.test.mjs`),
+profile-chain resolution (`test/default-config.test.mjs`), typed Auth failures
+(`test/native-auth-failure.test.mjs`), the Auth transport (`test/auth-client.test.mjs`) and the
 Home UI chunks (`test/ui-home-chunks.test.mjs`). Provider and consumer acceptance remains
 tracked in `docs/projects/`.

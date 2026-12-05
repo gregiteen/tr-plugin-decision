@@ -1,19 +1,13 @@
 ---
-type: "Reference"
-title: "Architecture (this brain)"
-openwiki_generated: true
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-13T04:00:51.841Z
-sources:
-  - id: openwiki-source-177fb2895d7cc400c3313823
-    resource: repo://src/decision.mjs
-  - id: openwiki-source-98d6aa7a30f970132c400ab2
-    resource: repo://src/gates.mjs
+type: overview
+title: Architecture
+description: Index of the architecture pages for the Decision plugin.
+tags: [architecture, index]
 ---
 
-# Architecture (this brain)
+# Architecture
 
-Describe the systems this brain cares about: repos, stacks, deploy targets.
+- [Architecture Overview](architecture/overview.md) - layered runtime, run flow, extension points and failure semantics.
+- [Client and target resolution](architecture/client.md) - provider client, profile and credential resolution, Auth transport.
 
-Project brains should document the local codebase; the global brain documents cross-repo identity and preferences.
+The runtime sources are [cli.mjs](../cli.mjs), [src/config.mjs](../src/config.mjs), [src/client.mjs](../src/client.mjs), [src/decision.mjs](../src/decision.mjs), [src/gates.mjs](../src/gates.mjs), [src/store.mjs](../src/store.mjs), [src/ssss-store.mjs](../src/ssss-store.mjs), [src/failures.mjs](../src/failures.mjs) and [src/connections.mjs](../src/connections.mjs). Back to the [Quickstart](quickstart.md).
