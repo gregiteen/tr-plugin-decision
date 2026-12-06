@@ -112,6 +112,7 @@ Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD 
 - [ ] D-B01. Complete PIC-044/PIC-045 and distinguish recorded writes and provider usage from reads in the manifest and host authorization.
 - [ ] D-B02. Complete PIC-046/PIC-047. Verify abstention exits, fallback provenance, question validation, native Home parity and the remaining composer/client/eval proofs.
 - [x] D-B03. Verify one Auth store and declared key, explicit model selection, endpoint boundaries, and native ledger writes using isolated credentials and transport.
+- [x] D-B04 (P1). Preserve partial answers as inspectable evidence, make unanswered or unconfident items ineligible, and require all requested mutation-critical answers to pass before the CLI can signal `act: true`. Cover OpenRouter/OpenAI choice and score adapters, the public CLI boundary, and the shipped Decision skill.
 
 ## Action Log
 
@@ -218,3 +219,11 @@ Verification log, 2026-09-30: source/doc inventory only; no fresh external HEAD 
 - 2026-12-04T21:36Z | Codex | Decision preflight passed and response paths reviewed. | Documented missing alert handoff in the five project files. |
 - 2026-12-04T21:43Z | Codex | Both provider handlers now forward credit failures through AI Models. The configured client preserves the actual Auth key name when the preferred key is absent. The existing SDK still receives the credential string from its existing resolver. | All three Mac mini gates passed with zero findings in `d6635b14-a9cb-4d1f-b26b-c1803aad6d9d`. Tests covered 402, depleted OpenAI credit, unrelated rate limits and successful fallback after reporting. |
 - 2026-12-04T21:47Z | Codex | Released Decision v0.4.5 from `2521437` and verified the installed client against a live personal-organization rejection. | Clean main gates passed in `04d55467-b3d8-4b1b-8890-dd615e212ae9`. The provider returned HTTP 429 `credit_balance_exhausted`. AI Models received `OPENAI_API_KEY` and reused the existing incident without another notice. |
+
+### Lesson-review action log
+
+| Timestamp (UTC) | Agent | Action / files or commands | Result | Evidence |
+|---|---|---|---|---|
+| 2026-12-06T07:08:34Z | Codex | Read all five active DECISION_PLUGIN documents and the relevant source; ran the Mac mini baseline `npm test`; recorded D-B04 and its implementation plan across AUDIT, PRD, ARCHITECTURE, DEVELOPMENT_PLAN and PROJECT_TRACKER. | Confirmed the reported defect. Baseline: 84 passed, 1 skipped, 0 failed (exit 0). | `cli.mjs`, `src/gates.mjs`, `src/decision.mjs`, `src/client.mjs`, `npm test` |
+| 2026-12-06T07:14:56Z | Codex | Reviewed the shipped Decision skill against D-B04 and added its response-contract update to the PRD, architecture, plan and tracker. | Skill currently documents refusals but not confidence absence or partial-result action eligibility; the plan now requires the shipped skill to match the new CLI contract. | `skills/decision/SKILL.md`, D-B04 in the five project documents |
+| 2026-12-06T07:20:52Z | Codex | Implemented fail-closed missing-answer and missing-confidence handling in the client adapters, gate evaluator and public CLI; updated the shipped skill; ran the focused CLI/adapter regressions, full suite, package validation and `total-recall git diff --check`. | Focused regressions: 5 passed. Full suite: 89 passed, 1 skipped, 0 failed (exit 0). `npm run validate` and diff check exited 0. | `cli.mjs`, `src/client.mjs`, `src/decision.mjs`, `src/gates.mjs`, `skills/decision/SKILL.md`, `test/client.test.mjs`, `test/default-config.test.mjs`, `npm test`, `npm run validate` |

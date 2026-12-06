@@ -43,9 +43,11 @@ globalThis.fetch = async (endpoint, { headers, body }) => {
   appendFileSync(process.env.FIXTURE_CALLS, JSON.stringify({ endpoint, model, auth: headers.Authorization }) + '\\n');
   const status = JSON.parse(process.env.FIXTURE_STATUS)[model];
   if (status) return { ok: false, status };
-  const answers = endpoint === ${JSON.stringify(openai)}
-    ? [{ name: 'system_ready', type: 'predicate', probability: 0.99 }]
-    : { system_ready: { type: 'noul', noul: 0.99 } };
+  const answers = process.env.FIXTURE_ANSWERS
+    ? JSON.parse(process.env.FIXTURE_ANSWERS)
+    : endpoint === ${JSON.stringify(openai)}
+      ? [{ name: 'system_ready', type: 'predicate', probability: 0.99 }]
+      : { system_ready: { type: 'noul', noul: 0.99 } };
   return { ok: true, json: async () => ({ model, answers }) };
 };
 if (process.env.FIXTURE_CLIENT) {
@@ -66,7 +68,7 @@ if (process.env.FIXTURE_CLIENT) {
 `;
   return ({
     args = ['test'], target = { provider: 'openrouter', model: 'profile-model' },
-    fallbacks = [], statuses = {}, keys = ['OPENROUTER_API_KEY'], saved = {}, overrides = {}, clientOptions,
+    fallbacks = [], statuses = {}, keys = ['OPENROUTER_API_KEY'], saved = {}, overrides = {}, clientOptions, answers,
   } = {}) => {
     fs.writeFileSync(calls, '');
     const env = {
@@ -79,6 +81,7 @@ if (process.env.FIXTURE_CLIENT) {
       FIXTURE_STATUS: JSON.stringify(statuses),
       FIXTURE_KEYS: JSON.stringify(keys),
       FIXTURE_CALLS: calls,
+      ...(answers ? { FIXTURE_ANSWERS: JSON.stringify(answers) } : {}),
       ...(clientOptions ? { FIXTURE_CLIENT: JSON.stringify(clientOptions) } : {}),
       ...overrides,
     };
@@ -103,6 +106,52 @@ test('default resolves the AI Models profile and falls back from an absent dedic
     ['auth', 'secret', 'get', 'OPENROUTER_API_KEY', '--json'],
     { endpoint: router, model: 'profile-model', auth: 'Bearer fixture-OPENROUTER_API_KEY' },
   ]);
+});
+
+test('run keeps partial answers inspectable while making the omitted answer ineligible', t => {
+  const questions = {
+    action: { type: 'choice', instructions: 'What action should run?', options: ['ship', 'hold'] },
+    confirmed: { type: 'noul', instructions: 'Was the required review completed?' },
+  };
+  const result = fixture(t)({
+    args: ['run', '--questions', JSON.stringify(questions)],
+    answers: { action: { type: 'choice', choice: 'ship', confidence: 0.96 } },
+  });
+
+  assert.equal(result.exit, 4);
+  assert.equal(result.out.act, false);
+  assert.equal(result.out.outcome, 'abstained');
+  assert.equal(result.out.answers.action.answered, true);
+  assert.equal(result.out.answers.action.choice, 'ship');
+  assert.equal(result.out.answers.action.confidence, 0.96);
+  assert.equal(result.out.answers.action.act, true);
+  assert.equal(result.out.answers.confirmed.answered, false);
+  assert.equal(result.out.answers.confirmed.choice, null);
+  assert.equal(result.out.answers.confirmed.confidence, null);
+  assert.equal(result.out.answers.confirmed.act, false);
+});
+
+test('run cannot act on choice or score answers without provider confidence', t => {
+  const questions = {
+    action: { type: 'choice', instructions: 'What action should run?', options: ['ship', 'hold'] },
+    quality: { type: 'score', instructions: 'How strong is the evidence?', criteria: ['weak', 'strong'] },
+  };
+  const result = fixture(t)({
+    args: ['run', '--questions', JSON.stringify(questions)],
+    answers: {
+      action: { type: 'choice', choice: 'ship' },
+      quality: { type: 'score', score: 1 },
+    },
+  });
+
+  assert.equal(result.exit, 4);
+  assert.equal(result.out.act, false);
+  assert.equal(result.out.answers.action.choice, 'ship');
+  assert.equal(result.out.answers.action.confidence, null);
+  assert.equal(result.out.answers.action.act, false);
+  assert.equal(result.out.answers.quality.score, 1);
+  assert.equal(result.out.answers.quality.confidence, null);
+  assert.equal(result.out.answers.quality.act, false);
 });
 
 test('default uses the profile provider and its explicit credential', t => {

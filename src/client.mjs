@@ -284,7 +284,7 @@ export function extractAnswers(json, questions = {}) {
       answers[key] = { value: a.noul >= 0.5, confidence: clamp01(a.noul >= 0.5 ? a.noul : 1 - a.noul) };
     } else if (expected === 'score') {
       if (typeof a.score !== 'number' || !Number.isFinite(a.score)) continue;
-      answers[key] = { value: a.score, confidence: clamp01(a.confidence ?? 1) };
+      answers[key] = { value: a.score, confidence: confidenceValue(a.confidence) };
     } else {
       if (typeof a.choice !== 'string' || !a.choice) continue;
       // An option the caller never offered is not an answer.
@@ -294,7 +294,7 @@ export function extractAnswers(json, questions = {}) {
       // model supplies one; otherwise fall back to the reported confidence.
       const conf = a.probabilities && typeof a.probabilities[a.choice] === 'number'
         ? a.probabilities[a.choice] : a.confidence;
-      answers[key] = { value: a.choice, confidence: clamp01(conf ?? 1) };
+      answers[key] = { value: a.choice, confidence: confidenceValue(conf) };
     }
   }
 
@@ -306,6 +306,12 @@ function clamp01(n) {
   const num = Number(n);
   if (!Number.isFinite(num)) return 1.0;
   return Math.max(0, Math.min(1, num));
+}
+
+function confidenceValue(value) {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1
+    ? value
+    : null;
 }
 
 /**
@@ -374,14 +380,14 @@ export function fromOpenAiAnswers(json, questions = {}) {
     } else if (expected === 'score') {
       if (a.type !== 'score' || !Number.isFinite(a.score)) continue;
       const max = Array.isArray(def?.criteria) && def.criteria.length ? def.criteria.length - 1 : Infinity;
-      answers[key] = { value: Math.min(Math.max(a.score, 0), max), confidence: clamp01(a.confidence ?? 1) };
+      answers[key] = { value: Math.min(Math.max(a.score, 0), max), confidence: confidenceValue(a.confidence) };
     } else {
       if (a.type !== 'choice' || a.choice === undefined || a.choice === null || a.choice === '') continue;
       const choice = String(a.choice);
       const allowed = Array.isArray(def?.options) && def.options.length ? def.options.map(String)
         : (def?.criteria && typeof def.criteria === 'object' && !Array.isArray(def.criteria) ? Object.keys(def.criteria) : null);
       if (allowed && !allowed.includes(choice)) continue;
-      answers[key] = { value: choice, confidence: clamp01(a.confidence ?? 1) };
+      answers[key] = { value: choice, confidence: confidenceValue(a.confidence) };
     }
   }
   if (!Object.keys(answers).length) return null;

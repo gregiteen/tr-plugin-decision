@@ -48,6 +48,12 @@ All commands support `--json` for machine-readable output.
 
 Exit codes: 0 ok, 1 usage, 2 not configured, 3 API failure, 4 abstained.
 
+### Partial answers and confidence gates
+
+Provider responses can contain only some requested answers, such as when one question is refused. The client preserves each valid answer for inspection. `Decision.confidence(key)` returns null when the provider did not supply a finite confidence in the range 0–1.
+
+In `decision run --json`, an unanswered requested key has `answered: false`, null value fields and `act: false`. An answered choice or score without provider confidence retains its value, reports `confidence: null` and has `act: false`. The aggregate `act` signal is true only when every requested answer is present and has confidence that meets its gate. Treat partial results as evidence; before committing a mutation, require every mutation-critical answer to be present and eligible. Never infer confidence from an absent field.
+
 The CLI checks `--model`, saved `model`, and `DECISION_MODEL` in that order. When one supplies a model, the CLI checks `--provider`, saved `provider`, and `DECISION_PROVIDER` in that order, with `openrouter` as the fallback. Read or replace saved settings using the authenticated dashboard or `total-recall api plugins configuration-get|configuration-put decision`.
 
 Without a model override, the AI Models `decision/default` profile supplies both the provider and model. The plugin ships without a built-in model ID. `run` and `test` try supported profile targets in order until a target answers. In this profile mode, `--provider`, `--credential`, or `--endpoint` limits the attempt to the first supported target, whose provider still comes from the profile. If the profile is missing, the CLI exits 2 and prints the setup command. Check `profile_chain` in status JSON.

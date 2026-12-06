@@ -207,12 +207,22 @@ CMD.run = async (subArgs, opts) => {
     return failDecision('provider_failed', opts.json, 3);
   }
   const gates = set ? set.gates : {};
-  const gated = applyGates(decision, gates);
+  const gated = applyGates(decision, gates, { requiredKeys: Object.keys(questions) });
   recordOutcome(providerDecisionEvent(set, state, decision, gated));
   const answers = {};
   for (const key of Object.keys(questions)) {
     const e = gated.evaluations[key];
-    answers[key] = { choice: decision.choice(key), score: decision.score(key), noul: decision.noul(key), probability: decision.probability(key), confidence: decision.confidence(key), answered: key in decision.answers, act: e ? e.act : true };
+    const type = questions[key]?.type || 'choice';
+    const answered = Object.prototype.hasOwnProperty.call(decision.answers, key);
+    answers[key] = {
+      choice: answered && type === 'choice' ? decision.choice(key) : null,
+      score: answered && type === 'score' ? decision.score(key) : null,
+      noul: answered && type === 'noul' ? decision.noul(key) : null,
+      probability: answered ? decision.probability(key) : null,
+      confidence: e?.confidence ?? null,
+      answered,
+      act: e?.act === true,
+    };
   }
   const out = { ok: true, act: gated.act, outcome: gated.act ? 'decision' : 'abstained', answers, model: decision.modelVersion, endpoint: decision.endpointUsed, latency_ms: decision.latencyMs, cost_usd: decision.cost };
   if (!gated.act) process.exitCode = 4;
@@ -221,7 +231,14 @@ CMD.run = async (subArgs, opts) => {
   console.log('  Model:     ' + out.model);
   console.log('  Endpoint:  ' + out.endpoint + ' (' + out.latency_ms + 'ms)');
   console.log('  Cost:      $' + out.cost_usd.toFixed(6));
-  for (const [k, a] of Object.entries(out.answers)) { console.log('    ' + k + ': "' + a.choice + '" score=' + a.score + ' noul=' + a.noul + ' conf=' + a.confidence.toFixed(3)); }
+  for (const [k, a] of Object.entries(out.answers)) {
+    const choice = a.choice === null ? '—' : '"' + a.choice + '"';
+    const score = a.score === null ? '—' : a.score;
+    const noul = a.noul === null ? '—' : a.noul;
+    const confidence = typeof a.confidence === 'number' ? a.confidence.toFixed(3) : 'n/a';
+    const answered = a.answered ? '' : ' (unanswered)';
+    console.log('    ' + k + ': ' + choice + ' score=' + score + ' noul=' + noul + ' conf=' + confidence + ' act=' + a.act + answered);
+  }
 };
 
 CMD.sets = async (subArgs, opts) => {

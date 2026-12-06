@@ -65,8 +65,10 @@ export class Decision {
    */
   confidence(key) {
     const ans = this.answers[key];
-    if (!ans || typeof ans !== 'object') return 1.0;
-    const conf = ans.confidence ?? ans.prob ?? ans.probability;
-    return typeof conf === 'number' && Number.isFinite(conf) ? conf : 1.0;
+    if (!ans || typeof ans !== 'object') return null;
+    const conf = ans.confidence ?? ans.prob;
+    return typeof conf === 'number' && Number.isFinite(conf) && conf >= 0 && conf <= 1
+      ? conf
+      : null;
   }
 }

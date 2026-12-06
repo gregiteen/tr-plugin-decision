@@ -179,3 +179,17 @@ The released CLI resolves the default, but importing `runtime.modules.client` an
 ## AI Models integration AIM-13
 
 `src/client.mjs` drops non-2xx response details on both provider paths, and `src/config.mjs` returns the Auth value without its name. AI Models owns credit incidents and Operator Alerts owns delivery. Verified provider semantics are recorded in the AI Models AIM-13 audit.
+
+## Lesson Review — Partial Answers and Confidence Eligibility (2026-12-06)
+
+**D-B04 (P1) — Missing evidence can still produce a positive action signal.** The defect is present in the current owner source. `src/gates.mjs:5-35` evaluates only keys in `decision.answers`; omitted requested answers do not fail the aggregate gate. `cli.mjs:209-218` then emits `act: true` for a question with no evaluation. `src/client.mjs:285-307, 374-385` replaces absent choice/score confidence with 1, and `src/decision.mjs:66-70` also returns 1 when confidence is absent or invalid. A consumer can therefore receive a positive signal without evidence for every requested mutation-critical answer.
+
+OpenAI's Decisions API explicitly allows a refusal for one question while other questions in the request receive answers; its choice and score results carry confidence fields. OpenRouter's Decisions documentation says confidence may be present on answers. These response shapes require clients to preserve partial answers while treating missing answers and missing confidence as ineligible. [OpenAI Decisions API guide](https://developers.openai.com/api/docs/guides/decisions) · [OpenAI create-decision reference](https://developers.openai.com/api/reference/resources/decisions/methods/create) · [OpenRouter Decisions docs](https://docs.router.com/api/decisions)
+
+**Required correction.** Preserve valid provider answers as inspectable evidence. Mark an unanswered requested item `answered: false`, `confidence: null`, and `act: false`; keep an answered item with missing confidence visible but ineligible. Aggregate `act` must remain false unless every requested mutation-critical key has an answer with real finite confidence meeting its gate. Consumers may inspect partial results but must require each key needed for a mutation before committing.
+
+The declared `skills/decision/SKILL.md` currently describes refusals but not missing confidence or action eligibility for partial results; align its consumer guidance with the corrected CLI contract.
+
+**Baseline.** On Gregory's Mac mini, `npm test` passed 84 tests with 1 skip and 0 failures (exit 0). Existing tests did not cover partial answers or missing choice/score confidence at the public CLI boundary. The preflight also reported that this checkout has no configured Code Quality gate.
+
+**Disposition:** Fix in the active Decision CLI and provider acceptance scope; no live provider call is needed for this correction.

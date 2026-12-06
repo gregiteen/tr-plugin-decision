@@ -142,3 +142,11 @@ Share ordered model resolution and execution between the SDK and CLI. Resolve ea
 ## AI Models integration AIM-13
 
 Pass the Auth credential name with the provider target and call the registered AI Models module at the shared response boundary. Pass status and the structured error code. Preserve the original provider failure when alert delivery fails.
+
+## Partial Responses and Action Eligibility — 2026-12-06
+
+**D-B04 decision.** Provider adapters retain valid partial answers but represent absent or invalid confidence as null. `Decision.confidence()` does not supply a positive default. Gate evaluation accepts the requested keys as well as the returned answer map, creates an explicit failed evaluation for each missing key, and fails any answer whose confidence is not a finite number in range. The CLI passes all requested question keys so aggregate `act` cannot be true when the provider omitted a requested answer or confidence.
+
+The public response keeps partial provider values for inspection. Each missing answer has `answered: false`, null value fields and `act: false`; an answer with no confidence retains its value, reports `confidence: null`, and has `act: false`. Consumers that commit a mutation must require every mutation-critical answer to be present and eligible. No confidence is inferred from an absent field.
+
+The shipped `skills/decision/SKILL.md` mirrors this response and consumer contract. Verification uses offline adapter fixtures and the public `decision run --json` boundary. It covers partial responses, missing choice/score confidence from both providers, and an all-present eligible result. The implementation remains within the Decision owner repository and does not change provider endpoints or request formats.

@@ -81,6 +81,29 @@ test('reads a noul below 0.5 as false with mirrored confidence', async () => {
   assert.equal(decision.confidence('is_bug'), 0.8);
 });
 
+test('OpenRouter choice and score answers keep omitted confidence absent', async () => {
+  const questions = {
+    fit: { type: 'score', criteria: ['poor', 'good'] },
+    route: { type: 'choice', options: ['ship', 'hold'] },
+  };
+  const decision = await requestDecision({
+    apiKey: 'k',
+    model: 'm',
+    questions,
+    fetchFn: async () => decisionsResponse({
+      fit: { type: 'score', score: 1 },
+      route: { type: 'choice', choice: 'ship' },
+    }),
+  });
+  assert.deepEqual(decision.answers, {
+    fit: { value: 1, confidence: null },
+    route: { value: 'ship', confidence: null },
+  });
+  assert.equal(decision.confidence('fit'), null);
+  assert.equal(decision.confidence('route'), null);
+  assert.equal(applyGates(decision, { fit: 0.7, route: 0.7 }).act, false);
+});
+
 test('rejects an option the caller never offered', async () => {
   // A hallucinated choice is worse than no answer: the deterministic fallback
   // can run, but a made-up option cannot be acted on.
@@ -211,6 +234,14 @@ test('applyGates validates confidence against thresholds', () => {
   assert.equal(r2.evaluations.low_conf.act, true);
 });
 
+test('missing confidence is absent and makes a returned answer ineligible', () => {
+  const decision = new Decision({ answers: { route: { value: 'ship', confidence: null } } });
+  assert.equal(decision.confidence('route'), null);
+  const result = applyGates(decision, { route: 0.7 });
+  assert.equal(result.evaluations.route.act, false);
+  assert.equal(result.act, false);
+});
+
 // OpenAI Decisions API (https://developers.openai.com/api/reference/resources/decisions/methods/create)
 import { toOpenAiQuestions, fromOpenAiAnswers, OPENAI_DECISIONS_ENDPOINT, DECISION_PROVIDERS } from '../src/client.mjs';
 
@@ -255,6 +286,22 @@ test('the openai provider posts model, input and questions to the Decisions endp
   assert.equal(decision.noul('qualified'), false);
   assert.equal(decision.probability('qualified'), 0.3);
   assert.equal(decision.modelVersion, 'gpt-6-luna');
+});
+
+test('OpenAI choice and score answers keep omitted confidence absent', () => {
+  const parsed = fromOpenAiAnswers({ answers: [
+    { type: 'score', name: 'fit', score: 2 },
+    { type: 'choice', name: 'triage', choice: 'track' },
+  ] }, jobQuestions);
+  assert.deepEqual(parsed.answers, {
+    fit: { value: 2, confidence: null },
+    triage: { value: 'track', confidence: null },
+  });
+  const decision = new Decision(parsed);
+  assert.equal(decision.confidence('fit'), null);
+  assert.equal(decision.confidence('triage'), null);
+  const result = applyGates(decision, { fit: 0.7, triage: 0.7 });
+  assert.equal(result.act, false);
 });
 
 test('refused, missing, mistyped or out-of-set answers are never filled with a default', () => {

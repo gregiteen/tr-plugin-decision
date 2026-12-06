@@ -134,3 +134,15 @@ D-DEFAULT-7. Release a matching manifest and package version, then install, conf
 ## AI Models integration AIM-13
 
 Report live OpenRouter HTTP 402 and OpenAI `credit_balance_exhausted` responses with the selected Auth key name. Retain typed decision results, fallback behavior and existing public signatures.
+
+## Partial Responses and Action Eligibility — 2026-12-06
+
+**D-B04 (P1).** A partial provider response remains available as evidence, but it cannot authorize an action when a requested mutation-critical answer is absent or lacks real confidence. Choice and score adapters must preserve missing confidence as null rather than manufacture confidence 1. An unanswered requested key must be explicit and ineligible; the aggregate CLI `act` signal must be false unless every requested key has an answer with finite confidence that meets its configured gate.
+
+Acceptance:
+
+- A public `decision run --json` response with one answered key and one unanswered key preserves the answered value, reports the missing key as unanswered and ineligible, and returns aggregate `act: false`.
+- A choice or score answer without provider confidence remains inspectable with `confidence: null` and `act: false`; it cannot raise the aggregate action signal.
+- A complete response with real confidence meeting all gates retains the existing positive result.
+- OpenRouter and OpenAI adapter tests cover absent confidence. The public CLI boundary tests use offline fixtures and make no live provider call.
+- The shipped Decision skill documents partial answers, missing confidence and the requirement to verify every mutation-critical answer before acting.

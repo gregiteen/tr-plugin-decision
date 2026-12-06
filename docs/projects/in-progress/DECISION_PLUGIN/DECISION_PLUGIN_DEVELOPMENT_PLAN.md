@@ -100,3 +100,10 @@ Move CLI configuration and Auth resolution into a shared module. Have a model-le
 ## AI Models integration AIM-13
 
 Preserve the resolved credential label, add the in-process reporter to both response paths, test filtering and fallback, and run the Decision gates and release verification on the Mac mini.
+
+## Lesson Review — D-B04 (2026-12-06)
+
+1. Update OpenRouter and OpenAI response adapters so absent or invalid choice/score confidence stays null; update `Decision.confidence()` to return no confidence instead of 1.
+2. Extend gate evaluation with requested keys. A missing answer or non-finite/out-of-range confidence is explicitly ineligible, and the aggregate action signal fails closed. Keep returned partial values inspectable in the CLI JSON response.
+3. Add offline adapter coverage for choice and score confidence omissions on both providers, plus a public `decision run --json` boundary test for partial answers and missing confidence. Update the shipped Decision skill to document the contract. Preserve the complete, confident answer success case.
+4. Run the focused regression and `npm test` in place on the Mac mini; record actual output and exit status in the tracker. No live provider call is required.
