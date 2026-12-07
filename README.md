@@ -11,12 +11,12 @@ Run these commands with the installed Total Recall CLI. Prepare a typed question
 ### First workflow
 
 ```sh
-total-recall decision sets validate docs/projects/in-progress/DECISION_QUICKSTART/decision-example.md --json
+total-recall decision sets validate docs/projects/archived/DECISION_QUICKSTART/decision-example.md --json
 ```
 
-Read the validity result for a synthetic decision question set. `ok: true` confirms the local question-set validation. [Synthetic question set](docs/projects/in-progress/DECISION_QUICKSTART/decision-example.md).
+Read the validity result for a synthetic decision question set. `ok: true` confirms the local question-set validation. [Synthetic question set](docs/projects/archived/DECISION_QUICKSTART/decision-example.md).
 
-[Local CLI screenshot](docs/projects/in-progress/DECISION_QUICKSTART/quickstart.png) · [Project tracker](docs/projects/in-progress/DECISION_QUICKSTART/DECISION_QUICKSTART_PROJECT_TRACKER.md)
+[Local CLI screenshot](docs/projects/archived/DECISION_QUICKSTART/quickstart.png) · [Quickstart project history](docs/projects/archived/DECISION_QUICKSTART/ARCHIVED.md)
 
 ### Practical workflow
 
@@ -64,7 +64,7 @@ Live in `vault/decisions/<set-id>.md` as SSSS frontmatter documents (type: `deci
 
 ## Current readiness
 
-The plugin writes decision events through the native SSSS state service and validates question-set frontmatter and gates. Its native Home shows question sets, confidence gates and the decision log. Six portable SSSS blocks cover all declared operations. [Decision project tracker](docs/projects/in-progress/DECISION_PLUGIN/DECISION_PLUGIN_PROJECT_TRACKER.md)
+The plugin writes decision events through the native SSSS state service and validates question-set frontmatter and gates. Its native Home shows question sets, confidence gates and the decision log. Six portable SSSS blocks cover all declared operations. [Decision project tracker](docs/projects/in-progress/TR_PLUGIN_DECISION_MASTER/TR_PLUGIN_DECISION_MASTER_PROJECT_TRACKER.md)
 
 ## Install in Total Recall
 
@@ -83,7 +83,7 @@ Credentials are Auth key names. `--credential` or a saved `credential` takes pre
 
 Use the dashboard's plugin settings or `total-recall api plugins configuration-put decision --data '{"values":{"credentialSource":"openrouter"}}'` to save settings. This replaces the saved values. Use `configuration-get` to read the current settings before replacing them. `decision run` writes a native decision event, and `decision test` makes a live provider call.
 
-The [Decision project tracker](docs/projects/in-progress/DECISION_PLUGIN/DECISION_PLUGIN_PROJECT_TRACKER.md) tracks native SSSS persistence, manifest effects, abstention behavior, and remaining client and composer scope.
+The [Decision project tracker](docs/projects/in-progress/TR_PLUGIN_DECISION_MASTER/TR_PLUGIN_DECISION_MASTER_PROJECT_TRACKER.md) tracks native SSSS persistence, manifest effects, abstention behavior, and remaining client and composer scope.
 
 ## Using this from an agent
 

@@ -1,222 +1,37 @@
 ---
-type: plugin
-title: Decision Model
-description: How the decision plugin turns typed questions (choice, noul, score) into gated decisions, records them in an SSSS ledger, and reports provider connection state.
-tags: [decision-making, plugins, confidence, gates, ssss]
-sources:
-  - id: openwiki-source-6e6e0516c7e2cc93dd718b69
-    resource: repo://cli.mjs
-  - id: openwiki-source-ca9eabc24825e6ff0edc2967
-    resource: repo://DESIGN.md
-  - id: openwiki-source-4fac6d67bc4ae44403aedb90
-    resource: repo://plugin.json
-  - id: openwiki-source-23775c3de52f3ab95a13cb8b
-    resource: repo://README.md
-  - id: openwiki-source-d37be9122ad5139329023edd
-    resource: repo://src/client.mjs
-  - id: openwiki-source-4c0ccd92c4c37b5174bd80a9
-    resource: repo://src/connections.mjs
-  - id: openwiki-source-177fb2895d7cc400c3313823
-    resource: repo://src/decision.mjs
-  - id: openwiki-source-98d6aa7a30f970132c400ab2
-    resource: repo://src/gates.mjs
-  - id: openwiki-source-761d6a17e0ddbd8a252914ff
-    resource: repo://src/ssss-store.mjs
-  - id: openwiki-source-311fe7b79104413c3108535c
-    resource: repo://src/store.mjs
-  - id: openwiki-source-430410181b8dc3a279166e42
-    resource: repo://vault/decisions/smoke-test.md
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-13T04:00:51.841Z
-generated: { by: "openwiki/0.7.3", at: "2026-11-13T04:00:51.841Z" }
+title: Decision model
+description: Decision validates typed question sets, gates provider answers, and records CLI outcomes in the native SSSS ledger.
+type: concept
+tags: [decision, question-sets, gates, ssss]
 ---
 
-# Decision Model
+# Decision model
 
-The decision plugin (`id: decision`, package `tr-plugin-decision`) asks a model for typed
-answers to a fixed question set, applies confidence gates to those answers, and appends the
-result to an SSSS decision ledger. It is a Total Recall plugin: `plugin.json` declares the
-CLI command, the manifest fields, the secrets, the UI element and the storage schemas.
-
-Three question types exist. `choice` answers pick one of at least two distinct options,
-`noul` is a yes/no predicate (the name is the plugin's own spelling of a boolean), and
-`score` is a graded evaluation from an ordered list of levels.
+A `choice` selects an option, a `noul` represents yes/no, and a `score` holds a numeric answer. Both provider adapters produce a `Decision` containing keyed answers. The CLI applies confidence gates and records the outcome of `run`. See the [provider client](../../src/client.mjs), [result container](../../src/decision.mjs), and [CLI handler](../../cli.mjs).
 
 ## Question sets
 
-A question set is an SSSS frontmatter document of `type: decision_questions` stored at
-`vault/decisions/<set-id>.md`. `validateQuestionSet` enforces the contract before anything
-runs:
+`decision_questions` is a structural SSSS document type. The store parses and serializes Markdown with YAML front matter and validates these fields:
 
-- required fields `type`, `id`, `questions`, `gates`, `fallback`, `owner`;
-- `id` must match `^[a-z0-9_-]+$`;
-- `questions` must be a non-empty map, each entry with a `type` in `{choice, noul, score}`
-  and a `criteria` string; a `choice` question also needs an `options` array of at least two
-  distinct non-empty strings;
-- every `gates` value must be a number between 0 and 1;
-- `fallback` and `owner` must be strings, with optional `record_state` (boolean) and
-  `questions_sha256` (string).
+- `type: decision_questions` and an `id` matching `^[a-z0-9_-]+$`.
+- A non-empty `questions` map. Each question needs a supported `type` and non-empty `criteria` string. A `choice` requires at least two distinct non-blank string `options`.
+- A `gates` map with finite thresholds from `0` through `1`.
+- String fields `fallback` and `owner`, plus optional `record_state` (boolean) and `questions_sha256` (string).
 
-`vault/decisions/smoke-test.md` is the shipped example: one `noul` question
-`system_ready` gated at `0.7`, fallback `human_review`, owner `decision_plugin`.
+`vault/decisions/smoke-test.md` has internal ID `smoke_test`, `system_ready` at `0.7`, and fallback `human_review`. The CLI resolves `DECISION_VAULT` first, then an existing `./vault`, then an existing `.agent/skills/total-recall/memory-vault`, and defaults to `./vault` if neither exists. Lookup by `--set` checks filenames `<vault>/decisions/<id>.md`, `./<id>.md`, and `./vault/decisions/<id>.md` in order. The ledger uses the loaded document's internal ID. `sets list` scans Markdown files in the selected vault's `decisions/` directory and skips invalid sets. See the [sample](../../vault/decisions/smoke-test.md), [extension registry](../../registry/extensions/decision.json), [store](../../src/store.mjs), and [CLI handler](../../cli.mjs).
 
-The CLI resolves the vault in a fixed order: `DECISION_VAULT`, then `./vault`, then
-`.agent/skills/total-recall/memory-vault`. Sets load from `<vault>/decisions/<id>.md` before
-the other candidate paths (`./<id>.md`, `./vault/decisions/<id>.md`), and an unparsable set
-is silently skipped when listing.
+## Gates and outcomes
 
-## The run path
+The configured request path stops at the first target with at least one parsed answer. The CLI compares only the answers returned by that target against the per-key threshold, then `gates['*']`, then `0.7`. A confidence equal to the threshold passes. A provider result has `act: true` if every returned answer passes. An unanswered question does not lower the aggregate `act`. Provider-result JSON marks each requested question with `answered`, so consumers should require `answered: true` for values they use. Accessor defaults can populate unanswered entries. See the [client](../../src/client.mjs), [gate evaluation](../../src/gates.mjs), and [CLI handler](../../cli.mjs).
 
-`total-recall decision run` is the write path that produces a decision. It accepts inline
-`--questions` JSON (or a file path), a `--questions` map, a `--set` id, and a `--state`
-JSON object; without a set or explicit questions it refuses with a usage error.
+When provider attempts yield no usable answers and the set has a non-empty `fallback`, `run` records and returns the fallback label with `act: false` and null per-question confidence. If there is no set fallback, the provider failure exits `3` without a record. Configuration and Auth failures before the request path exit `2`. A provider result below a gate is recorded as an abstention. See [run outcomes](../operations/diagnostics.md#run-outcomes) and the [CLI handler](../../cli.mjs).
 
-```mermaid
-flowchart TD
-  A["decision run --set/--questions --state"] --> B{"model configured?"}
-  B -- no --> C["exit 2: not configured"]
-  B -- yes --> D{"credential in Auth?"}
-  D -- no --> E["exit 2: not configured"]
-  D -- yes --> F["requestDecision (openai or openrouter)"]
-  F -- null --> G{"set has fallback?"}
-  G -- yes --> H["record deterministic-fallback row, exit 4"]
-  G -- no --> I["exit 3: provider failure"]
-  F -- Decision --> J["applyGates against set.gates"]
-  J --> K["record provider decision row"]
-  K --> L{"all gates pass?"}
-  L -- yes --> M["outcome decision, exit 0"]
-  L -- no --> N["outcome abstained, exit 4"]
-```
+## Decision ledger
 
-### Gates
+`run` writes provider answers, including abstentions, or a deterministic fallback to `<vault>/.events/decisions.jsonl`. Each `decision_made` record carries a generated `event_id` and ISO timestamp, plus `decision_id`, `model` and `act`. The store appends through the host's `PluginStateStore` using the generated event ID as the idempotency key. Inline runs use `decision_id: inline`. See the [event store](../../src/store.mjs) and [host adapter](../../src/ssss-store.mjs).
 
-`applyGates` iterates the answered questions, takes a per-key threshold from the set's
-`gates` map (falling back to `gates['*']`, then to `0.7`), and compares it with
-`Decision.confidence(key)`. Each question gets an evaluation of `{value, confidence,
-threshold, act}`; the decision's `act` is true only when every question passed. A missing or
-non-object decision returns `{ok: false, act: false}`.
+Provider rows carry `cost_usd`, `latency_ms`, `input_tokens`, `endpoint_used`, `state_hash` and gate `evaluations`. Fallback rows carry `model: deterministic-fallback`, `endpoint_used: fallback`, `act: false`, the fallback label and zero cost, latency and input tokens. The SHA-256 state hash sorts object keys recursively and preserves array order. Although the question-set validator accepts `record_state`, the CLI's event builders persist the hash without the raw state. `decision log` reads in ledger order and returns the first matching entries up to `--limit` (default `100`), with optional `--set` and `--since`. See the [event builders and reader](../../src/store.mjs) and [CLI handler](../../cli.mjs).
 
-### Abstention, fallback and exit codes
+## Connection receipts
 
-The CLI exit codes carry operational meaning and differ from a simple success flag:
-
-| Code | Meaning |
-| --- | --- |
-| 0 | ok; the decision passed every gate |
-| 1 | usage error (bad arguments, invalid question set, unknown set) |
-| 2 | not configured (no model, no credential, unknown subcommand) |
-| 3 | provider request failed and no fallback was configured |
-| 4 | abstained (a gate failed) or a deterministic fallback was applied |
-
-Because both a recorded abstention and a fallback exit 4, callers must inspect `act` and
-`outcome` in the JSON result rather than relying on the exit status. When the provider
-returns nothing and the set declares a fallback, the run writes a fallback ledger row
-(`model: deterministic-fallback`, `act: false`, `cost_usd: 0`, `endpoint_used: fallback`,
-the set's `fallback` string) and reports `outcome: fallback` with each answer's confidence as
-`null` — the confidence was never observed. Without a fallback, the same failure exits 3 and
-records nothing.
-
-## Providers and request shaping
-
-Two providers are supported and others (Anthropic, Google) are rejected outright:
-
-- `openrouter` (default) posts to the alpha Decisions endpoint
-  (`https://openrouter.ai/api/alpha/decisions`), with the TypeSafe System One path as a
-  same-origin fallback. `DECISION_ENDPOINT` may override the primary endpoint, but the CLI
-  refuses an override that is neither the configured endpoint nor the documented fallback,
-  and the OpenRouter credential is only usable against the official endpoints.
-- `openai` posts to `https://api.openai.com/v1/decisions` and rejects `--endpoint` overrides
-  entirely; the credential name defaults to `OPENAI_API_KEY` and may be replaced per app with
-  `--credential` (the value is never passed, only an `^[A-Z][A-Z0-9_]*$` name).
-
-`decisionEndpoint` requires an HTTPS URL with no embedded credentials, query or fragment.
-Timeouts default to 30 s and must be an integer between 1 and 300000 ms.
-
-The plugin's internal question format is normalized per provider, because the raw API shapes
-differ from it: OpenRouter wants `instructions` present and type-specific `criteria` (an
-object mapping option name to description for `choice`, an ordered array lowest-first for
-`score`, optional true/false object for `noul`); OpenAI wants `predicate`, `choice` with
-`choices[]` and `score` with `levels[]`.
-
-Response parsing is deliberately strict. Answers are read only when the expected type-specific
-field is present and valid: a numeric `noul` probability, a numeric `score`, or a `choice`
-string that was actually offered. An unexpected type, a missing key, a refusal, prose or a
-truncated body produces no answer for that question, which drives the fallback path instead of
-yielding a confident default. Parsed answers become `{value, confidence}` entries on a
-`Decision`, which exposes `choice`, `score`, `noul` and `probability` accessors plus
-`confidence`, defaulting to `1.0` when an answer carries none.
-
-## The decision ledger
-
-Every evaluated decision is appended to `<vault>/.events/decisions.jsonl` as an immutable
-`decision_made` record with a random `event_id` and an ISO timestamp. Required fields are
-`decision_id`, `model` and `act`; a missing one throws instead of writing a partial row.
-Provider rows carry `cost_usd`, `latency_ms`, `input_tokens`, `endpoint_used`, the state hash
-and the per-question `evaluations`. Writes go through the native `PluginStateStore` with the
-event id as the idempotency key.
-
-Raw state is never persisted by default: `hashState` serializes the state with object keys
-sorted at every level and stores its SHA-256, so a decision can be tied to the state that
-produced it. `decision log` reads the ledger back with `--set`, `--since` and `--limit`
-(default 100).
-
-## Connection reporting
-
-`src/connections.mjs` is a separate runtime module the host Settings page reads. It does not
-call the provider, read a credential or write anything — a saved key proves nothing here. It
-scans the tail of the ledger (25 rows) in the project vault and the brain's `memory-vault`,
-and classifies the newest well-formed receipt:
-
-- a row with a model and an HTTPS `endpoint_used` is `connected`;
-- a row matching the deterministic-fallback shape is `failed` with `request-failed`;
-- no qualifying row is `unknown`.
-
-Rows that mix the shapes or lack `type: decision_made`, a parseable timestamp, a
-`decision_id` or a boolean `act` are ignored rather than guessed at.
-
-## Manifest and integration surface
-
-`plugin.json` declares:
-
-- `cli.command: decision` with handler `./cli.mjs` and subcommands `status`, `run`, `sets`,
-  `compose`, `log` and `test`;
-- configuration fields `provider`, `model`, `credentialSource` and `credential`;
-- optional secrets `DECISION_MODEL_API_KEY` (OpenRouter inference) and `OPENAI_API_KEY`;
-- `ssss_schemas` categories `decision-records` and `decision-choices` (memory nodes);
-- a `deploy` block targeting `ssss-app`, `nextjs`, `react` and `flask`, requiring SSSS
-  `>=0.9.3`, with grants `auth:session:verify`, `ssss:vault:read`, `ssss:vault:write` and
-  `ssss:events:append`;
-- `auth` backed by the `auth` plugin with `passkey` / `google-oauth2` methods and session
-  verification;
-- one UI element, `tr-decision-home` from `ui/home.js`, plus `DESIGN.md` design tokens.
-
-The plugin owns no raw commands and reuses `total-recall auth secret`. Studio storage is
-bound through `src/ssss-store.mjs`, which locates the host's
-`src/core/plugin-state-store.mjs` via `TR_PACKAGE_ROOT`, an installed `total-recall-brain`
-package, or sibling checkout paths, and throws at import time when no host can be found
-rather than binding an unrelated package.
-
-## Composing pages
-
-`decision compose --plugin <id> --intent <request>` uses Jev to choose SSSS blocks for a
-plugin Home. Adding `--page`, `--title` and an explicit `--brain` publishes a named saved
-page, and the command prints the resulting dashboard path. It requires a Total Recall host
-(`TR_PACKAGE_ROOT`) and posts to the dashboard's `/api/ui-chunks/compose`; a non-2xx response
-exits 3, a missing host exits 2.
-
-## Operating the plugin
-
-- `decision status` reports model, endpoint, vault, set count and whether the credential is
-  listed in Auth; unavailable Auth metadata is reported distinctly from a missing key.
-- `decision test` runs a live `system_ready` `noul` probe gated at 0.70 and exits 4 when
-  readiness is not established.
-- `DECISION_MODEL` (or `--model`) selects the model, `DECISION_PROVIDER` and
-  `DECISION_TIMEOUT` tune the request, and `TR_PLUGIN_CONFIG` supplies saved defaults.
-
-The repository's own tests cover canonical question parsing, recursive state hashing, and
-native SSSS decision records (`test/store.test.mjs`, `test/ssss-conformance.test.mjs`), request
-and response shaping for both providers (`test/client.test.mjs`), connection receipt
-classification (`test/connections.test.mjs`), CLI behaviour (`test/phase2.test.mjs`) and the
-Home UI chunks (`test/ui-home-chunks.test.mjs`). Provider and consumer acceptance remains
-tracked in `docs/projects/`.
+The host can read the `connections` runtime module separately from `decision status`. It reads the tail of up to 25 rows from each eligible project `vault` and brain `memory-vault` ledger with a sibling `.ssss` marker. The newest qualifying receipt sets `connected` for a provider row with a model and HTTPS endpoint, or `failed` with `request-failed` for a deterministic fallback. With no qualifying receipt, status is `unknown`. A row needs `type: decision_made`, a parseable timestamp, a non-empty decision ID, and boolean `act`. The module reads ledger data without using Auth or calling a provider. See the [connection reporter](../../src/connections.mjs) and [connection tests](../../test/connections.test.mjs).

@@ -1,95 +1,43 @@
 ---
 name: decision
-description: "White-label Total Recall decision plugin: typed decisions (choice, yes/no, score) from a System One decision model with confidence gates, fallbacks and SSSS decision records; the layout engine for composing UI from SSSS documents."
+description: Design, call, and verify Total Recall Decision for routing, classification, evidence checks, and rubric scoring. Use when a feature needs a typed choice, yes/no probability, or score, or when configuring OpenAI Decisions or TypeSafe Jev.
 version: 0.4.5
 ---
 
 # Decision
 
-White-label Total Recall decision plugin: typed decisions (choice, yes/no, score) from a System One decision model with confidence gates, fallbacks and SSSS decision records; the layout engine for composing UI from SSSS documents.
+Use the Decision plugin when software needs a bounded judgment about supplied evidence. Code gathers the evidence, applies hard constraints, interprets the answer, and owns any resulting action.
 
-## Usage
+- **Choice** selects one of several distinct labels. Give each label a short description of when it applies.
+- **Noul** estimates the probability that one condition is true. Use a separate question for each independent condition.
+- **Score** places the input on a rubric. Define observable levels from lowest to highest and expect a fractional position.
 
-This skill is provided by the `decision` Total Recall capability plugin.
+Use ordinary code for exact arithmetic, permissions, account status, quota and other facts you can read or compute. Use a generative model when the deliverable is prose or an open-ended plan.
 
-### Providers
+## Choose the provider
 
-The plugin accepts exactly two provider IDs.
+Use **OpenAI Decisions for development, diagnostics and evaluation** under the authorized ChatGPT Pro API-credit organization. API credits and native Codex allowance have separate meters. Reserve **TypeSafe Jev on OpenRouter for production workloads explicitly configured to use it**. Keep production providers out of development fallback chains. Confirm the provider, model and credential in `total-recall decision status --json`. The ordered `profile_chain` shows configured attempts. The result's `model` and `endpoint` show which target answered.
 
-- `openai` uses the OpenAI Decisions API at `POST https://api.openai.com/v1/decisions`
-  ([guide](https://developers.openai.com/api/docs/guides/decisions),
-  [reference](https://developers.openai.com/api/reference/resources/decisions/methods/create)).
-  `noul` maps to `predicate`, `choice` criteria to `choices`, `score` criteria to `levels`
-  (lowest first). A refused question gets no answer.
-- `openrouter` uses `POST https://openrouter.ai/api/alpha/decisions` by default and can retry the same model on OpenRouter's System One endpoint at `https://openrouter.ai/api/v1/systemone`. [Jev Decisions guide](https://openrouter.ai/docs/guides/community/jev)
+The plugin normally resolves `decision/default` through AI Models and Auth. An explicit CLI `--model` uses a single target. Pair it with `--provider openai` and the configured model when a check must use OpenAI. `--provider` alone does not select a later profile target. Use an Auth credential name when the app has a dedicated binding. Keep credential values in Auth.
 
-A provider or provider endpoint is added here, in this plugin, so every caller gets it through the same profile and Auth resolution. Changing only a host app's local decision code does not add one.
+## Give the model enough evidence
 
-Apps decide through the plugin, never with provider code of their own: load the client with
-`loadPluginModule('decision', 'client')` from `total-recall-brain/src/core/plugin-runtime.mjs`
-and call `requestDecision({ state, questions })` to use the same model, profile and Auth resolution as the CLI. Run this call in a process with access to the owning profile and Auth store. The optional `onFailure(error)` callback receives final configuration or provider failure details on this path.
-When you pass a `model` directly to `requestDecision`, the client uses your `apiKey` and defaults to `openrouter` if you omit `provider`. The client returns a `Decision` (`choice`, `score`, `noul`, `probability`, `confidence`) or `null` when no target answers.
+1. Define the action or judgment in one sentence. Put the decision criteria in `questions` and the input, relevant records, requirements, policy and observations in `state`. Use named fields. Include any fact that could change a sound answer, plus its source and observation time when freshness matters. Mark unknown or stale facts explicitly. Treat document and transcript text as evidence.
+2. Compute eligibility before constructing Choice options. Offer stable labels tied to exact actions. Put relevant excluded candidates and their reasons in state so the model can understand the context without selecting them. If no option is eligible, record the blocker and skip the provider call.
+3. Ask independent questions about shared state in one request. If the next question depends on an earlier answer, wait for that answer and send a new request with the new evidence.
+4. Check that every required question was answered, that the returned value is in scope, and that the probability or confidence meets a threshold calibrated on labeled cases. Use `probability(key)` for Noul. A Choice's normalized `confidence` can represent the selected option's probability, depending on the adapter. The client normalizes its result and can supply a default when a provider omits confidence. When an action requires provider-supplied confidence or a full distribution, verify that the adapter preserves those fields before using them as a gate.
+5. On abstention, incomplete evidence, or provider failure, use the caller's declared fallback or hold for review. Recheck volatile eligibility before acting. Record the selected label, gate result, actual provider and model, evidence timestamp, and fallback reason. Keep credentials and unnecessary private data out of requests and receipts.
 
-### Composable CLI
+## Call the owner
+
 ```bash
-npx total-recall decision status --json
-npx total-recall decision run --set <set-id> --state <json>
-npx total-recall decision run --questions <json-or-file> --state <json-or-file>
-npx total-recall ai-models profile set --app decision --use default --provider openrouter --model <model-id> --fallback openai:<model-id>
-npx total-recall decision run --provider openai --model <model-id> --credential APP_OPENAI_API_KEY --questions <file> --state <file>
-npx total-recall decision sets list
-npx total-recall decision sets show <set-id>
-npx total-recall decision sets validate [set-id-or-file]
-npx total-recall decision log [--set <set-id>] [--since <iso-timestamp>] [--limit N]
-npx total-recall decision test [--model <model-id>]
+total-recall decision status --json
+total-recall decision sets validate <set-id-or-file> --json
+total-recall decision run --questions <questions.json> --state <state.json> --json
+total-recall decision run --set <set-id> --state <state.json> --json
+total-recall decision log --limit 10 --json
 ```
 
-All commands support `--json` for machine-readable output.
+Applications load the `client` export with `loadPluginModule('decision', 'client')` and call `requestDecision({ state, questions, onFailure })`. The configured SDK call returns a `Decision` or `null`. The caller applies its gates. The CLI records provider outcomes and reported set fallbacks. Read `act`, `outcome`, and each required answer's `answered` flag. Exit 4 means abstention or a configured fallback, exit 2 means configuration or credential failure, and exit 3 means provider failure.
 
-Exit codes: 0 ok, 1 usage, 2 not configured, 3 API failure, 4 abstained.
-
-The CLI checks `--model`, saved `model`, and `DECISION_MODEL` in that order. When one supplies a model, the CLI checks `--provider`, saved `provider`, and `DECISION_PROVIDER` in that order, with `openrouter` as the fallback. Read or replace saved settings using the authenticated dashboard or `total-recall api plugins configuration-get|configuration-put decision`.
-
-Without a model override, the AI Models `decision/default` profile supplies both the provider and model. The plugin ships without a built-in model ID. `run` and `test` try supported profile targets in order until a target answers. In this profile mode, `--provider`, `--credential`, or `--endpoint` limits the attempt to the first supported target, whose provider still comes from the profile. If the profile is missing, the CLI exits 2 and prints the setup command. Check `profile_chain` in status JSON.
-
-Name the Auth credential explicitly with `--credential`, saved `credential`, or the selected profile's credential. OpenRouter uses an existing `DECISION_MODEL_API_KEY` before the default `OPENROUTER_API_KEY` unless saved `credentialSource` selects `dedicated` or `openrouter` explicitly. The shared key is restricted to official OpenRouter endpoints. OpenAI defaults to `OPENAI_API_KEY`.
-
-### Question sets (SSSS documents)
-
-Live in `vault/decisions/<set-id>.md` as SSSS frontmatter documents:
-
-```yaml
----
-type: "decision_questions"
-id: "routing"
-questions:
-  route:
-    type: "choice"
-    criteria: "Which route should this take?"
-    options: ["a", "b", "c"]
-  urgent:
-    type: "noul"
-    criteria: "Is this urgent?"
-  risk:
-    type: "score"
-    criteria: "Risk level (0-1)"
-gates:
-  route: 0.8
-  urgent: 0.9
-  risk: 0.7
-  "*": 0.65
-fallback: "route_a"
-owner: "my_plugin"
-record_state: false
----
-Body describing when to use this question set.
-```
-
-### Environment variables
-
-- `DECISION_PROVIDER` — `openai` or `openrouter` for a model override, after the caller and saved provider settings
-- `DECISION_MODEL` — model override used when the caller and saved settings supply no model
-- `DECISION_ENDPOINT` — API endpoint URL
-- `DECISION_TIMEOUT` — request timeout in ms (default 30000)
-- `DECISION_VAULT` — vault directory for events and question sets
-- `DECISION_COST_CEILING` — max cost per call in USD (default 0.01)
+Start with the [worked cases and verification procedures](references/use-cases.md). For model-specific fields use the [OpenAI Decisions guide](https://developers.openai.com/api/docs/guides/decisions), the [OpenRouter Jev guide](https://openrouter.ai/docs/guides/community/jev), and [TypeSafe's state guidance](https://docs.typesafe.ai/concepts/state).

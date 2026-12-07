@@ -1,15 +1,17 @@
 ---
 okf_version: "0.2"
+title: Decision OpenWiki
+description: This index links to the Decision plugin's setup, architecture, concepts, operations, and workflows.
+type: overview
+tags: [decision, navigation]
 ---
 
-# Files
+# Decision OpenWiki
 
-- [Architecture (this brain)](architecture.md)
-- [Quickstart](quickstart.md) - A high-level overview of the repository and guide to the most relevant documentation pages.
+- [Quickstart](quickstart.md) covers installation and offline validation.
+- [Architecture](architecture.md) maps the CLI, client, host, and storage.
+- [Concepts](concepts/index.md) explains question sets, confidence gates, and the ledger.
+- [Operations](operations/index.md) covers model configuration, API requests, and troubleshooting.
+- [Workflows](workflows/index.md) covers running decisions and publishing dashboard views.
 
-# Directories
-
-- [architecture](architecture/)
-- [concepts](concepts/)
-- [operations](operations/)
-- [workflows](workflows/)
+The [plugin manifest](../plugin.json) declares the supported commands and host integrations.

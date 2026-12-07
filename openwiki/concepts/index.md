@@ -1,3 +1,10 @@
-# Files
+---
+title: Concepts
+description: This index links to the question, gate, and persistence model used by Decision.
+type: overview
+tags: [decision, question-sets, gates]
+---
 
-- [Decision Model](decision-model.md) - How the decision plugin turns typed questions (choice, noul, score) into gated decisions, records them in an SSSS ledger, and reports provider connection state.
+# Concepts
+
+- [Decision model](decision-model.md) explains the [question-set and event types](../../registry/extensions/decision.json), gating, and connection receipts.
