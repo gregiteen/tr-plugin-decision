@@ -59,3 +59,21 @@ The [disposition ledger](TR_PLUGIN_DECISION_MASTER_AUDIT.md#13-disposition-ledge
 | 2026-12-05T10:23:43Z | Codex | Recounted source tracker checkboxes against the draft ledger before archival. | Corrected the brief-derived counts to 72 total and 26 open for DECISION_PLUGIN, plus 3 total and 0 open for DECISION_QUICKSTART. | The audit has 25 merged rows and one verified closure. |
 | 2026-12-05T10:25:31Z | Codex | Moved both source folders via Total Recall Git, added archive notices, repaired README paths, and verified the consolidated docs. | All 12 original files are byte-identical renames. The installed validator and 22 local link checks passed. Corrected the project audit heading flagged by the first audit format check and reran it successfully. | Git R100 for all 12 moves; Quickstart exit 0; check-audit.mjs exit 0; Mac mini gate da80483f-a35f-4b6c-b8b3-533bb8519cfa. |
 | 2026-12-05T10:25:47Z | Codex | Removed Markdown hard-break whitespace flagged by the staged diff check. | Both the staged and unstaged diff checks passed after staging the corrected documents. | Total Recall Git diff checks. |
+
+
+## Consolidated Open Tasks (Merged 2026-12-13)
+
+> Merged from archived sibling folders in `docs/projects/archived/consolidated-2026-12-13/` to enforce one active project per repository without losing open tasks.
+
+### From `VI_ADAPTIVE_REASONING_STRATEGY_EVOLUTION` (9 open)
+- [ ] Complete full source/test/project/branch audit; reconcile overlapping existing owner tasks and record exact receipts.
+- [ ] Resolve ownership and dependencies; reconcile intake with one-master-project policy before implementation of dependent tasks.
+- [ ] VI_ADAPTIVE_REASONING_STRATEGY_EVOLUTION-1: Reconcile Decision master and Metaharness source/branches; audit real outcome/receipt and model-profile contracts.
+- [ ] VI_ADAPTIVE_REASONING_STRATEGY_EVOLUTION-2: Define strategy records, utility, retention, budget and escalation criteria with Evaluation owner.
+- [ ] VI_ADAPTIVE_REASONING_STRATEGY_EVOLUTION-3: Implement offline selection/replay and controlled admission integration without new scheduler.
+- [ ] VI_ADAPTIVE_REASONING_STRATEGY_EVOLUTION-4: Compare fixed strategy, static routing and adaptive routing under equal budgets with model swap ablation.
+- [ ] Preregister experiment, compare controlled baselines, and record actual measurements.
+- [ ] Verify acceptance criteria: No execution outside allowed models/quotas; all decisions and escalations attributable to versioned strategy and evidence; proposed >=15% lower cost per verified success at noninferior success (margin 2 percentage points); measured cross-model transfer, rollback and failure controls.
+- [ ] Independently review, record source identity and gate evidence, and update all five documents; no release without authorization.
+
+| 2026-12-14T04:51:58.779Z | Antigravity | Thoughtfully merged 9 open task(s) from archived sibling project folders into TR_PLUGIN_DECISION_MASTER | Verified zero open tasks lost during one-project-per-repo consolidation |
