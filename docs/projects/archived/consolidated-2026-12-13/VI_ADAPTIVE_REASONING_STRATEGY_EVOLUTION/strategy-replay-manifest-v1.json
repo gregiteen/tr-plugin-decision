@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "protocol": "strategy-offline-replay-v1",
+  "scope": "cached synthetic diagnostic; neither fresh holdout nor model-transfer",
+  "train": "formal-v1",
+  "evaluation": "formal-v2",
+  "pins": {
+    "paired-evaluation-v1/corpus.json": "94f91d129aee1711a1a774e59c5a595329aec0acb3e33fb7589eb830667e5efa",
+    "paired-evaluation-v1/results.json": "90296fd8660326bfcb26ce0e9e48f07cfe450c65a867fa4af23f975b214e1d95",
+    "paired-evaluation-v2/corpus.json": "1146e3cefba079f8871a55bc9fcf3bf7bbb717f0182e43b03d5031866b1602e3",
+    "paired-evaluation-v2/results.json": "cc99735bcf62837933a26816741df803174dbdaae37b6f0e2fc49529d069a99a",
+    "resolution-replay.mjs": "3022801ca8cbd3339967545ed5b8f380efc8369a4c9ef7f337bf1df100aa7583",
+    "propositional-replay.mjs": "ffc29d8381613d113307bdd71d0d592662d806354bc564d9733c857e72dd2881",
+    "independent-resolution-replay.py": "03265e58733f7d80af530ab382c6306a0f0490d8a293610c2451d3adc5e3f832",
+    "independent-propositional-replay.py": "65ce66e8a06a9c10f639c91838c695d6a33bc0079d741f7d6d73f11a8574300e"
+  },
+  "strategies": [
+    "exhaustive",
+    "resolution"
+  ],
+  "features": "two or more unit clauses vs other; derived from input, never label or stratum",
+  "policy": "learn per feature group from prior outcomes only; minimum 10 records, training success >=95% and no observed invalid accepted outcomes; choose lowest total evidence bytes / independently verified classification, tie exhaustive; default exhaustive on unseen group; fail closed on invalid policy/budget",
+  "baselines": [
+    "fixed exhaustive",
+    "fixed resolution",
+    "static unit-clause routing"
+  ],
+  "caps": {
+    "attempts_per_case": 1,
+    "max_evidence_bytes": 65536,
+    "provider_calls": 0,
+    "usd": 0
+  },
+  "metrics": {
+    "primary": "correct independently verified SAT or UNSAT classifications / all 120 cases",
+    "cost_proxy": "total evidence bytes / verified classifications; not financial or token cost",
+    "secondary": [
+      "historical wall milliseconds per verified classification (worker only)",
+      "false acceptance",
+      "unknowns"
+    ],
+    "noninferiority_margin_percentage_points": 2,
+    "target_proxy_reduction_percent": 15
+  },
+  "controls": [
+    "disallowed strategy",
+    "missing quota",
+    "zero attempts",
+    "invalid policy hash",
+    "stale or revoked evidence admission",
+    "missing replay"
+  ],
+  "limitations": "No paid model or true model swap; prior training records pinned but not new replay; retained evaluation evidence replayed by JS and Python; previous corpus exposure not independent holdout."
+}

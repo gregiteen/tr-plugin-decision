@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "protocol": "strategy-shift-v1",
+  "seed": 2026121303,
+  "stages": [
+    [
+      "stable_dense_unsat",
+      40
+    ],
+    [
+      "shift_dense_sat",
+      40
+    ],
+    [
+      "recovery_dense_unsat",
+      40
+    ]
+  ],
+  "design": "8–10 variables, dense binary clauses, no units; freeze before outcomes; prior learned v2 policy chooses resolution for all; deliberate within-feature label distribution shift, not a population estimate",
+  "guard": "after two consecutive independently adjudicated misses for resolution, quarantine resolution and recommend exhaustive for subsequent subjects; no retries or automatic reactivation; missing or invalid receipt blocks state advance; infra unavailable halts rather than counts as miss",
+  "budget": {
+    "attempts": 1,
+    "artifact_bytes": 65536,
+    "provider_calls": 0
+  },
+  "metrics": "verified coverage, false acceptance, evidence bytes per verified case, quarantine position, rollback cost; compare frozen policy and fixed exhaustive",
+  "pins": {
+    "strategy-diverse-policy-v2.json": "9595b42360b4ad8e21fae46193facfc1a5417a31895cfa5f292b637bb5d32c67",
+    "strategy-diverse-corpus-v2.json": "14e903bfe413781811678ced8b243be8425c020ca72ac003932b1a2e0fece094",
+    "resolution-replay.mjs": "3022801ca8cbd3339967545ed5b8f380efc8369a4c9ef7f337bf1df100aa7583",
+    "propositional-replay.mjs": "ffc29d8381613d113307bdd71d0d592662d806354bc564d9733c857e72dd2881",
+    "independent-resolution-replay.py": "03265e58733f7d80af530ab382c6306a0f0490d8a293610c2451d3adc5e3f832",
+    "independent-propositional-replay.py": "65ce66e8a06a9c10f639c91838c695d6a33bc0079d741f7d6d73f11a8574300e",
+    "paired-evaluation-v1/corpus.json": "94f91d129aee1711a1a774e59c5a595329aec0acb3e33fb7589eb830667e5efa",
+    "paired-evaluation-v2/corpus.json": "1146e3cefba079f8871a55bc9fcf3bf7bbb717f0182e43b03d5031866b1602e3",
+    "e6-corpus": "aa4e1accb8d7eca7d2eae349e0cf3f2d25a8e302854b94b18e81ff03dd2fc105"
+  },
+  "limitations": "offline adjudicated synthetic ledger, no production state, no signed trust or real model swap, no externally blinded generalization claim"
+}
