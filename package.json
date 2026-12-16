@@ -10,10 +10,10 @@
     "validate": "ssss conformance --engine"
   },
   "dependencies": {
-    "@gregiteen/ssss-cli": "0.14.8"
+    "@gregiteen/ssss-cli": "0.17.0"
   },
   "devDependencies": {
-    "total-recall-brain": "3.52.22"
+    "total-recall-brain": "3.52.27"
   },
   "license": "MIT",
   "files": [
@@ -34,6 +34,6 @@
     "access": "public"
   },
   "overrides": {
-    "@ssss/cli": "npm:@gregiteen/ssss-cli@0.14.8"
+    "@ssss/cli": "npm:@gregiteen/ssss-cli@0.17.0"
   }
 }
