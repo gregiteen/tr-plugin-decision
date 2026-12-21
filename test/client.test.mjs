@@ -268,13 +268,34 @@ test('refused, missing, mistyped or out-of-set answers are never filled with a d
   assert.equal(fromOpenAiAnswers({}, jobQuestions), null);
 });
 
-test('a failed OpenAI request returns null; Anthropic and Google are not decision providers', async () => {
+test('a failed OpenAI request returns null; Anthropic and Google API keys are not decision providers while signed-in agy CLI is supported', async () => {
   const decision = await requestDecision({ provider: 'openai', apiKey: 'k', model: 'gpt-6-luna', questions: jobQuestions, fetchFn: async () => ({ ok: false, status: 401 }) });
   assert.equal(decision, null);
-  assert.deepEqual(DECISION_PROVIDERS, ['openai', 'openrouter']);
+  assert.deepEqual(DECISION_PROVIDERS, ['openai', 'openrouter', 'agy']);
   for (const provider of ['anthropic', 'google', 'gemini']) {
     await assert.rejects(requestDecision({ provider, apiKey: 'k', model: 'm', questions: jobQuestions, fetchFn: async () => ({ ok: true }) }), /Unsupported decision provider/);
   }
+  let agyArgs = null;
+  const agyDecision = await requestDecision({
+    provider: 'agy',
+    model: 'gemini-4-hydrogen-low',
+    state: { job: 'AI Safety Engineer' },
+    questions: jobQuestions,
+    spawnFn: (bin, args) => {
+      agyArgs = { bin, args };
+      return {
+        status: 0,
+        stdout: '{"event":"result","result":{"status":"SUCCESS","structured_output":{"answers":{"fit":{"score":2,"confidence":0.9},"triage":{"choice":"track","confidence":0.88},"qualified":{"probability":0.85}}}}}',
+      };
+    },
+  });
+  assert.ok(agyDecision);
+  assert.equal(agyArgs.bin, 'agy');
+  assert.ok(agyArgs.args.includes('--json-schema'));
+  assert.equal(agyDecision.score('fit'), 2);
+  assert.equal(agyDecision.choice('triage'), 'track');
+  assert.equal(agyDecision.noul('qualified'), true);
+  assert.equal(agyDecision.probability('qualified'), 0.85);
 });
 test('Decision reports only provider credit failures and passes the Auth reference', async () => {
   const effects = [];

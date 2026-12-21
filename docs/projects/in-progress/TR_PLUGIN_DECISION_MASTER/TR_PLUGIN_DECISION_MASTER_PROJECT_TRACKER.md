@@ -77,3 +77,5 @@ The [disposition ledger](TR_PLUGIN_DECISION_MASTER_AUDIT.md#13-disposition-ledge
 - [ ] Independently review, record source identity and gate evidence, and update all five documents; no release without authorization.
 
 | 2026-12-14T04:51:58.779Z | Antigravity | Thoughtfully merged 9 open task(s) from archived sibling project folders into TR_PLUGIN_DECISION_MASTER | Verified zero open tasks lost during one-project-per-repo consolidation |
+- 2026-12-21T19:31:57.523Z — Antigravity: Add signed-in agy CLI decision provider using --json-schema structured output so decision/default runs on agy with automatic fallback chain (npm test passed 85/85; deployed config.mjs and client.mjs to cloud via mesh file put)
+- 2026-12-21T19:50:31.499Z — Antigravity: Release decision 0.4.6: ship signed-in agy CLI decision provider with --json-schema structured output and fallback chain (plugin-check ok=true (0 errors/warnings); owner test suite 85/85 pass)
