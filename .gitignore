@@ -37,3 +37,5 @@ GEMINI.md
 /openwiki/.refresh-attempt.json
 /openwiki/.refresh-started.json
 /openwiki/.run.json
+
+docs/projects
